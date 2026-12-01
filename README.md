@@ -2,23 +2,40 @@
 
 *The wax seal, resurrected. Memory drifts with time. A sealed letter doesn't.*
 
-A wax seal did two jobs: it showed whose letter it was, and whether anyone broke it before its time. Revenant brings the wax seal back with a passkey and browser crypto that do both jobs again ([job by job](#the-wax-seal-job-by-job)).
+Revenant is a sealed letter for the future. You write what you believe now, seal it with a passkey, and open it on the date you chose. Before you read it, you write what you remember. Then the seal breaks and you see the record beside your memory.
 
-**Live:** [Seal your own letter](https://revenant.devclef.se/demo/live) · [Open a persona letter](https://revenant.devclef.se/demo) · **Demo video:** [Demo Vide](https://youtu.be/v0uYAo7zcXg)
+Built for Kiroween 2026, Resurrection category.
 
-## For judges: 60 seconds, no passkey needed
+## Watch the demo
 
-1. Open [revenant.devclef.se/demo/personas/us-maya](https://revenant.devclef.se/demo/personas/us-maya) and answer the two questions from your own memory of the month Maya wrote in.
+**[Demo video on YouTube](https://youtu.be/v0uYAo7zcXg)**
+
+## Try it
+
+| Link | What it is | Needs |
+|---|---|---|
+| **[Persona letter: Maya (U.S.)](https://revenant.devclef.se/demo/personas/us-maya)** | Remember first, break the seal, see the receipts | Nothing. Start here |
+| [Persona letter: Tomás (EU)](https://revenant.devclef.se/demo/personas/eu-tomas) | Fuel price receipts from the EU | Nothing |
+| [Persona letter: Priya (U.S.)](https://revenant.devclef.se/demo/personas/us-priya) | A text-only letter with two questions | Nothing |
+| [Seal your own letter (30-second demo)](https://revenant.devclef.se/demo/live) | Write, seal with your passkey, wait 30 seconds, open, remember first, break the seal | A passkey with PRF, or a backup key |
+| [Seal a real letter](https://revenant.devclef.se/seal) | Same steps, then a Keep step. Opens at least 3 months later | A passkey with PRF, or a backup key |
+| [How it is sealed](https://revenant.devclef.se/how-it-is-sealed) | The cryptography, in plain words | Nothing |
+
+The 30-second demo is a rehearsal of a letter that would normally stay sealed for months. A computer that cannot use passkeys can tick "This computer can't use passkeys. Simulate the passkey in this tab." on the seal step. Nothing is saved on the device in that case, and the backup key is required.
+
+### Quick walk-through for judges
+
+1. Open [Maya's letter](https://revenant.devclef.se/demo/personas/us-maya). Answer the two questions from your own memory of the month she wrote in.
 2. Press "Record my answers", then "Break the seal". Read the letter, then press "See the receipts".
 3. At the end of the receipts, press "Try to tamper with it", then "Also fix the fingerprint".
-4. Then seal your own at [revenant.devclef.se/demo/live](https://revenant.devclef.se/demo/live). It opens 30 seconds later. If your computer cannot use passkeys, tick "This computer can't use passkeys. Simulate the passkey in this tab." on the seal step.
-
-**Kiroween 2026 · Resurrection**
+4. Optional: seal your own letter at [/demo/live](https://revenant.devclef.se/demo/live).
 
 <p align="center">
   <img src="docs/readme-hero@2x.png" alt="Revenant one-pager: the ghost holding the sealed envelope under a shaft of purple light, then the three steps Write and press the seal, Remember first, and Receipts, with U.S. regular gasoline at 3.05 USD per gallon in the week of 11 Nov 2024 and 3.81 in the week of 16 Nov 2026" width="800">
   <br><em>The one-pager. The gasoline figures are real U.S. EIA records (series EMM_EPMR_PTE_NUS_DPG, weeks of 11 Nov 2024 and 16 Nov 2026, USD per gallon). The question and the two answers are an example, not a sealed letter.</em>
 </p>
+
+## Why a wax seal
 
 Since 1735 the French Académie des sciences has kept *plis cachetés*, sealed envelopes that prove what someone knew, and when. Even Pasteur used them.
 
@@ -33,7 +50,7 @@ In school we wrote letters to our future selves, and they were mailed back to us
 | The signet ring that made it yours | **A passkey (WebAuthn PRF)**, pressed with fingerprint, face or PIN. No account, no password. An optional backup key card is the spare key |
 | The archivist who won't open it early | A server time lock. The server releases its half of the key only when its own UTC clock reaches the opening date |
 
-Passkey sealing works today at [`/demo/live`](https://revenant.devclef.se/demo/live) and [`/seal`](https://revenant.devclef.se/seal). PRF works with current iCloud Keychain, Google Password Manager and Windows Hello; Revenant checks PRF on your device when you seal, and requires the backup key if the check fails.
+Passkey sealing works today at [`/demo/live`](https://revenant.devclef.se/demo/live) and [`/seal`](https://revenant.devclef.se/seal). PRF works with current iCloud Keychain, Google Password Manager and Windows Hello. Revenant checks PRF on your device when you seal, and requires the backup key if the check fails.
 
 ## What no wax seal could do
 
@@ -41,24 +58,13 @@ A wax seal proves the letter wasn't changed. It can't stop you changing your mem
 
 So before the seal breaks, you remember first. You write what you think you answered, and it is stored, encrypted, before anything sealed is shown. Then you see what you remembered beside the answer you sealed. Revenant never says what the gap means.
 
-## Try it
+## How it works
 
-| | | Needs |
-|---|---|---|
-| **[Seal your own letter](https://revenant.devclef.se/demo/live)** | Answer your questions while writing, seal with your passkey, wait 30 seconds, open the letter, remember first, break the seal. A rehearsal of a letter that would normally stay sealed for months. | A passkey with PRF, or "Seal with a backup key instead". Hold the wax or press the seal button under it. A computer that cannot use passkeys can tick "This computer can't use passkeys. Simulate the passkey in this tab." Then nothing is saved on the device, and the backup key is required |
-| **[Seal a real letter](https://revenant.devclef.se/seal)** | The same Write and Press the seal steps, then a Keep step with the sealed letter. Opens at least 3 months later. | A passkey with PRF, or a backup key |
-| **[Maya's letter](https://revenant.devclef.se/demo/personas/us-maya)** | US, with fuel price receipts. Remember first, break the seal, see then and now. | Nothing |
-| **[Tomás's letter](https://revenant.devclef.se/demo/personas/eu-tomas)** | EU, with fuel price receipts. | Nothing |
-| **[Priya's letter](https://revenant.devclef.se/demo/personas/us-priya)** | Text only, with two questions she left for herself. | Nothing |
-| **[How it is sealed](https://revenant.devclef.se/how-it-is-sealed)** | A short read on the cryptography. | Nothing |
-
-## The ritual
-
-1. **Write.** Start from an occasion (the year ahead, work, family, a decision, or blank), or start blank. Each occasion offers a letter starter and one question in your own voice. Add up to three questions and answer each one as you write. Plain text, up to 5,000 characters. Fuel price receipts (US or EU) are optional.
-2. **Press the seal.** Pick an opening date. Hold the wax, or press the seal button under it, and seal with your passkey. You can also choose "Seal with a backup key instead" and skip the passkey; that letter opens only with its backup key. On `/demo/live`, a computer that cannot use passkeys can simulate one in the tab, and then the backup key is required. The questions and your answers to them are sealed with the letter, and you cannot change them afterwards.
+1. **Write.** Start from an occasion (the year ahead, work, family, a decision, or blank), or start blank. Each occasion offers a letter starter and one question in your own voice. Add up to three questions and answer each one as you write. Plain text, up to 5,000 characters. Fuel price receipts (U.S. or EU) are optional.
+2. **Press the seal.** Pick an opening date. Hold the wax, or press the seal button under it, and seal with your passkey. You can also choose "Seal with a backup key instead" and skip the passkey. That letter opens only with its backup key. On `/demo/live`, a computer that cannot use passkeys can simulate one in the tab, and then the backup key is required. The questions and your answers to them are sealed with the letter, and you cannot change them afterwards.
 3. **Keep.** A letter card with a QR link, a backup key card and an `.ics` file.
 4. **Wait.** Scanning early shows "still sealed" and a countdown.
-5. **Remember.** After the opening date, open the letter and unlock with your passkey or backup key. Revenant recalls each question you wrote, and you write what you remember answering. What you remember is stored before anything sealed is shown.
+5. **Remember.** After the opening date, open the letter and unlock with your passkey or backup key. Revenant asks each question you wrote, and you write what you remember answering. What you remember is stored before anything sealed is shown.
 6. **Receipts.** Break the seal. Each question with what you remembered beside the answer you sealed. The letter stays open, beside them on a wide screen and in its place on a phone. Then any figures, then and now. Revenant does not explain the difference.
 
 <p align="center">
@@ -66,10 +72,10 @@ So before the seal breaks, you remember first. You write what you think you answ
   <br><em>Maya's letter at the Break the seal step, before the seal is pressed. The two numbers under "You remembered, just now" are the demo's sample answers, kept as filled in. They stand for what a judge remembered, and they are not records.</em>
 </p>
 
-## What's built and running
+## What is built
 
-- Passkey sealing and unlocking, all in the browser ([the table above](#the-wax-seal-job-by-job)).
-- The live demo: six steps, a 30-second lock, a real passkey named "Revenant demo", or a simulated passkey that lives only in the tab.
+- Passkey sealing and unlocking, all in the browser.
+- The 30-second demo at `/demo/live`: six steps, a real passkey named "Revenant demo", or a simulated passkey that lives only in the tab.
 - Real sealing at `/seal`: the same Write and Press the seal steps, then a Keep step. Real letters open at least 3 months after sealing.
 - A seal button under the wax, and "Seal with a backup key instead" on the seal step, with no passkey prompt.
 - Three fictional persona letters, openable with no passkey. Their figures are real historical records.
@@ -79,9 +85,7 @@ So before the seal breaks, you remember first. You write what you think you answ
 - Database triggers that block any change to a sealed row.
 - Self-contained letters that open even if every data source disappears.
 
-Real sealing at `/seal` is on for judging, and the home page links to it ("Seal a real letter").
-
-## How I built it with Kiro
+## Built with Kiro
 
 I wrote the steering, the specs and the loop tooling. A crew of Kiro agents wrote the product through tickets. The detail, with the command behind every number, is in [docs/kiro-writeup.md](docs/kiro-writeup.md). Numbers were counted at `main` commit `0371699` on 27 November 2026.
 
@@ -101,7 +105,7 @@ flowchart TB
     subgraph HUMANS["I write the rules"]
         direction LR
         STEER["📜 Steering<br/>8 docs of non-negotiables"]
-        SPEC["🗂️ Specs<br/>features → tasks"]
+        SPEC["🗂 Specs<br/>features → tasks"]
         STEER --> SPEC
     end
 
@@ -109,12 +113,12 @@ flowchart TB
 
     subgraph LOOP["Kiro Crew loop · dispatcher cron on a fixed schedule"]
         direction TB
-        DISPATCH{{"⏱️ Dispatcher<br/>claims the issue"}}
-        DEV["🛠️ Role agent builds<br/>platform · crypto · data · frontend"]
+        DISPATCH{{"⏱ Dispatcher<br/>claims the issue"}}
+        DEV["🛠 Role agent builds<br/>platform · crypto · data · frontend"]
         HOOKS["🪝 Hooks on stop<br/>tone-check · scope-check"]
         PR["🔀 Pull request<br/>needs-qa"]
-        CI["⚙️ CI<br/>ci-gate · policy"]
-        QA["👁️ QA agent<br/>headless Chromium<br/>writes verdict.json"]
+        CI["⚙ CI<br/>ci-gate · policy"]
+        QA["👁 QA agent<br/>headless Chromium<br/>writes verdict.json"]
         FIX["🔁 Fix run<br/>failing logs fed back"]
         DISPATCH --> DEV --> HOOKS --> PR --> CI
         CI -- green --> QA
@@ -154,7 +158,7 @@ I wrote the steering, the specs, and the dispatcher and loop tooling: the QA pro
 
 ## Known limits
 
-These are stated on [How it is sealed](https://revenant.devclef.se/how-it-is-sealed).
+These are also stated on [How it is sealed](https://revenant.devclef.se/how-it-is-sealed).
 
 - Opening needs the Revenant server, which must release its time-lock secret. If the service or its database is gone, sealed letters cannot be opened.
 - A lost passkey with no backup key means the letter is lost, and Revenant cannot recover it.
