@@ -18,11 +18,11 @@ class Models(unittest.TestCase):
     def test_each_role_uses_its_expected_model(self):
         self.assertEqual(set(ga.MODELS), set(ga.DESCRIPTIONS))
         expected = {
-            "qa": "claude-sonnet-5.5",
-            "frontend-dev": "claude-sonnet-5.5",
-            "platform-dev": "claude-haiku-5.5",
-            "data-dev": "claude-haiku-5.5",
-            "crypto-dev": "claude-haiku-5.5",
+            "qa": "claude-opus-5.5",
+            "frontend-dev": "claude-opus-5.5",
+            "platform-dev": "claude-opus-5.5",
+            "data-dev": "claude-opus-5.5",
+            "crypto-dev": "claude-opus-5.5",
         }
         self.assertEqual(set(ga.DESCRIPTIONS), set(expected))
         for role, model in expected.items():
