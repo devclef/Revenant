@@ -1,6 +1,6 @@
-// Feature: 10 (spec 10 X1.1, X1.2, X1.3, X1.4). Property 20: every tick
-// touches the axis, reaches its own label where it can, and never runs through
-// a label in a row above its own.
+// Feature: 10 (spec 10 X1.1, X1.2, X1.3), and spec 21 R8.3 (a tick that passes
+// a label above is drawn behind it, so its height is its own row's). Property
+// 20: every tick touches the axis and reaches its own label where it can.
 
 import { describe, expect, it } from "vitest";
 import fc from "fast-check";
@@ -13,14 +13,12 @@ import {
 import {
   TICK_HALF_PX,
   placeLineLabels,
-  tickCrosses,
   type LabelBox,
 } from "./line-labels";
 import {
   LABEL_FONT_REM,
   STATIC_REM_PX,
   labelRowTopPx,
-  tickBottomsPx,
   tickLeaderPx,
 } from "./tick-leader";
 
@@ -83,12 +81,12 @@ function placeNear(input: {
     widths: input.widths,
     lineWidth: input.lineWidth,
   });
-  const bottoms = tickBottomsPx(boxes, ticks, STATIC_REM_PX, emPx);
+  const bottoms = boxes.map((box) => tickLeaderPx(box.row, STATIC_REM_PX, emPx));
   return { boxes, ticks, bottoms };
 }
 
 describe("Property 20: every tick touches the axis and reaches its label", () => {
-  it("puts each tick inside its own label, keeps row neighbours apart, and never lets a tick run through a label above it", () => {
+  it("puts each tick inside its own label, keeps row neighbours apart, and ends each tick at its own row", () => {
     fc.assert(
       fc.property(nearLine, (input) => {
         const { boxes, ticks, bottoms } = placeNear(input);
@@ -112,16 +110,11 @@ describe("Property 20: every tick touches the axis and reaches its label", () =>
           }
         }
 
-        // 3. No label box contains another tick's x within that tick's vertical
-        // span. The tick spans 0 to bottoms[i]; the box starts at its row's top.
+        // 3. Each tick reaches its own row. A tick that passes a label in a row
+        // above is drawn behind that label (spec 21 R8.3), so no clipping is checked.
         for (let i = 0; i < 3; i += 1) {
-          for (let k = 0; k < 3; k += 1) {
-            if (i === k) continue;
-            const box = boxes[k];
-            const rowTop = labelRowTopPx(box.row, STATIC_REM_PX, emPx);
-            const inSpan = bottoms[i] > rowTop + TOL;
-            expect(inSpan && tickCrosses(ticks[i], box.x, box.width)).toBe(false);
-          }
+          const ownRowTop = labelRowTopPx(boxes[i].row, STATIC_REM_PX, emPx);
+          expect(bottoms[i]).toBeCloseTo(ownRowTop - TICK_LABEL_GAP_PX, 6);
         }
       }),
       { numRuns: 300 },
@@ -176,9 +169,9 @@ describe("Property 20: every tick touches the axis and reaches its label", () =>
 });
 
 describe("Property 20, unit cases", () => {
-  it("clips a tick that would run through a label above it, at the top of that label", () => {
-    // Then and Now at one spot: the Now label drops to row 1, and its tick would
-    // run through the Then label in row 0. It stops above row 0 instead.
+  it("keeps a deeper tick at its own row height, drawn behind the label above", () => {
+    // Then and Now at one spot: the Now label drops to row 1, and its tick passes
+    // the Then label in row 0. The tick keeps its full height (drawn behind).
     const input = {
       positions: [0.5, 0.5, 0.9] as const,
       widths: [60, 60, 60] as const,
@@ -186,27 +179,8 @@ describe("Property 20, unit cases", () => {
     };
     const boxes = placeLineLabels(input);
     expect(boxes[1].row).toBe(1);
-    const ticks = input.positions.map((p) => p * input.lineWidth);
-    const bottoms = tickBottomsPx(boxes, ticks, STATIC_REM_PX, emPx);
-    // Row 0 top is 1.25 rem = 20 px, so the clipped tick ends 16 px down.
-    expect(bottoms[1]).toBeCloseTo(16, 9);
-    // The unclipped Then and answer ticks keep their own row's height.
-    expect(bottoms[0]).toBeCloseTo(16, 9);
-    expect(bottoms[2]).toBeCloseTo(16, 9);
-  });
-
-  it("keeps a tick's own height when no label above it is crossed", () => {
-    const input = {
-      positions: [0.1, 0.9, 0.5] as const,
-      widths: [40, 40, 40] as const,
-      lineWidth: 400,
-    };
-    const boxes = placeLineLabels(input);
-    const ticks = input.positions.map((p) => p * input.lineWidth);
-    const bottoms = tickBottomsPx(boxes, ticks, STATIC_REM_PX, emPx);
-    boxes.forEach((box, i) => {
-      expect(bottoms[i]).toBeCloseTo(tickLeaderPx(box.row, STATIC_REM_PX, emPx), 9);
-    });
+    // Row 1 top is 1.25 rem + 2.6 em = 20 + 33.28 = 53.28 px, so the tick ends 49.28 px down.
+    expect(tickLeaderPx(boxes[1].row, STATIC_REM_PX, emPx)).toBeCloseTo(49.28, 6);
   });
 });
 

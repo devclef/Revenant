@@ -26,8 +26,7 @@
   position: relative;
   box-sizing: border-box;
   width: 100%;
-  /* Room for the axis, the pins and three label rows (spec 08 R5.5). */
-  height: 7.5rem;
+  /* The height is set inline from layoutNumberLine (spec 21 R8.2): only the rows used. */
   margin: 0.75rem 0;
   color: var(--text);
 }
@@ -81,8 +80,11 @@
    answer label inside its 2.6em row. */
 .lineLabel {
   position: absolute;
+  z-index: 1;
   width: max-content;
   max-width: 200px;
+  /* Opaque, so a tick from a deeper row passes behind the label text (spec 21 R8.3). */
+  background-color: var(--figure-surface);
   font-size: 0.8rem;
   line-height: 1.2;
   white-space: normal;
