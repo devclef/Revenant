@@ -83,6 +83,10 @@ const SURFACE: Record<string, Surface> = {
   figRow: "desk",
   rowLabel: "desk",
   figValue: "desk",
+  // The meta line and its wrapper set no colour of their own, so they inherit
+  // the desk text colour (--text).
+  periodRegion: "desk",
+  badgeLine: "desk",
   figAnswer: "desk",
   // Base paper ink, with desk overrides under DESK_SCOPES. Both are checked.
   period: "paper",

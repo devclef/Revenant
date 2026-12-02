@@ -38,8 +38,8 @@ import {
 } from "../constants";
 import { CEREMONY_COPY } from "../copy";
 import { numberLineGeometry } from "./number-line";
-import { placeLineLabels, type LabelBox } from "./line-labels";
-import { LABEL_FONT_REM, STATIC_REM_PX, tickBottomsPx } from "./tick-leader";
+import { layoutNumberLine, type PlacedLabel } from "./line-layout";
+import { LABEL_FONT_REM, STATIC_REM_PX, tickLeaderPx } from "./tick-leader";
 import { answerText } from "../recall/answer-text";
 import styles from "./figures.module.css";
 
@@ -153,9 +153,18 @@ export function NumberLine({
     };
     measure();
     document.fonts?.ready.then(measure);
-    window.addEventListener("resize", measure);
+    // The line measures itself whenever its own box changes size (spec 21 R8.2).
+    // Window resize is the fallback where ResizeObserver is missing.
+    let observer: ResizeObserver | undefined;
+    if (typeof ResizeObserver !== "undefined") {
+      observer = new ResizeObserver(measure);
+      observer.observe(root);
+    } else {
+      window.addEventListener("resize", measure);
+    }
     return () => {
       alive = false;
+      observer?.disconnect();
       window.removeEventListener("resize", measure);
     };
     // The estimate depends only on the label text, which textKey covers.
@@ -166,18 +175,28 @@ export function NumberLine({
   const widths = measured?.widths ?? estimated;
   const remPx = measured?.remPx ?? STATIC_REM_PX;
   const emPx = remPx * LABEL_FONT_REM;
-  const boxes: readonly [LabelBox, LabelBox, LabelBox] = placeLineLabels({
-    positions: [geometry.posThen, geometry.posNow, geometry.posMark ?? 1],
-    widths,
+  // The reader's position is 1 (the right end) when there is no answer, as before.
+  // The label is still drawn, with "No answer".
+  const layout = layoutNumberLine({
+    positions: {
+      then: geometry.posThen,
+      now: geometry.posNow,
+      remembered: geometry.posMark ?? 1,
+    },
+    labelWidths: { then: widths[0], now: widths[1], answer: widths[2] },
     lineWidth,
+    remPx,
+    emPx,
   });
-  // Each tick ends above the label row its own label was placed in (spec 10 X1.1),
-  // and stops above any label it would otherwise cross (spec 10 X1.4).
-  const tickXs = [geometry.posThen, geometry.posNow, geometry.posMark ?? 1].map(
-    (p) => p * lineWidth,
-  );
-  const bottoms = tickBottomsPx(boxes, tickXs, remPx, emPx);
-  const tickHeight = (i: number): string => `${bottoms[i]}px`;
+  // Each tick ends above the label row its own label was placed in (spec 10 X1.1).
+  // A tick that reaches a deeper row is drawn behind the labels above it (spec 21 R8.3).
+  const tickTop = (box: PlacedLabel): string => `${tickLeaderPx(box.row, remPx, emPx)}px`;
+  const lineHeight = `${layout.heightPx}px`;
+  // Always set above: layoutNumberLine places the answer label whenever a reader position is given.
+  const answerBox = layout.answer;
+  if (answerBox === undefined) {
+    throw new Error("NumberLine: layoutNumberLine placed no answer label");
+  }
 
   const fill = (template: string, values: Readonly<Record<string, string>>): string =>
     template.replace(/\{(\w+)\}/g, (_match, key: string) => values[key] ?? "");
@@ -200,18 +219,18 @@ export function NumberLine({
           unit,
         });
 
-  const labelStyle = (box: LabelBox): CSSProperties => ({
+  const labelStyle = (box: PlacedLabel): CSSProperties => ({
     left: `${box.x}px`,
     top: rowTop(box.row),
   });
 
-  const markStyle = style as CSSProperties;
+  const rootStyle = { ...style, height: lineHeight } as CSSProperties;
 
   return (
     <div
       ref={rootRef}
       className={styles.numberLine}
-      style={markStyle}
+      style={rootStyle}
       role="img"
       aria-label={altText}
     >
@@ -220,7 +239,7 @@ export function NumberLine({
         className={styles.tick}
         style={{
           left: "calc(var(--pos-then) * 100% - 1px)",
-          height: tickHeight(0),
+          height: tickTop(layout.then),
         }}
         data-line-tick="then"
         aria-hidden="true"
@@ -229,7 +248,7 @@ export function NumberLine({
         className={styles.tick}
         style={{
           left: "calc(var(--pos-now) * 100% - 1px)",
-          height: tickHeight(1),
+          height: tickTop(layout.now),
         }}
         data-line-tick="now"
         aria-hidden="true"
@@ -237,7 +256,7 @@ export function NumberLine({
       {markText === undefined ? null : (
         <span
           className={styles.markWrap}
-          style={{ height: tickHeight(2) }}
+          style={{ height: tickTop(answerBox) }}
           data-line-tick="mark"
         >
           <span className={styles.markStroke} aria-hidden="true" />
@@ -249,7 +268,7 @@ export function NumberLine({
           labelRefs.current[0] = el;
         }}
         className={`${styles.lineLabel} ${styles.lineLabelMuted}`}
-        style={labelStyle(boxes[0])}
+        style={labelStyle(layout.then)}
         data-line-label="then"
         aria-hidden="true"
       >
@@ -260,7 +279,7 @@ export function NumberLine({
           labelRefs.current[1] = el;
         }}
         className={`${styles.lineLabel} ${styles.lineLabelMuted}`}
-        style={labelStyle(boxes[1])}
+        style={labelStyle(layout.now)}
         data-line-label="now"
         aria-hidden="true"
       >
@@ -271,7 +290,7 @@ export function NumberLine({
           labelRefs.current[2] = el;
         }}
         className={`${styles.lineLabel} ${styles.lineLabelAccent}`}
-        style={labelStyle(boxes[2])}
+        style={labelStyle(answerBox)}
         data-line-label="answer"
         aria-hidden="true"
       >

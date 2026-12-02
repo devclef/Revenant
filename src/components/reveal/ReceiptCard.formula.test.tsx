@@ -12,9 +12,9 @@ import { receiptFigureOf, receiptSourceOf } from "./FigureLine";
 
 /**
  * Placement of the formula slot in ReceiptCard (R4.2). The formula and its
- * check links sit after the Source details, outside them, so they stay visible
- * while the details are closed. Without a formula, the check link stays inside
- * the Source details, so every figure keeps its link.
+ * check links sit after the change line and before the Source details, so they
+ * stay visible while the details are closed. Without a formula, the check link
+ * stays inside the Source details, so every figure keeps its link.
  */
 
 const SOURCE_URL = "https://www.eia.gov/series";
@@ -66,31 +66,44 @@ function props(withFormula: boolean): ReceiptCardProps {
 }
 
 describe("ReceiptCard formula slot (R4.2)", () => {
-  it("draws the formula after the Source details, outside them", () => {
+  it("draws the formula before the Source details, outside them", () => {
     const html = renderToStaticMarkup(createElement(ReceiptCard, props(true)));
-    const detailsEnd = html.indexOf("</details>");
+    const detailsAt = html.indexOf("<details");
     const formulaAt = html.indexOf(`${REVEAL_COPY.formulaLabel}:`);
-    expect(detailsEnd).toBeGreaterThan(-1);
-    expect(formulaAt).toBeGreaterThan(detailsEnd);
+    expect(detailsAt).toBeGreaterThan(-1);
+    expect(formulaAt).toBeGreaterThan(-1);
+    expect(formulaAt).toBeLessThan(detailsAt);
     // The formula is not inside the details element.
-    expect(html.slice(0, detailsEnd)).not.toContain(REVEAL_COPY.formulaLabel);
+    expect(html.slice(detailsAt, html.indexOf("</details>"))).not.toContain(
+      REVEAL_COPY.formulaLabel,
+    );
   });
 
-  it("draws the formula visible while the Source details are closed", () => {
+  it("draws the formula after the change line", () => {
+    const html = renderToStaticMarkup(createElement(ReceiptCard, props(true)));
+    const changeAt = html.indexOf("data-change");
+    const formulaAt = html.indexOf("data-formula=");
+    expect(changeAt).toBeGreaterThan(-1);
+    expect(formulaAt).toBeGreaterThan(changeAt);
+  });
+
+  it("keeps the formula visible while the Source details are closed", () => {
     const html = renderToStaticMarkup(createElement(ReceiptCard, props(true)));
     // The details element is rendered without the open attribute, so its
-    // contents are hidden. The formula sits after it, so it is never hidden.
+    // contents are hidden. The formula sits before it, so it is never hidden.
     expect(html).toContain("<details");
     expect(html).not.toMatch(/<details[^>]*\sopen/);
     const formulaAt = html.indexOf(`data-formula=`);
-    expect(formulaAt).toBeGreaterThan(html.indexOf("</details>"));
+    expect(formulaAt).toBeGreaterThan(-1);
+    expect(formulaAt).toBeLessThan(html.indexOf("<details"));
   });
 
   it("keeps the check link outside the Source details when a formula is drawn", () => {
     const html = renderToStaticMarkup(createElement(ReceiptCard, props(true)));
-    const detailsEnd = html.indexOf("</details>");
     expect(html.split(REVEAL_COPY.checkAtSource).length - 1).toBe(1);
-    expect(html.indexOf(REVEAL_COPY.checkAtSource)).toBeGreaterThan(detailsEnd);
+    expect(html.indexOf(REVEAL_COPY.checkAtSource)).toBeLessThan(
+      html.indexOf("<details"),
+    );
   });
 
   it("keeps the check link inside the Source details when no formula is drawn", () => {

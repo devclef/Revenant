@@ -966,6 +966,23 @@
   white-space: nowrap;
 }
 
+/* The meta line is a block at every width: the period and region on the first
+   line, the provenance badge on its own line under them (ReceiptCard). */
+.metaLine {
+  display: block;
+}
+
+/* The period and region stay together on one line, with no break inside. */
+.periodRegion {
+  white-space: nowrap;
+}
+
+/* The provenance badge sits on its own line, with no separator before it. */
+.badgeLine {
+  display: block;
+  margin-top: 0.25rem;
+}
+
 /* The marks card collapsed to its heading from `figures` on, at 600 px and
    wider (C3.4). Its heading is the summary; the disclosure marker stays. */
 .testimony {
@@ -1004,10 +1021,6 @@
 }
 
 @media (max-width: 599.98px) {
-  .metaLine {
-    display: block;
-  }
-
   /* A value and its unit must fit a 360 px screen on one line (P6.1). The
      inline size is FIG_VALUE_SIZE, which is 2.5rem at this width, so the
      phone sets a smaller size over it. */

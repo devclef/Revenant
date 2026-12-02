@@ -331,10 +331,15 @@ function expectNoDirectionClass(html: string): void {
  */
 /** The opening tag of a Number_Line tick (spec 10 X1.1). Only these may carry a height. */
 const TICK_TAG = /<span[^>]*data-line-tick="[^"]*"[^>]*>/g;
+// The Number_Line root sets its own height from the rows used (spec 21 R8.2).
+// It is the only div that carries the position variables.
+const NUMBER_LINE_ROOT_TAG = /<div[^>]*--pos-then[^>]*>/g;
 
-/** True when a style attribute outside a tick tag sets a height. */
+/** True when a style attribute outside a tick tag or the Number_Line root sets a height. */
 function heightOutsideTicks(html: string): boolean {
-  return /style="[^"]*height:/.test(html.replace(TICK_TAG, ""));
+  return /style="[^"]*height:/.test(
+    html.replace(TICK_TAG, "").replace(NUMBER_LINE_ROOT_TAG, ""),
+  );
 }
 
 function skeletonOf(rawHtml: string): string {

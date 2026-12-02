@@ -15,9 +15,10 @@ import styles from "./reveal.module.css";
  * 4. "Now", the now value in the same type style as "Then", or the A3 message
  *    in place of the now row when no comparable now figure exists;
  * 5. the Number_Line (passed in as `numberLine`, absent when there is none);
- * 6. the change line and formula (passed in as `change`, absent when there is
- *    none);
- * 7. the source control: the source, the series ID and the link to check the
+ * 6. the change line (passed in as `change`, absent when there is none);
+ * 7. the formula and its check links (passed in as `formula`, absent when there
+ *    is no change), above the source control;
+ * 8. the source control: the source, the series ID and the link to check the
  *    figure at its source.
  *
  * Both values share one class and one size (C3.2), so a rise and its
@@ -83,9 +84,9 @@ export type ReceiptCardProps = {
   /** The change line and formula, or `undefined` when the card has none. */
   change?: ReactNode;
   /**
-   * The formula and its check links (FormulaLine), drawn after the Source
-   * details so they stay visible while the details are closed (R4.2). Absent
-   * when the card has no change.
+   * The formula and its check links (FormulaLine), drawn after the change line
+   * and before the Source details, so they stay visible while the details are
+   * closed (R4.2). Absent when the card has no change.
    */
   formula?: ReactNode;
   /** The source control. */
@@ -124,7 +125,7 @@ function SourceControl({
 }: {
   source: ReceiptSource;
   /**
-   * Draw the check link here. False when a FormulaLine is drawn after this
+   * Draw the check link here. False when a FormulaLine is drawn before this
    * control, because the FormulaLine then carries the links (R4.2).
    */
   checkLink: boolean;
@@ -179,11 +180,14 @@ function FigureContent({
         <span>{figure.unit}</span>
       </span>{" "}
       <span className={styles.metaLine}>
-        <span className={styles.period}>{figure.period}</span>
-        {" · "}
-        <span className={styles.region}>{figure.region}</span>
-        {" · "}
-        <span className={styles.fixtureLabel}>{figure.label}</span>
+        <span className={styles.periodRegion}>
+          <span className={styles.period}>{figure.period}</span>
+          {" · "}
+          <span className={styles.region}>{figure.region}</span>
+        </span>
+        <span className={styles.badgeLine}>
+          <span className={styles.fixtureLabel}>{figure.label}</span>
+        </span>
       </span>
     </>
   );
@@ -347,11 +351,12 @@ export function ReceiptCard({
 
       {change}
 
+      {formula}
+
       <SourceControl source={source} checkLink={formula === undefined} />
       {nowSource === undefined ? null : (
         <SourceControl source={nowSource} checkLink={formula === undefined} />
       )}
-      {formula}
     </section>
   );
 }
