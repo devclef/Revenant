@@ -237,7 +237,8 @@ Each task is one GitHub issue and one pull request for one role, inside that rol
   - Out of scope: `src/app/page.tsx` and `src/app/globals.css` (task 10), the landing copy, the button set and order, the phone layout below 900 px, `/demo`.
   - Design sections: "A4: the landing hero and the band above the footer", fix part 1.
   - Steps:
-    1. `LandingGhost` renders the ghost holding `HeroEnvelope` through `PersonaGhost`'s held-envelope slot, marked `data-landing-ghost-holds`, so exactly one `[data-landing-seal]` is visible at every width.
+    1. `LandingGhost` renders the ghost holding `HeroEnvelope` in the held slot of the shared drawing `Ghost` (`src/components/ceremony/scene/Ghost.tsx`: its `children` render in `.heldSlot`, the same slot `PersonaGhost` passes its Envelope through), with `gradientId="ghost-body-landing"`, marked `data-landing-ghost-holds`, so exactly one `[data-landing-seal]` is visible at every width. `LandingGhost` is a server component: no `"use client"`, no `PersonaGhost`, no `eyes.ts`, no ceremony providers (R9.15 keeps `src/app/page.tsx`'s import graph clear of `PersonaGhost.tsx` and `eyes.ts`).
+    1a. Do not render `LandingGhost` from `LandingHero` or any other component. Only `src/app/page.tsx` renders it, in place of the backdrop's bare `Ghost`, and that is task 10. Until task 10, `/` renders exactly as on `main` (the column envelope stays visible, because the hide rule needs `[data-landing-ghost-holds]` on the page), and `src/test/landing*.test.tsx` and `src/app/page.test.tsx` pass unchanged. Test `LandingGhost` on its own in `src/components/landing/LandingGhost.test.tsx`.
     2. At 900 px and wider, hide the column's `[data-block="seal"]` when `body:has([data-landing-ghost-holds])`. Lay out the hero in two columns, the ghost in the light on a soil strip under it, so the ghost, envelope, h1 and primary button fit the First_Viewport at 1280×800 and 1440×900. Keep "Memory drifts with time." on one line at 1440 px (R5.4), with the text column wide enough that the line ends inside its box and clear of the ghost.
     3. `.main` reserves `--soil-clear` only when the scene draws its soil strip at the page bottom.
   - Acceptance:
@@ -267,6 +268,7 @@ Each task is one GitHub issue and one pull request for one role, inside that rol
   - Acceptance:
     - [ ] 10.1 Page wiring and the footer spacer
       - `page.test.tsx` and `src/test/landing*.test.tsx`: one ghost pit, the `LandingGhost` and column seals marked so CSS shows one, `data-landing-ghost-holds` present, the noscript rule present. `footer-layout.test.tsx` pins the 2 rem spacer.
+      - R9.15 in `src/test/landing.test.tsx` and `src/test/landing-ghost.test.tsx`: "holds no Envelope" changes to the pit holding the `HeroEnvelope` (and still not the Accent link); the one-pit test and the import-graph test (no `eyes.ts`, no `PersonaGhost.tsx` reached from `src/app/page.tsx`) stay as they are.
       - _Requirements: 6.1, 6.4, 6.5_
     - [ ] 10.2 LS1, HC1 and FG1
       - Failing fixtures: the 1440×900 boxes of `design.md` A4 (seal 740..907, ghost 812..1262 × 115..655 holding nothing, headline to x 860, Footer_Gap 238 px). Passing fixtures: this build's readings. LG1 unchanged.
