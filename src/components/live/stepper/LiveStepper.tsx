@@ -16,7 +16,6 @@ import {
   stepIndex,
   stepName,
   stepNamesFor,
-  stepperDrawsHeading,
   type StepperAction,
   type StepperState,
   type StepperStep,
@@ -90,8 +89,7 @@ export function LiveStepper({ state, dispatch, renderStep }: LiveStepperProps) {
     previousStep.current = state.step;
     // Focus without the browser's own scroll. The scroll itself runs after one
     // frame, so the new step has its height first (baseline cause a). The
-    // target is the step's [data-step-heading]: the h2 drawn for Wait here, or
-    // the page's own heading for Write and Seal (spec 14).
+    // target is the step's [data-step-heading], which the page draws (spec 14).
     primaryRef.current
       ?.querySelector<HTMLElement>("[data-step-heading]")
       ?.focus({ preventScroll: true });
@@ -166,11 +164,6 @@ export function LiveStepper({ state, dispatch, renderStep }: LiveStepperProps) {
           className={card ? styles.primary : styles.bareContent}
           data-primary-control={card ? "" : undefined}
         >
-          {stepperDrawsHeading(state.step) ? (
-            <h2 data-step-heading="" data-surface={card ? "paper" : "desk"} tabIndex={-1} className={styles.heading}>
-              {stepName(state.step, state.mode)}
-            </h2>
-          ) : null}
           {renderStep(view)}
         </div>
       </section>

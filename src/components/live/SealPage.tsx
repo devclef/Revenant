@@ -613,6 +613,15 @@ function realOwnsHeading(step: StepperStep, tag: string): boolean {
  */
 function stepHeading(step: StepperStep): ReactNode {
   if (step === "write") return null;
+  if (step === "wait") {
+    // Wait's one heading is the page h1, focusable so the stepper can move
+    // focus to it on a step change (issue #710, A5).
+    return (
+      <h1 className={styles.liveHeading} data-step-heading="" tabIndex={-1}>
+        {LIVE_COPY.liveHeading}
+      </h1>
+    );
+  }
   if (step === "seal") {
     return (
       <h1

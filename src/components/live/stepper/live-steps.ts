@@ -193,12 +193,13 @@ export function hasPrimaryCard(step: StepperStep): boolean {
 }
 
 /**
- * Whether the stepper draws the step-name h2 above the step's content. Only
- * Wait gets one here. Write and Seal bring their own heading from the page
- * (SealPage, spec 14), and Testify and Receipts have none.
+ * Whether the stepper draws a step-name heading above the step's content. It
+ * draws none: every step's heading comes from the page (SealPage's stepHeading),
+ * so each step has exactly one h1 and no h2 (issue #710, A5).
  */
 export function stepperDrawsHeading(step: StepperStep): boolean {
-  return step === "wait";
+  void step;
+  return false;
 }
 
 /**

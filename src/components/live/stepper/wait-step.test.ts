@@ -58,10 +58,8 @@ describe("Wait step on the desk (issue #588, D2)", () => {
     expect(letterCardSource).toMatch(/showDemoLabel\s*=\s*true/);
   });
 
-  it("sets the step heading's data-surface from the card flag, paper on a card and desk off it", () => {
-    expect(stepperSource).toMatch(
-      /data-surface=\{card \? "paper" : "desk"\}/,
-    );
+  it("draws no step-name h2 from the stepper, so the page's h1 is the only heading on Wait (issue #710, A5)", () => {
+    expect(stepperSource).not.toMatch(/<h2\b/);
     expect(stepperSource).toMatch(/const card = hasPrimaryCard\(state\.step\)/);
   });
 

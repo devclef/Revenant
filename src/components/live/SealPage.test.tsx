@@ -286,12 +286,29 @@ describe("SealPage has exactly one h1 per demo step", () => {
     }
   });
 
-  it("holds the page heading, not the step name, on Wait", () => {
+  it("holds one focusable page h1 on Wait, and no h2 before the step content (issue #710, A5)", () => {
     pageStub.step = "wait";
     const html = renderToStaticMarkup(createElement(SealPage, base));
-    expect(html).toMatch(/<h1[^>]*>Seal your own letter<\/h1>/);
-    expect(html).not.toContain("data-step-heading");
+    expect(html).toMatch(
+      /<h1[^>]*data-step-heading=""[^>]*tabindex="-1"[^>]*>Seal your own letter<\/h1>/,
+    );
     expect(html.split("<h1").length - 1).toBe(1);
+    // The step name is not drawn as a heading: no h2 comes before the content.
+    const h1At = html.indexOf("<h1");
+    const h2At = html.indexOf("<h2");
+    expect(h2At === -1 || h2At > h1At).toBe(true);
+  });
+
+  it("holds one h1 and no h2 before the content on Testify, break and Receipts", () => {
+    for (const step of ["testify", "break", "receipts"] as const) {
+      pageStub.step = step;
+      const html = renderToStaticMarkup(createElement(SealPage, base));
+      expect(html, step).toMatch(/<h1[^>]*>Seal your own letter<\/h1>/);
+      expect(html.split("<h1").length - 1, step).toBe(1);
+      const h1At = html.indexOf("<h1");
+      const h2At = html.indexOf("<h2");
+      expect(h2At === -1 || h2At > h1At, step).toBe(true);
+    }
   });
 });
 
