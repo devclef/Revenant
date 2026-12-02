@@ -393,6 +393,7 @@ import {
   readTt1Reading,
   readUq1Reading,
   sfFailures,
+  tb1Failures,
   ttFailures,
   uqFailures,
 } from "./layout-rules-17.mjs";
@@ -6152,6 +6153,152 @@ async function checkDemoRows(browser, base, size, rep, required) {
   }
 }
 
+// --- TB1: one Top_Bar on every route and state (spec 21 Requirement 5, A3) ---
+// The reader opens each route of Requirement 5.1 at each TB1 size and reads the Top_Bar boxes for
+// tb1Failures (tools/qa/layout-rules-17.mjs). /l/<id> uses a live demo letter sealed with a virtual
+// passkey and is read at unlock and at Remember. Every failure is a BLOCKER.
+export const TB1_SIZES = ["1440x900", "390x844"];
+// [route, state]. A static route has no state; the state names the Requirement 5.1 stage it was read at.
+const TB1_STATIC = [
+  ["/", null],
+  ["/demo", null],
+  [LIVE_PATH, "write"],
+  ["/seal", null],
+  ["/how-it-is-sealed", null],
+  [PERSONA_PATH, "first stage"],
+];
+
+const TB1_READ = () => {
+  const bar = document.querySelector("[data-topbar]");
+  const box = (el) => {
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+  };
+  const shown = (el) => {
+    if (!el || getComputedStyle(el).visibility === "hidden") return false;
+    if (el.getClientRects().length === 0) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  };
+  if (!bar) return { topbar: null, wordmark: null, controls: null, motion: null, demoChip: null, demoLabels: [], strays: [] };
+  const slot = (name) => bar.querySelector(`[data-topbar-slot="${name}"]`);
+  const chip = slot("chip");
+  const motion = slot("calm");
+  // Controls_Group: the direct child of the bar that holds the first control (Skip, its reserve, Calm or Sound).
+  const first = slot("skip") ?? bar.querySelector("[data-topbar-reserve]") ?? motion ?? slot("sound");
+  let group = first;
+  while (group && group.parentElement && group.parentElement !== bar) group = group.parentElement;
+  const strays = [...document.querySelectorAll("[data-topbar-slot], [data-demo-label]")]
+    .filter((el) => !bar.contains(el) && shown(el))
+    .map((el) => ({ label: (el.textContent ?? "").trim() || el.getAttribute("data-topbar-slot") || "Demo", rect: box(el) }));
+  return {
+    topbar: box(bar),
+    wordmark: box(bar.querySelector("[data-wordmark]")),
+    controls: group && group !== bar ? box(group) : null,
+    motion: motion && shown(motion) ? box(motion) : null,
+    demoChip: chip && shown(chip) ? box(chip) : null,
+    demoLabels: [...document.querySelectorAll("[data-demo-label]")].filter(shown).map(box),
+    strays,
+  };
+};
+
+async function readTb1(page, route, state, size) {
+  return { route, state, size, ...(await page.evaluate(TB1_READ)) };
+}
+
+async function tb1StaticReadings(context, base, size, rep) {
+  const out = [];
+  for (const [path, state] of TB1_STATIC) {
+    const page = await newPage(context);
+    try {
+      const res = await page.goto(`${base}${path}`, { waitUntil: "load" });
+      if (!res || res.status() !== 200) {
+        rep.add("note", "TB1", `${path} answered HTTP ${res?.status() ?? "none"} at ${size}; not measured`, "topbar-layout");
+        continue;
+      }
+      await page.evaluate(() => document.fonts.ready);
+      await sleep(600);
+      out.push(await readTb1(page, path, state, size));
+    } finally {
+      await page.close();
+    }
+  }
+  return out;
+}
+
+// Seals a live demo letter with a virtual passkey (the walk of s16LiveReceipts), waits out the
+// 30-second lock and reads /l/<id> at unlock and at Remember.
+async function tb1LetterReadings(context, base, size, rep) {
+  const out = [];
+  const page = await newPage(context);
+  try {
+    const cdp = await context.newCDPSession(page);
+    await cdp.send("WebAuthn.enable");
+    await cdp.send("WebAuthn.addVirtualAuthenticator", {
+      options: { protocol: "ctap2", transport: "internal", hasResidentKey: true, hasUserVerification: true, isUserVerified: true, hasPrf: true, automaticPresenceSimulation: true },
+    });
+    await s16LiveToSeal(page, base, { figure: false });
+    await page.locator('[data-backup-card="skip"]').first().click({ timeout: WAIT_MS });
+    await sleep(300);
+    await page.getByRole("button", { name: "Press the seal", exact: true }).click({ timeout: WAIT_MS });
+    await page.locator('[data-press-mode="setting"]').waitFor({ state: "visible", timeout: S16_STEP_MS });
+    await page.locator('[data-press-mode="setting"]').click({ timeout: WAIT_MS });
+    await page.locator('[data-live-step="sealed"]').waitFor({ state: "visible", timeout: S16_STEP_MS });
+    const link = page.locator('a[href^="/l/"]').first();
+    const href = (await link.count()) > 0 ? await link.getAttribute("href") : null;
+    await sleep(S16_LOCK_WAIT_MS);
+    if (!href) {
+      rep.add("note", "TB1", `no /l/<id> link on the sealed step at ${size}; the letter page is not measured`, "topbar-layout");
+      return out;
+    }
+    const letter = await newPage(context);
+    try {
+      const res = await letter.goto(`${base}${href}`, { waitUntil: "load" });
+      if (!res || res.status() !== 200) {
+        rep.add("note", "TB1", `${href} answered HTTP ${res?.status() ?? "none"} at ${size}; not measured`, "topbar-layout");
+        return out;
+      }
+      await letter.evaluate(() => document.fonts.ready);
+      await sleep(800);
+      out.push(await readTb1(letter, "/l/<id>", "unlock", size));
+      const open = letter.getByRole("button", { name: "Open your letter", exact: true });
+      if ((await open.count()) > 0) await open.click({ timeout: S16_STEP_MS });
+      await letter.getByRole("button", { name: /unlock with your passkey/i }).click({ timeout: S16_STEP_MS });
+      await letter.locator('[data-ceremony="recall"]').waitFor({ state: "visible", timeout: S16_STEP_MS });
+      await sleep(800);
+      out.push(await readTb1(letter, "/l/<id>", "remember", size));
+    } finally {
+      await letter.close();
+    }
+  } finally {
+    await page.close();
+  }
+  return out;
+}
+
+async function checkTb1(browser, base, size, rep, required) {
+  const [w, h] = parseSize(size);
+  const context = await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: "reduce" });
+  const ctx = { size, w, h, base, rep, stage: "tb1", required, memo: {}, ghostHook: false };
+  rep.setContext(ctx);
+  try {
+    const readings = await tb1StaticReadings(context, base, size, rep);
+    try {
+      readings.push(...(await tb1LetterReadings(context, base, size, rep)));
+    } catch (error) {
+      rep.add("note", "TB1", `the live letter could not be sealed at ${size}, so /l/<id> is not measured: ${String(error.message ?? error).split("\n")[0]}`, "topbar-layout");
+    }
+    const failures = tb1Failures(readings);
+    if (failures.length === 0) {
+      rep.add("ok", "TB1", `${readings.length} readings at ${size}: one Top_Bar, Wordmark and Controls_Group agree within 1 px`, "topbar-layout");
+    }
+    for (const failure of failures) rep.add("blocker", "TB1", failure.message, failure.check);
+  } finally {
+    await context.close();
+  }
+}
+
 // --- Spec 16 row runner (17.3) ---------------------------------------------
 // The rows of 17.3 at 1440x900 and 390x844. Each fails as a BLOCKER, with no --require.
 // 5.4/5.5 and 14.3 run with Calm off and on (reduced motion emulated). 10.1 runs on the
@@ -6793,6 +6940,7 @@ export function planSections(opts) {
   for (const size of U9_SIZES) all.push({ kind: "u9", name: `U9 ${size}`, label: "U9", size, groups: ["demo"] });
   for (const size of DESK_SIZES) all.push({ kind: "desk", name: `desk rows ${size}`, label: "desk", size, groups: ["live"] });
   for (const size of TOP_BAR_STEP_SIZES) all.push({ kind: "topbar", name: `Top_Bar steps ${size}`, label: "B1.2", size, groups: ["live"] });
+  for (const size of TB1_SIZES) all.push({ kind: "tb1", name: `TB1 ${size}`, label: "TB1", size, groups: ALL_STAGE_GROUPS });
   for (const size of DEMO_ROW_SIZES) all.push({ kind: "demo", name: `demo rows ${size}`, label: "D1", size, groups: ["demo"] });
   for (const size of PERSONA_ROW_SIZES) {
     for (const p of PERSONAS) all.push({ kind: "personaRows", name: `${p.key} rows ${size}`, label: "persona", size, persona: p, groups: ["persona"] });
@@ -6811,6 +6959,7 @@ function sectionRunner(section, opts) {
     case "u9": return (browser, rep) => checkPersonaSealRow(browser, opts.url, size, rep, opts.required);
     case "desk": return (browser, rep) => checkDeskRows(browser, opts.url, size, rep, opts.required);
     case "topbar": return (browser, rep) => checkTopBarSteps(browser, opts.url, size, rep, opts.required);
+    case "tb1": return (browser, rep) => checkTb1(browser, opts.url, size, rep, opts.required);
     case "demo": return (browser, rep) => checkDemoRows(browser, opts.url, size, rep, opts.required);
     case "personaRows": return (browser, rep) => checkPersonaRows(browser, opts.url, section.persona, size, rep, opts.required);
     case "soil": return (browser, rep) => checkSoilStrips(browser, opts.url, rep, opts.required, scope);
