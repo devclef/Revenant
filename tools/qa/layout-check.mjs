@@ -2297,6 +2297,58 @@ export function pv1Failures({ button, w, h }) {
   return rectInViewport(button, w, h) ? [] : [`PV1 primary control spans ${num(button.top, 0)}px to ${num(button.bottom, 0)}px, outside the ${h}px viewport`];
 }
 
+// RF1 (spec 21 A6, requirement 8.7): the receipts read cleanly. Pure, so tests call it with
+// fixture readings. One card reading per Receipt_Card (persona and live, at 1440x900 and
+// 390x844):
+//   name              label used in messages
+//   lineWidth         the Number_Line's current width, px
+//   labelColumnWidth  the width its Scale_Labels were placed against, px (a stale width fails)
+//   figureLines       the text of each visual Figure_Line
+//   labels            { text, left, right, top, bottom, tickX } per Scale_Label, px
+//   formulaTop        top of the formula line, px; sourceTop is the top of the Source details
+//   lowestLabelBottom bottom of the lowest Scale_Label; lineBottom is the Number_Line's bottom, px
+export const RF1_LABEL_GAP_PX = 12;
+export const RF1_BELOW_LABEL_PX = 16;
+const RF1_EPS_PX = 0.5;
+
+export function rf1Failures({ cards }) {
+  const out = [];
+  for (const c of cards) {
+    const tag = `RF1 ${c.name}`;
+    if (Math.abs(c.labelColumnWidth - c.lineWidth) > RF1_EPS_PX) {
+      out.push(`${tag} labels placed in a ${num(c.labelColumnWidth, 0)} px column on a ${num(c.lineWidth, 0)} px line, want the same width`);
+    }
+    for (const line of c.figureLines) {
+      if (/·\s*$/.test(line)) out.push(`${tag} Figure_Line ends with " · ": "${line}"`);
+    }
+    for (const l of c.labels) {
+      if (l.tickX < l.left - RF1_EPS_PX || l.tickX > l.right + RF1_EPS_PX) {
+        out.push(`${tag} label "${l.text}" does not contain its tick at ${num(l.tickX, 1)} px`);
+      }
+    }
+    // Two labels closer than the gap count only when their boxes share a row band.
+    for (let i = 0; i < c.labels.length; i += 1) {
+      for (let j = i + 1; j < c.labels.length; j += 1) {
+        const a = c.labels[i];
+        const b = c.labels[j];
+        const sameBand = a.top < b.bottom && b.top < a.bottom;
+        const gap = Math.max(b.left - a.right, a.left - b.right);
+        if (sameBand && gap < RF1_LABEL_GAP_PX) {
+          out.push(`${tag} labels "${a.text}" and "${b.text}" are ${num(gap, 1)} px apart, want ${RF1_LABEL_GAP_PX} px or more`);
+        }
+      }
+    }
+    if (!(c.formulaTop < c.sourceTop)) {
+      out.push(`${tag} formula sits at ${num(c.formulaTop, 0)} px, below the Source line at ${num(c.sourceTop, 0)} px`);
+    }
+    const below = c.lineBottom - c.lowestLabelBottom;
+    if (!(below < RF1_BELOW_LABEL_PX)) {
+      out.push(`${tag} ${num(below, 1)} px below the lowest label, want under ${RF1_BELOW_LABEL_PX} px`);
+    }
+  }
+  return out;
+}
+
 // One evaluate reads every spec 15 input, so the rows see the same page state.
 const SPEC15_READ = ({ demoLabel }) => {
   const box = (el) => {
