@@ -6372,10 +6372,76 @@ function s16Order(ctx, where, r) {
   report(ctx, verdictRow("R10.1", "receipts-order", failures, `on=${where} order=${order} viewport=${ctx.size}`, want));
 }
 
-// Maya: Remember, Break the seal with the button, then See the receipts. Returns the
+// RF1 readings (spec 21 A6): one entry per Figure_Entry that holds a Number_Line. Runs in the
+// page and reads only the DOM, so it stays self-contained. x is the viewport position and y the
+// document position, in CSS px. The component does not expose the width its labels were placed
+// against, so this reads data-label-column-width when a build sets it and otherwise the line's width.
+const RF1_READ = () => {
+  const box = (el) => {
+    const r = el.getBoundingClientRect();
+    return { left: r.left, right: r.right, top: r.top + window.scrollY, bottom: r.bottom + window.scrollY };
+  };
+  const tickOf = { then: "then", now: "now", answer: "mark" };
+  const cards = [];
+  for (const entry of document.querySelectorAll("[data-figure-entry]")) {
+    const axis = entry.querySelector("[data-line-axis]");
+    if (!axis) continue;
+    const line = axis.parentElement;
+    const lineBox = box(line);
+    const labels = [...line.querySelectorAll("[data-line-label]")].map((el) => {
+      const tick = line.querySelector(`[data-line-tick="${tickOf[el.getAttribute("data-line-label")]}"]`);
+      const t = tick ? tick.getBoundingClientRect() : null;
+      return { text: (el.textContent ?? "").trim(), ...box(el), tickX: t ? t.left + t.width / 2 : null };
+    });
+    const formula = entry.querySelector("[data-formula]");
+    const source = entry.querySelector("details");
+    const declared = Number(line.getAttribute("data-label-column-width"));
+    cards.push({
+      lineWidth: lineBox.right - lineBox.left,
+      labelColumnWidth: declared > 0 ? declared : lineBox.right - lineBox.left,
+      figureLines: [...entry.querySelectorAll("[data-receipt-row]")].map((el) => (el.textContent ?? "").trim()),
+      labels,
+      formulaTop: formula ? box(formula).top : null,
+      sourceTop: source ? box(source).top : null,
+      lowestLabelBottom: labels.length ? Math.max(...labels.map((l) => l.bottom)) : null,
+      lineBottom: lineBox.bottom,
+    });
+  }
+  return cards;
+};
+
+// RF1 (spec 21 A6, requirement 8.7) on every Number_Line card of the page, which must be on its
+// receipts. A card missing its formula, Source or Scale_Label is a failure of its own, and a label
+// with no tick is dropped from the checks; the rest of each card is still checked by rf1Failures.
+async function checkRf1(page, ctx, label) {
+  const read = await page.evaluate(RF1_READ);
+  if (!read || read.length === 0) {
+    report(ctx, missingRow("RF1", "receipts-read", `no Number_Line card in ${label}`));
+    return;
+  }
+  const cards = [];
+  const problems = [];
+  read.forEach((c, i) => {
+    const name = read.length > 1 ? `${label} ${ctx.size} card ${i + 1}` : `${label} ${ctx.size}`;
+    const missing = [c.formulaTop === null && "formula line", c.sourceTop === null && "Source line", c.lowestLabelBottom === null && "Scale_Label"].filter(Boolean);
+    if (missing.length) {
+      problems.push(`RF1 ${name} has no ${missing.join(" or no ")}`);
+      return;
+    }
+    const labels = c.labels.filter((l) => {
+      if (l.tickX === null) problems.push(`RF1 ${name} label "${l.text}" has no tick`);
+      return l.tickX !== null;
+    });
+    cards.push({ name, lineWidth: c.lineWidth, labelColumnWidth: c.labelColumnWidth, figureLines: c.figureLines, labels, formulaTop: c.formulaTop, sourceTop: c.sourceTop, lowestLabelBottom: c.lowestLabelBottom, lineBottom: c.lineBottom });
+  });
+  const failures = [...problems, ...rf1Failures({ cards })];
+  report(ctx, verdictRow("RF1", "receipts-read", failures, `on=${label} cards=${read.length} viewport=${ctx.size}`, "labels on the line's width, no figure line ending in a middot, each label on its tick, labels 12 px apart, formula above Source, under 16 px below the lowest label"));
+}
+
+// Maya or Tomás: Remember, Break the seal with the button, then See the receipts. Returns the
 // [data-receipts] read, or throws when a step is not reached.
-async function s16PersonaReceipts(page, base) {
-  await page.goto(`${base}${PERSONA_PATH}`, { waitUntil: "load" });
+async function s16PersonaReceipts(page, base, persona = PERSONAS[0]) {
+  await page.goto(`${base}${persona.path}`, { waitUntil: "load" });
   const first = await reachRecall(page);
   if (first === null) throw new Error("neither recall nor a pick-up button");
   if (first === "pickup") {
@@ -6383,7 +6449,7 @@ async function s16PersonaReceipts(page, base) {
     if (!(await waitForStage(page, "recall"))) throw new Error("recall not reached");
   }
   await sleep(800);
-  const problem = await answerAll(page, PERSONAS[0].answers(""));
+  const problem = await answerAll(page, persona.answers(await page.evaluate(() => document.body.innerText)));
   if (problem) throw new Error(problem);
   if (!(await waitForStage(page, "marks"))) throw new Error("Break the seal not reached");
   await sleep(800);
@@ -6760,6 +6826,18 @@ async function checkSpec16Rows(browser, base, size, rep, required, scope = {}) {
           const r = await s16PersonaReceipts(page, base);
           personaWidth = r ? r.width : null;
           s16Order(ctx, PERSONA_PATH, r);
+          await checkRf1(page, ctx, "persona Maya");
+        } finally {
+          await page.close();
+        }
+      });
+      // Tomás's receipts (the second persona) get the same RF1 reading.
+      if (runs("persona")) await guard(ctx, "RF1", async () => {
+        ctx.rep.stage("eu-tomas receipts");
+        const page = await newPage(context);
+        try {
+          await s16PersonaReceipts(page, base, PERSONAS[1]);
+          await checkRf1(page, ctx, "persona Tomas");
         } finally {
           await page.close();
         }
@@ -6777,6 +6855,7 @@ async function checkSpec16Rows(browser, base, size, rep, required, scope = {}) {
             report(ctx, missingRow("R10.6", "live-column", "no [data-receipts] on live step 6"));
             return;
           }
+          await checkRf1(page, ctx, "live");
           await s20Readings(page, ctx, r, { reduced: true, where: LIVE_PATH });
           // CW1 reads the live receipts column beside the R10.6 comparison.
           await guard(ctx, "CW1", () => checkCw1(page, ctx));
