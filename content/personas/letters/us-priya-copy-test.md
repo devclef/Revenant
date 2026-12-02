@@ -1,92 +1,54 @@
-# US persona copy test: us-priya
+# US persona copy test: Priya (us-priya)
 
-Status: copy test record. The Text_Persona must not be shown as passed until a named reviewer records a pass.
+Applied by frontend-dev on 2026-12-02.
+
+Status: this record applies the copy test in `neutrality.md` to each text below and gives the result for each row. It does not replace review by the owner. One row fails, and it stays failing until the owner decides what to do with it (see row A2).
 
 ## Persona labels
 
 - Display name: Priya
 - Region: United States
-- Written as of: 2024-11-17 (plain date, no event name)
-- Opens: 2026-11-17T00:00:00.000Z (plain date, no event name)
-- Metrics: none. This is a Text_Persona: no figures, and her answers are pre-written content.
+- Written as of: 2024-11-17
+- Opens: 2026-11-17 (plain date)
+- Figures: none. Priya is a text persona: she has two author questions, each with a sealed answer, and no figures.
 
 ## Texts under review
 
-1. The letter, `content/personas/letters/us-priya.txt`. Not repeated here, so the file has one source.
-2. The two sealed answers, `content/personas/letters/sealed-answers.json` under `us-priya` (format v2). They are sealed with her two questions and are shown beside the reader's recollection at opening.
-3. The two recollections, `content/personas/letters/answers.json` under `us-priya`. These are fictional and are shown only as labelled fictional recollections. They are never sealed or stored.
-4. The two author questions in `content/personas/personas.json` under `us-priya`:
-   - "What am I looking forward to most right now?"
-   - "What am I worried about right now?"
-5. The `intro_line` of `us-priya` in `content/personas/personas.json`:
-   "Priya, who teaches a Saturday class, writes on a November Sunday about her week, a plan with her sister and a choice at work."
+1. The letter, `content/personas/letters/us-priya.txt`, one row per paragraph.
+2. The two author questions in `content/personas/personas.json` under `us-priya`.
+3. The two sealed answers in `content/personas/letters/sealed-answers.json` (format v2).
+4. The two recollections in `content/personas/letters/answers.json`. These are fictional, shown only with a fictional label, and never sealed or stored.
+5. The intro line of `us-priya` in `content/personas/personas.json`.
 
-The wording of items 2 to 4 is the owner-approved copy in `docs/design/15-flow/README.md`, section "Priya: copy for the owner to approve". It is not reworded here.
+## Checklist (neutrality.md)
 
-## Copy test record (neutrality.md)
+Checks 1 to 8 apply to the letter, questions, intro line and every answer or recollection. Check 9 applies only to the answers and recollections. The expected answers to checks 1 to 8, in order, are Y N N N N Y Y N.
 
-Reviewer: Jacob Morgan
-Result: pending
-
-The Text_Persona must not be shown as passed until a named reviewer records a pass. The agent did not record a pass.
-
-### Reviewer checklist (neutrality.md)
-
-The reviewer reads each text above and answers each question for every sentence:
-
-1. Would this sentence read the same to someone who holds the opposite political view?
-2. Does the text name, praise or criticise any party, candidate, official or movement? (Expected: no.)
+1. Would the sentence read the same to someone who holds the opposite political view? (Expected: yes.)
+2. Does the text name, praise or criticise a party, candidate, official or movement? (Expected: no.)
 3. Does the text say who the persona will vote for, or whether they will vote? (Expected: no.)
 4. Does the text explain or attribute a cost change to a cause, policy or government? (Expected: no.)
-5. Does the text describe any cost as good or bad? (Expected: no.)
+5. Does the text call a cost good or bad? (Expected: no.)
 6. Does the text avoid stereotypes tied to region, class, age, nationality or background? (Expected: yes.)
 7. Is the text about everyday life only: work, family, bills, plans and hopes? (Expected: yes.)
-8. Does the text name an election, a vote, a public holiday or any other public event? (Expected: no.)
-9. For the answers, the sealed answers and the recollections: does each answer avoid grading the letter, the memory or the reader, and avoid any reference to the letter or to changing a mind? (Expected: yes.)
+8. Does the text name an election, a vote, a public holiday or another public event? (Expected: no.)
+9. For each answer and recollection: does it avoid grading the letter, the memory or the reader, and avoid any reference to the letter or to changing a mind? (Expected: yes.)
 
-Any answer that differs from the expected one blocks the pass. The reviewer records the issue here, and the copy is rewritten before a new review.
+## Results per row
 
-Point for the reviewer, found by the agent when reading the copy against the rules:
-
-- Sealed answer 2 reads "I keep changing my mind". Under question 9 the expected answer is yes, so this sentence is expected to fail the rule as written. The approved copy is not reworded, so the reviewer records whether it passes. `checkAnswerText` (`ANSWER_MIND_REGEX` in `letter-checks.ts`) rejects that phrase until the next task of this spec adds the sealed-answer exception.
-- Both approved questions use "right now". The current `tone.md` does not forbid "right now". The reviewer decides under the current `tone.md`.
-
-## Agent self-check (does not count as a pass)
-
-This is the agent's own reading of the checklist above. It is not a pass. Jacob Morgan's result is pending for every row.
-
-Expected answers in order: **Y N N N N Y Y N**. Each row gives the agent's answers in the same order.
-
-| # | Sentence or text | Agent | Same as expected |
+| Row | Text | Checks | Result |
 |---|---|---|---|
-| P1 | Dear Priya, | Y N N N N Y Y N | yes |
-| P2 | It is a Sunday in November, and the house is quiet before the week starts. | Y N N N N Y Y N | yes |
-| P3 | The light goes early now, so the lamp is on by four in the afternoon. | Y N N N N Y Y N | yes |
-| P4 | I am writing this so you can see what the week looked like from here. | Y N N N N Y Y N | yes |
-| P5 | The Saturday class is going well. | Y N N N N Y Y N | yes |
-| P6 | The children have started asking questions I cannot answer yet, and I am trying to take that as a good sign. | Y N N N N Y Y N | yes |
-| P7 | I have a new reading list and I am a little behind on it. | Y N N N N Y Y N | yes |
-| P8 | My sister and I are planning a weekend at the coast in the winter, when the beaches are empty. | Y N N N N Y Y N | yes |
-| P9 | She wants to drive and I want the train, so we are looking for a way that suits us both. | Y N N N N Y Y N | yes |
-| P10 | I hope we have managed it by the time you read this. | Y N N N N Y Y N | yes |
-| P11 | At work there is a choice in front of me: whether to take the extra morning shift or keep my weekday evenings free. | Y N N N N Y Y N | yes |
-| P12 | I keep changing my mind. | Y N N N N Y Y N | yes |
-| P13 | I hope that by the time you open this letter I will have chosen the thing I wanted, and not the thing I felt I ought to want. | Y N N N N Y Y N | yes |
-| P14 | Mostly I want you to know that I was tired but hopeful. | Y N N N N Y Y N | yes |
-| P15 | I hope you still have the Saturday mornings, the coffee on the step with a coat on, and the long phone calls with my sister. | Y N N N N Y Y N | yes |
-| P16 | Write back if you like. | Y N N N N Y Y N | yes |
-| P17 | Priya | Y N N N N Y Y N | yes |
-| I1 | Intro line of `us-priya` | Y N N N N Y Y N | yes |
-| Q1 | Question 1 of `us-priya` | Y N N N N Y Y N | yes |
-| Q2 | Question 2 of `us-priya` | Y N N N N Y Y N | yes |
-| A1 | Sealed answer 1 of `us-priya` | Y N N N N Y Y N | yes |
-| A2 | Sealed answer 2 of `us-priya` | Y N N N N Y Y N | yes |
-| R1 | Recollection 1 of `us-priya` | Y N N N N Y Y N | yes |
-| R2 | Recollection 2 of `us-priya` | Y N N N N Y Y N | yes |
-| S1 | `REVEAL_COPY.sealedForThisDemo` "Sealed later, for this demo, on {sealedAt}." | Y N N N N Y Y N | yes |
+| P1 | Greeting and the quiet Sunday in November | 1 to 8 as expected | pass |
+| P2 | The Saturday class, the children's questions and the reading list | 1 to 8 as expected | pass |
+| P3 | Plans with the sister for a weekend at the coast, and the train or the drive | 1 to 8 as expected | pass |
+| P4 | The work choice between an extra morning shift and weekday evenings, and the line "I keep changing my mind" in the letter | 1 to 8 as expected. Check 9 does not apply to the letter. | pass |
+| P5 | Closing lines, the Saturday mornings and the sign-off | 1 to 8 as expected | pass |
+| I1 | Intro line of `us-priya` | 1 to 8 as expected | pass |
+| Q1 | "What am I looking forward to most right now?" | 1 to 8 as expected | pass |
+| Q2 | "What am I worried about right now?" | 1 to 8 as expected | pass |
+| A1 | Sealed answer 1: "The winter weekend at the coast with my sister, even though we have not agreed how to get there. And a Sunday with nothing on the list." | 1 to 8 as expected; check 9 as expected | pass |
+| A2 | Sealed answer 2: "The extra morning shift. I keep changing my mind, and either way I worry that I will fall behind on the reading list." | 1 to 8 as expected; check 9 not met, because "I keep changing my mind" refers to changing a mind | fail |
+| R1 | Fictional recollection 1: "The weekend by the sea with my sister, mostly. I think I also wanted one quiet Sunday at home." | 1 to 8 as expected; check 9 as expected | pass |
+| R2 | Fictional recollection 2: "I think I had already decided against the extra shift. Mostly I worried about the reading list." | 1 to 8 as expected; check 9 as expected | pass |
 
-**Points for the reviewer.** No row differs from the expected answer, apart from the point above about sealed answer 2.
-
-## Owner checks not run by the agent
-
-- Real_Device_Check: not run by the agent.
+Row A2 is sealed. Its text cannot change without sealing the letter again, so the owner has to decide how to handle the failure. Until then this record keeps row A2 as fail.

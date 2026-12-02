@@ -90,7 +90,7 @@
 .sealed,
 .error {
   /* Paper panels set their own ink, so text never inherits the desk's cream
-     colour (same rule as .stagePanel, issue #119). */
+     colour (issue #119). */
   --ink: #1f1b16;
   color: var(--ink);
   text-align: left;
@@ -214,7 +214,7 @@
 }
 
 /* The unit takes the colour of the line it sits in: the desk text on the
-   marks and remembered answers, the ink inside a paper panel (.stagePanel). */
+   marks and the ink inside a paper panel. */
 .unit {
   color: inherit;
 }
@@ -242,16 +242,6 @@
   margin: 0 0 2.5rem;
 }
 
-/* One reveal stage's paper panel (StagePanel). The panel sets its own text
-   colour, so stage text never inherits the desk's cream ink (issue #119). */
-.stagePanel {
-  /* The panel defines its own ink, so stage text never inherits the desk's
-     cream ink (issue #119). */
-  --ink: #1f1b16;
-  color: var(--ink);
-  margin: 0;
-}
-
 /* The testimony card from stage 2 on sits on the desk, not in a paper panel.
    The paper ink tokens are remapped to the desk text tokens, so the card's
    ink-coloured rules read as the desk's cream text (spec 09 L6.1). */
@@ -272,10 +262,6 @@
 }
 
 /* --- Reveal, stage 1 (marks column) --- */
-
-.remembered {
-  text-align: left;
-}
 
 .marks {
   text-align: left;
@@ -357,30 +343,6 @@
   .marksAnswer {
     white-space: nowrap;
   }
-}
-
-/* One question-and-answer pair. No layout difference between questions, and no
-   ordering or colour that could hint at which way a figure moved
-   (neutrality.md). */
-.rememberedItem {
-  margin: 0 0 1.25rem;
-}
-
-.rememberedQuestion {
-  font-family: var(--font-sans);
-  color: var(--ink);
-}
-
-.rememberedAnswer {
-  margin: 0.2rem 0 0;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-}
-
-/* The Sample_Label after a Kept_Sample (spec 10 C5.8). It takes its row's text
-   colour, set here on the row, and never inherits from another surface. */
-.rememberedAnswer .sampleLabel {
-  color: var(--ink);
 }
 
 .yourAnswerValue .sampleLabel {
@@ -691,102 +653,6 @@
   min-height: 44px;
 }
 
-/* --- Spec 08 R14.3: the opening Fingerprint block --- */
-
-/*
- * The Fingerprint sits under the Letter_Block in the letter Stage, on the dark
- * desk surface (--bg), not inside the paper panel. So every line of text takes
- * the desk tokens (--text / --muted), never the paper ink, and the demo label
- * is re-coloured for the desk the same way the figures column does it. It
- * carries no judgement colour: a letter that passed and one that would fail are
- * never shown together, and a failed check never reaches this block (R14.6).
- */
-.fingerprint {
-  margin: 1.5rem 0 0;
-  color: var(--text);
-  text-align: left;
-}
-
-.fingerprintTitle {
-  margin: 0 0 0.5rem;
-  font-size: 0.85rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-/* The 16 groups, in a monospace face, two lines of 8 (the two spans each sit on
-   their own line). Tabular, wide-spaced hex so a reader can compare it against
-   the letter card by eye. */
-.fingerprintGroups {
-  margin: 0 0 0.5rem;
-  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.04em;
-  color: var(--text);
-}
-
-.fingerprintLine {
-  display: block;
-}
-
-/* Spec 12 X1: the live Fingerprint as a grid of 16 groups, four per line from
-   600 px and wider and two below. Each group is one element (fingerprintGroup),
-   so a group never splits across a line. The persona block keeps the two
-   fingerprintLine spans above and is not styled by this grid. */
-.fingerprintGrid {
-  display: grid;
-  grid-template-columns: repeat(2, max-content);
-  justify-content: start;
-  gap: 0.25rem 1.25rem;
-  margin: 0 0 0.5rem;
-  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.04em;
-  color: var(--text);
-}
-
-@media (min-width: 600px) {
-  .fingerprintGrid {
-    grid-template-columns: repeat(4, max-content);
-  }
-}
-
-.fingerprintGroup {
-  white-space: nowrap;
-}
-
-.fingerprintStatement {
-  margin: 0;
-  color: var(--text);
-}
-
-/* C6.4: the persona verdict and its closed disclosure sit on the desk (--bg),
-   so they take the desk text tokens. The summary is a 44 px touch target. */
-.sealVerdict {
-  margin: 0 0 0.5rem;
-  color: var(--text);
-}
-
-.fingerprintDisclosure {
-  color: var(--text);
-}
-
-.fingerprintDisclosure > summary {
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  color: var(--text);
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.fingerprintLink {
-  color: var(--text);
-  text-decoration: underline;
-}
-
 /* P4.3: a persona's Seal_Verdict and its fingerprint control share one row
    directly above the paper, on the desk (--bg), so the row takes the desk text
    tokens. The verdict sits on the left and the control on the right. The row
@@ -801,31 +667,6 @@
   gap: 0.5rem 1rem;
   margin: 1.5rem 0 0;
   color: var(--text);
-}
-
-.sealRow > .fingerprint {
-  display: contents;
-}
-
-.sealRow > .fingerprint > .sealVerdict {
-  flex: 1 1 14rem;
-  min-width: 0;
-  margin: 0;
-}
-
-.sealRow > .fingerprint > .fingerprintDisclosure {
-  flex: 0 0 auto;
-}
-
-.sealRow > .fingerprint > .fingerprintDisclosure[open] {
-  flex-basis: 100%;
-}
-
-/* The "demo letter" label uses the shared bordered label, re-coloured for the
-   desk so it reads on --bg (the paper-ink .fixtureLabel would be invisible). */
-.fingerprint .fixtureLabel {
-  color: var(--text);
-  border-color: var(--text);
 }
 
 /* --- Issue #250 A7: "Your answer" on a Figure_Entry with no Number_Line ---
@@ -938,12 +779,6 @@
   cursor: pointer;
 }
 
-.stagePanel .answerText,
-.stagePanel .answerQuestion,
-.stagePanel .answerToggle {
-  color: var(--ink);
-}
-
 /* --- Spec 09 P6 and C3.4: receipts and the marks card on the phone ---
  *
  * The figures panel and every Receipt_Card use `display: flow-root` with no
@@ -1004,22 +839,6 @@
   margin-bottom: 1rem;
 }
 
-/* The Answer_List sits on the paper panel of the marks Stage, so it sets the
-   panel's ink itself. The desk tokens in .answerList are cream and would be
-   unreadable here (issue #119). */
-.stagePanel .answerList,
-.stagePanel .answerValue {
-  color: var(--ink);
-}
-
-.stagePanel .answerName {
-  color: var(--ink-soft);
-}
-
-.stagePanel .answerItem {
-  margin: 0 0 0.9rem;
-}
-
 @media (max-width: 599.98px) {
   /* A value and its unit must fit a 360 px screen on one line (P6.1). The
      inline size is FIG_VALUE_SIZE, which is 2.5rem at this width, so the
@@ -1056,17 +875,8 @@
     padding-inline: 0.5rem;
   }
 
-  .fingerprint {
-    margin-top: 0.75rem;
-  }
-
   .sealRow {
     margin-top: 0.75rem;
-  }
-
-  .fingerprintGroups {
-    font-size: 0.8rem;
-    letter-spacing: 0.02em;
   }
 
   /* "See the receipts" stays on screen while the long letter is read
@@ -1078,45 +888,6 @@
     padding: 0.75rem 0;
     background-color: var(--bg);
   }
-}
-
-/* --- Spec 10 C8.2: the Author_Testimony above the letter ---
- *
- * The block sets its own ink, as every panel does, so its text never inherits
- * the desk colour. The question and answer text keep their line breaks
- * (`pre-wrap`), and the answer is the judge's own words, shown in full. */
-.authorTestimony {
-  margin: 0 0 1.25rem;
-}
-
-.authorTestimonyHeading {
-  margin: 0 0 0.75rem;
-  color: var(--text);
-}
-
-.authorTestimonyItem {
-  margin: 0 0 1rem;
-}
-
-.authorTestimonyQuestion {
-  margin: 0;
-  color: var(--text);
-  white-space: pre-wrap;
-  font-weight: 600;
-}
-
-.authorTestimonyLabel {
-  margin: 0.25rem 0 0;
-  font-size: 0.85rem;
-  color: var(--muted);
-}
-
-.authorTestimonyAnswer {
-  margin: 0.25rem 0 0;
-  padding-left: 0.6rem;
-  border-left: 3px solid var(--accent);
-  color: var(--text);
-  white-space: pre-wrap;
 }
 
 /* --- Spec 08 later-tasks R26.6: the self-reported figures, after the official

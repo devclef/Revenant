@@ -23,7 +23,6 @@ const ANSWER_DISPLAY_FILES = [
   "ceremony/figures/NumberLine.tsx",
   "reveal/ReceiptCard.tsx",
   "reveal/AnswerList.tsx",
-  "reveal/RememberedAnswers.tsx",
   "reveal/Reveal.tsx",
 ] as const;
 
