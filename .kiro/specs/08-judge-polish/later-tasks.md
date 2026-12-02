@@ -6,9 +6,10 @@ Spec-sync reads only `tasks.md`, so nothing here opens an issue until it is move
 
 ### Group 7: self-reported numbers (if time allows) and the final audit
 
-- [ ] 23. Self-reported numbers (ships only if time allows)
+- [x] 23. Self-reported numbers (ships only if time allows)
+  - **Moved:** done as spec 10 task 15 (`.kiro/specs/10-own-questions/tasks.md`, ticked). Never moved into this spec's `tasks.md`.
   - Group 7. All of the work is the one optional sub-task below. The dispatcher cannot skip a task, so the owner moves task 23 into `tasks.md` only if there is time before 27 November 2026. If 23.1 does not merge by 27 November 2026, its issue is closed unmerged, this task is closed with it, and task 24 confirms nothing mentions self-reported numbers (R26.7).
-  - [ ]* 23.1 Self-reported rows, the sealed payload and the Reveal group
+  - [x]* 23.1 Self-reported rows, the sealed payload and the Reveal group (done as spec 10 task 15)
     - Agent: `frontend-dev` · Depends on: 22 · Estimated size: ~1,500 changed lines
     - Dependency note: if real sealing is dropped, the Real_Seal_Page issue is closed unmerged, and a closed issue also satisfies this dependency.
     - Before this task: task 22 is on `main`, or closed unmerged after a no-go. Ships only if merged by 27 November 2026; otherwise the issue is closed and task 24 confirms nothing mentions self-reported numbers (R26.7).
@@ -31,6 +32,7 @@ Spec-sync reads only `tasks.md`, so nothing here opens an issue until it is move
     - _Requirements: R13.4, R26.1–R26.6_
 
 - [ ] 24. Audit refresh after the go/no-go and the feature freeze
+  - **Not done:** never moved into `tasks.md`. Spec 21 Part C (claims and counts) and its final owner step (the write-up recount at the final `main` SHA) replace it.
   - Agent: `frontend-dev` · Depends on: 22 · Estimated size: ~150 changed lines
   - Dependency note: the owner moves this task into tasks.md only after the go or no-go decision and the feature freeze, so the self-reported numbers task is already merged, closed or never moved in, and is not listed as a dependency.
   - Before this task: tasks 22 and 23 are merged or closed unmerged, the 20 November decision is recorded, and the 27 November freeze has passed. It runs whether task 23 ships or not, and is the last task before 4 December 2026, 2:00 PM PT.

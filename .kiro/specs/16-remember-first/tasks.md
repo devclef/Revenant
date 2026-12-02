@@ -61,18 +61,18 @@ Requirements 2.10, 10.9 and 15.6 change `.kiro/steering/tone.md`, `product.md`, 
     4. Show the test fails before the fix: in a separate worktree at `1183739`, copy in the new test files, build, run with `WALK=1`, and quote the failing lines at 1440 × 900 and 390 × 844 in a commit message body. Then quote the passing run on the task's final commit. Remove the worktree afterwards.
     5. For each of `LiveStepper.tsx`, `AuthorQuestions.tsx`, `desk/QuestionRow.tsx` and `ceremony/recall/RecallPager.tsx`, state in a commit message body whether the fault was found there and what changed (1.10).
   - Acceptance:
-    - [ ] 1.1 Keep_Hook rewrite and Field_Group call sites
+    - [x] 1.1 Keep_Hook rewrite and Field_Group call sites
       - Unit tests show each of the seven cases of 1.13. A test fails if `LiveStepper.tsx` calls the hook.
       - _Requirements: 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 1.10, 1.13_
-    - [ ] 1.2 Write property test for Keyboard_Open and Text_Field gating
+    - [x] 1.2 Write property test for Keyboard_Open and Text_Field gating
       - **Property 1: The Keep_Hook scrolls only for a Text_Field while Keyboard_Open**
       - In its own file, `use-keep-in-visual-viewport.gate.property.test.ts`.
       - **Validates: Requirements 1.4, 1.5, 1.13**
-    - [ ] 1.3 Write property test for the kept box
+    - [x] 1.3 Write property test for the kept box
       - **Property 2: The kept box lands in the band**
       - In its own file, `use-keep-in-visual-viewport.band.property.test.ts`.
       - **Validates: Requirements 1.6, 1.7**
-    - [ ] 1.4 Press_Test, with the failing run at `1183739` and the passing run on the fix
+    - [x] 1.4 Press_Test, with the failing run at `1183739` and the passing run on the fix
       - Skipped unless `WALK=1`. Each helper in `press-test-helpers.ts` has a passing and a failing example.
       - _Requirements: 1.1, 1.2, 1.11, 1.12, 17.2_
   - Earlier-spec tests changed or retired: `use-keep-in-visual-viewport.hook.test.ts` (focusin and resize cases expect a scroll on any focus), `use-keep-in-visual-viewport.test.ts`, any `LiveStepper*.test.tsx` that asserts the `primaryRef` call; name each.
@@ -87,10 +87,10 @@ Requirements 2.10, 10.9 and 15.6 change `.kiro/steering/tone.md`, `product.md`, 
     2. Scan the values in every non-test `copy.ts`, `src/components/live/occasions.ts` and the on-screen files under `content/personas/` (copy-test records left out), plus the rendered `/` and its metadata as today. Move `AVOIDED_WORDS` onto the same string reader.
     3. Add the pending list: every hit on today's `main`, each as `path`, value and the task of this spec that removes it (3, 10 or 13). The test fails on a hit not in the list and on an entry that no longer hits. Do not add "Memory rewrites itself" to `RETIRED_PHRASES` (task 4 does).
   - Acceptance:
-    - [ ] 2.1 Scanner, value-only scan and the pending list
+    - [x] 2.1 Scanner, value-only scan and the pending list
       - The fixture case of 4.5: a key `testimonyRecorded` with value "What you remembered is recorded." passes; a value with "Testimony" or "testified" fails, and the failure names the file, line and value.
       - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5_
-    - [ ] 2.2 Write property test for the scanner
+    - [x] 2.2 Write property test for the scanner
       - **Property 10: The retired-word scan reads values, not names**
       - **Validates: Requirements 2.8, 4.1, 4.2, 4.3, 4.4**
   - Earlier-spec tests changed or retired: `retired-phrases.test.ts` (`AVOIDED_WORDS` now reads values only); name any other.
@@ -108,10 +108,10 @@ Requirements 2.10, 10.9 and 15.6 change `.kiro/steering/tone.md`, `product.md`, 
     4. If the Remembered_Phrase wraps past two lines or overlaps a value, mark or period as the Number_Line label at 390 × 844, report the measured layout and leave the label (3.9). Today no label is drawn (design item 4), so say that.
     5. Remove the entries for strings this task changes from the pending list.
   - Acceptance:
-    - [ ] 3.1 Remember in every track, the hero, the ritual cards and the help text
+    - [x] 3.1 Remember in every track, the hero, the ritual cards and the help text
       - Exact-string tests for every Requirement 2 row of the Proposed wording table and item 1.
       - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.9, 2.11_
-    - [ ] 3.2 The Remembered_Phrase on the reader's side
+    - [x] 3.2 The Remembered_Phrase on the reader's side
       - A test asserts no visible or screen-reader "Your answer" on the break screen, Read and Receipts for the live demo, a fuel persona and a real letter (3.6). Priya shows "She remembered · fictional" and no Remembered_Phrase.
       - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9_
   - Earlier-spec tests changed or retired: `ceremony/steps.test.ts`, `live-steps*.test.ts`, `copy-exact.property.test.ts`, `brand/copy.test.ts`, `RecallPager*.test.tsx` (spoken prefix), `ReceiptCard*.test.tsx`, `RememberedAnswers.test.tsx`, `AuthorTestimony.test.tsx`, `close/*.test.tsx`; name each.
@@ -127,7 +127,7 @@ Requirements 2.10, 10.9 and 15.6 change `.kiro/steering/tone.md`, `product.md`, 
     2. The hero's first sentence is its own span, `white-space: nowrap` from 900 px. `.headline` gains `text-wrap: balance`. At 390 px join "with time." with a non-breaking space in the rendered text only.
     3. Add "Memory rewrites itself" to `RETIRED_PHRASES`. `HOME_DESCRIPTION` reads the tagline, so `src/lib/page-metadata.ts` does not change; only its test does. `README.md`, `docs/video-script.md` and `product.md` are not this task's (task 14 and the spec PR).
   - Acceptance:
-    - [ ] 4.1 Tagline, hero, metadata and Open Graph image
+    - [x] 4.1 Tagline, hero, metadata and Open Graph image
       - The tests of 5.7 assert the new headline and none asserts "Memory rewrites itself" as current.
       - _Requirements: 4.6, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7_
   - Earlier-spec tests changed or retired: the eight tests listed in 5.7; name each.
@@ -143,7 +143,7 @@ Requirements 2.10, 10.9 and 15.6 change `.kiro/steering/tone.md`, `product.md`, 
     2. Delete `LIVE_COPY.answerInLetter` and the line in `AuthorQuestions.tsx` that renders it, with no replacement.
     3. Change nothing in `write-check.ts` or the fold behaviour.
   - Acceptance:
-    - [ ] 5.1 Write desk strings
+    - [x] 5.1 Write desk strings
       - A render test of the Write step at both layouts finds none of the four retired phrases of 6.6 and finds `psIntro` once.
       - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 6.8_
   - Earlier-spec tests changed or retired: `live/copy.test.ts`, `desk/occasions-desk.test.ts`, `QuestionRow.test.tsx`, `AuthorQuestions.test.tsx`, any `WriteForm*.test.tsx` that pins a changed string; name each.
@@ -160,16 +160,16 @@ Requirements 2.10, 10.9 and 15.6 change `.kiro/steering/tone.md`, `product.md`, 
     2. Add `roundDecimal` (BigInt, half away from zero, no `Number`) and `formulaInput` as in the design.
     3. `formatChange` adds `differenceMagnitude` and `percentMagnitude` from the same values as the signed strings. The signed strings do not change.
   - Acceptance:
-    - [ ] 6.1 Precision table, `roundDecimal` and `formulaInput`
+    - [x] 6.1 Precision table, `roundDecimal` and `formulaInput`
       - A source-scan test bans `Number(` and `parseFloat` in the new files.
       - _Requirements: 8.4, 8.5, 8.6_
-    - [ ] 6.2 Unsigned magnitudes in `formatChange`
+    - [x] 6.2 Unsigned magnitudes in `formatChange`
       - "unchanged" gives zero magnitudes at the row decimals.
       - _Requirements: 8.2, 8.5_
-    - [ ] 6.3 Write property test for formula inputs
+    - [x] 6.3 Write property test for formula inputs
       - **Property 5: Formula inputs keep the published decimals**
       - **Validates: Requirements 8.4, 8.6**
-    - [ ] 6.4 Write property test for display precision
+    - [x] 6.4 Write property test for display precision
       - **Property 6: Display precision never changes a result**
       - **Validates: Requirements 8.5, 16.3**
   - Earlier-spec tests changed or retired: `format-change*.test.ts` if it asserts the exact shape of `ChangeDisplay`; name any.
@@ -186,24 +186,24 @@ Requirements 2.10, 10.9 and 15.6 change `.kiro/steering/tone.md`, `product.md`, 
     3. `rescaledNote` takes its new value. `receiptFigureOf` stops setting `note`, `ReceiptFigure.note` goes, and `ReceiptCard` prints `rescaleNoteFor(figures)` once, on every branch of `FiguresThenNow`.
     4. Same-period and not-comparable cards keep showing no change line and no formula.
   - Acceptance:
-    - [ ] 7.1 "At opening" and the persona retrieval label
+    - [x] 7.1 "At opening" and the persona retrieval label
       - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 7.8, 7.9_
-    - [ ] 7.2 Unsigned change line and the formula at published precision
+    - [x] 7.2 Unsigned change line and the formula at published precision
       - Maya's regular gasoline reads "fell 0.57 · 15.8% · {then period} to 4 Nov 2024". A test fails if the change line's class differs by direction.
       - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 8.7, 8.8, 16.4_
-    - [ ] 7.3 One rescale note per card
+    - [x] 7.3 One rescale note per card
       - Tomás's card shows "Shown in EUR per litre. Published in EUR per 1,000 litres." once; "As published" keeps the stored value and unit.
       - _Requirements: 9.1, 9.2, 9.3, 9.4_
-    - [ ] 7.4 Write property test for the change line
+    - [x] 7.4 Write property test for the change line
       - **Property 3: The change line carries no sign**
       - **Validates: Requirements 8.1, 8.2**
-    - [ ] 7.5 Write property test for the formula result
+    - [x] 7.5 Write property test for the formula result
       - **Property 4: The formula's result matches the change**
       - **Validates: Requirements 8.3, 8.5**
-    - [ ] 7.6 Write property test for the rescale note
+    - [x] 7.6 Write property test for the rescale note
       - **Property 7: One rescale note per card**
       - **Validates: Requirements 9.1, 9.2, 9.3, 9.4**
-    - [ ] 7.7 Write property test for the at-opening label
+    - [x] 7.7 Write property test for the at-opening label
       - **Property 13: The now figure's label follows the letter kind**
       - **Validates: Requirements 7.5, 7.6**
   - Earlier-spec tests changed or retired: `ChangeLine.test.tsx`, `change-line.property.test.ts`, `formula.property.test.ts`, `FormulaLine.test.tsx`, `ReceiptCard.formula.test.tsx`, `FigureLine.test.tsx`, `eu-persona-labels.test.tsx`, `NumberLine*.test.tsx`; name each.
@@ -219,13 +219,13 @@ Requirements 2.10, 10.9 and 15.6 change `.kiro/steering/tone.md`, `product.md`, 
     2. `.receipts` gains `inline-size: 100%`, `max-inline-size: var(--content-column-max)` and `margin-inline: auto`, so the persona column and the live Reveal_Host share one width and centre.
     3. `CeremonyRoot` renders no `SoundToggle` or `soundNote` in any mode. `SceneShell`'s plain variant takes an optional `sound` prop, set on `/demo/live` and `/l/{id}`; the slot is reserved with `visibility: hidden` until `OpeningFlow` reports through `SoundSlotContext` that it has mounted.
   - Acceptance:
-    - [ ] 8.1 Receipts order with the folded letter
+    - [ ] 8.1 Receipts order with the folded letter **Not done:** PR #568 built the folded letter, but spec 20 replaced it with an open letter (#702), so no fold is on main.
       - The `details` is closed on first render and opens on activation; under Calm it opens with no motion.
       - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5, 10.8_
-    - [ ] 8.2 One live column and sound only in the Top_Bar
+    - [x] 8.2 One live column and sound only in the Top_Bar
       - A test fails if a sound control renders inside the receipts column.
       - _Requirements: 10.6, 10.7_
-    - [ ] 8.3 Write property test for the receipts order
+    - [x] 8.3 Write property test for the receipts order
       - **Property 8: The receipts order does not depend on direction**
       - **Validates: Requirements 10.1, 10.4, 10.5, 10.8, 16.4**
   - Earlier-spec tests changed or retired: `Reveal.receipts-order.test.tsx`, `Reveal.no-figures.test.tsx`, `CeremonyRoot.test.tsx`, `topbar-sound.test.tsx`, `LetterBlock*.test.tsx` if it pins the phone-only fold; name each.
@@ -240,10 +240,10 @@ Requirements 2.10, 10.9 and 15.6 change `.kiro/steering/tone.md`, `product.md`, 
     2. `RecallPager` takes the message, `aria-invalid` and `aria-describedby` from `unreadableShown`. Apply `checkField` on blur, in `handleSubmit`, and on `onPointerDownCapture` of the `NavRow` container. Next stays disabled while the field is unresolved.
     3. Open `revenant.devclef.se`, reach a figure question, type unreadable text, blur, and record which example the message shows. If it differs from "1085.70", say why (11.7).
   - Acceptance:
-    - [ ] 9.1 The message waits for blur or an attempt to advance
+    - [x] 9.1 The message waits for blur or an attempt to advance
       - "4." and "12a" show no message and no `aria-invalid` while focused; after blur "12a" shows both; the next readable or empty edit clears them.
       - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.5, 11.6, 11.7, 11.8_
-    - [ ] 9.2 Write property test for the number field
+    - [x] 9.2 Write property test for the number field
       - **Property 9: The number message waits for a check**
       - **Validates: Requirements 11.1, 11.2, 11.3, 11.4, 11.5, 11.6**
   - Earlier-spec tests changed or retired: `RecallPager.field.test.tsx` (message on first paint of "12a"), `recall-field*.test.ts`; name each.
@@ -258,7 +258,7 @@ Requirements 2.10, 10.9 and 15.6 change `.kiro/steering/tone.md`, `product.md`, 
     2. `SealBreak` takes `recorded`. `Reveal` passes `testimony !== undefined`, so Priya gets `false` and the `recollectionsRead` line.
     3. Remove the pending entries this task clears. After this task and task 3, only task 13's entries remain.
   - Acceptance:
-    - [ ] 10.1 One plain break line per letter kind
+    - [x] 10.1 One plain break line per letter kind
       - The break screen shows exactly one of the two lines once on the live demo, a real letter, a fuel persona and Priya. Neither line has an exclamation mark, "wrong", "caught" or a retired word.
       - _Requirements: 12.1, 12.2, 12.3, 12.4, 12.5_
   - Earlier-spec tests changed or retired: `SealBreak*.test.tsx`, `LiveRegion*.test.tsx`, `ceremony-gates.property.test.tsx` if it pins the line; name each.
@@ -275,9 +275,9 @@ Requirements 2.10, 10.9 and 15.6 change `.kiro/steering/tone.md`, `product.md`, 
     2. `RecallReader` (Priya) drops the date from the counter and adds "As of {date} you asked yourself:" above each question from `REVEAL_COPY.askedAsOf`.
     3. Leave the live and `/l/{id}` "On {date} you asked yourself:" line unchanged.
   - Acceptance:
-    - [ ] 11.1 One written-as-of date per persona Remember screen
+    - [x] 11.1 One written-as-of date per persona Remember screen
       - _Requirements: 13.1, 13.2, 13.3, 13.4, 13.5, 13.6, 13.7_
-    - [ ] 11.2 Write property test for the persona date
+    - [x] 11.2 Write property test for the persona date
       - **Property 11: A persona Remember screen names its date once**
       - **Validates: Requirements 13.1, 13.2, 13.4, 13.5**
   - Earlier-spec tests changed or retired: `written-on.property.test.ts`, `RecallReader*.test.tsx`, `TestifyContext*.test.tsx`, `RecallPager*.test.tsx` that pin the date in the intro; name each.
@@ -295,10 +295,10 @@ Requirements 2.10, 10.9 and 15.6 change `.kiro/steering/tone.md`, `product.md`, 
     3. From 900 px, the heading, paragraph and warning sit in a `data-seal-intro` block spanning both columns. No disclosure wraps the warning. Below 900 px the single column is unchanged. List the difference from spec 15 screens 9 to 15 in a commit message body as expected.
     4. The presses, backup choice, cross-device help and no-PRF path keep their code.
   - Acceptance:
-    - [ ] 12.1 Seal step strings, hints and layout
+    - [x] 12.1 Seal step strings, hints and layout
       - A CSS source test finds the warning in the spanning intro block from 900 px.
       - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 14.7, 14.8_
-    - [ ] 12.2 Write property test for the Seal step text
+    - [x] 12.2 Write property test for the Seal step text
       - **Property 12: Press the seal shows each sentence once**
       - **Validates: Requirements 14.1, 14.2, 14.6, 14.7**
   - Earlier-spec tests changed or retired: `seal-steps.test.ts`, `SealSteps.test.tsx`, `seal-step-copy.test.ts`, `seal-step-css.test.ts`, `press*.test.*`; name each with its reason.
@@ -316,7 +316,7 @@ Requirements 2.10, 10.9 and 15.6 change `.kiro/steering/tone.md`, `product.md`, 
     3. `src/app/page.tsx` is platform-dev's and still renders `NoSealSection`. Make `NoSealSection` render `null` and say in a commit message body that task 15 drops it from `page.tsx` and task 16 deletes the file.
     4. Remove the last pending entries. The pending list is then empty; leave the mechanism in place.
   - Acceptance:
-    - [ ] 13.1 The short section and the maker's story
+    - [x] 13.1 The short section and the maker's story
       - A test checks at most three sentences for 15.1, at most two in `makerBody`, at most 25 words per sentence, and no `sealMapping` table on `/`.
       - _Requirements: 2.7, 15.1, 15.2, 15.3, 15.4, 15.5, 15.7, 15.9_
   - Earlier-spec tests changed or retired: `landing-sections.test.tsx` (the four-sentence limit, "a letter in it can hold any part of life", the `NoSealSection` render); name each.
@@ -333,7 +333,7 @@ Requirements 2.10, 10.9 and 15.6 change `.kiro/steering/tone.md`, `product.md`, 
     2. Keep the README image alt text naming the words the image shows. Keep the provenance comments in the video script correct.
     3. Add `docs-wording.test.ts` as in the design.
   - Acceptance:
-    - [ ] 14.1 Docs say Remember, the headline and the receipts order
+    - [x] 14.1 Docs say Remember, the headline and the receipts order
       - _Requirements: 5.6, 15.8, 17.4, 17.5_
   - Earlier-spec tests changed or retired: any test that reads `README.md` or the video script; name each.
   - Validation: `bash scripts/check.sh`.
@@ -348,14 +348,15 @@ Requirements 2.10, 10.9 and 15.6 change `.kiro/steering/tone.md`, `product.md`, 
     3. Drop `NoSealSection` from `src/app/page.tsx` (task 13's note).
     4. A row or step that fails because of a product file is listed under "For task 16" with its name, output and suspected file. This task edits no product file other than `page.tsx` and lowers no threshold.
   - Acceptance:
-    - [ ] 15.1 Layout rows of 17.3
+    - [x] 15.1 Layout rows of 17.3
       - _Requirements: 17.3_
-    - [ ] 15.2 Walk and tool names, and `page.tsx`
+    - [x] 15.2 Walk and tool names, and `page.tsx`
       - _Requirements: 4.8, 15.2, 17.1, 17.2_
   - Earlier-spec tests changed or retired: the layout-check and walk tests whose rows or steps change; name each.
   - QA: `npm run layout-check` against a local production build with the result lines quoted; the helper tests; one `npm run live-walk` run (Press_Test included).
 
 - [ ] 16. Fix-up: fix every product failure the rows and the walk report
+  - **Not done:** no spec 16 fix-up PR exists. Issue #524 is spec 15 task 15, closed by PR #542, which merged on 21 Nov before spec 16's first PR (#558). PR #574 deleted `NoSealSection.tsx` (step 1) but left the W1 letter-width blocker "For task 16".
   - Agent: `frontend-dev` · Depends on: 15 · Estimated size: M, ~800 changed lines
   - Scope: frontend-dev paths only, plus the `*.test.ts(x)` next to each file. It does not edit `tools/qa/` or `src/test/` (other than its own new tests next to product files), a layout row, a threshold or a walk step.
   - Steps:
@@ -365,16 +366,17 @@ Requirements 2.10, 10.9 and 15.6 change `.kiro/steering/tone.md`, `product.md`, 
     4. For each failure, fix the product file, rebuild and rerun until both pass. If a row or step is itself wrong, say so in the commit notes and leave it.
     5. Stop the app and remove the container, even if something failed.
   - Acceptance:
-    - [ ] 16.1 Fix until both pass
+    - [ ] 16.1 Fix until both pass **Not done:** No spec 16 fix-up run exists; PR #542 is spec 15's fix-up and merged before spec 16 started, and PR #574 left the W1 letter-width blocker "For task 16".
       - The last commit body states the `main` SHA the branch started from, the final SHA and the passing result lines.
       - _Requirements: 15.2, 17.1, 17.2, 17.3_
-    - [ ] 16.2 A test for each product fix
+    - [ ] 16.2 A test for each product fix **Not done:** No spec 16 fix-up PR was made, so no fix-up test exists; PR #574 reported W1 as a product failure for this task.
       - A markup or CSS source test that fails before the fix and passes after. None when nothing failed.
       - _Requirements: 17.8_
   - Earlier-spec tests changed or retired: `NoSealSection` tests (file deleted), and any test a fix changes.
   - QA: rerun both commands on the final commit and quote their result lines.
 
 - [ ] 17. Final walk on merged `main`, report only
+  - **Not done:** closed as not planned (issue #525). The runs in PR #542 came before spec 16; the last spec 16 run, in PR #574, passed the four 17.3 rows and the walk (29 passed) but reported 4 W1 blockers.
   - Agent: `platform-dev` · Depends on: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16 · Estimated size: S, one empty commit
   - Scope: none. The record is the body of one empty commit (`git commit --allow-empty`). It changes no file.
   - Steps:
@@ -383,7 +385,7 @@ Requirements 2.10, 10.9 and 15.6 change `.kiro/steering/tone.md`, `product.md`, 
     3. List every screen (route, step, viewport) where a string or order from this spec differs from its spec 15 shot under `docs/design/15-flow/shots/`, each marked as an expected difference, plus any other visible difference.
     4. The commit body states the full `main` SHA, every result line of both commands and the list. If any check fails, report the check, route and viewport and leave the task open.
   - Acceptance:
-    - [ ] 17.1 Run the walk and record it
+    - [ ] 17.1 Run the walk and record it **Not done:** Task closed as not planned (issue #525).
       - _Requirements: 16.1, 16.2, 17.6, 17.7_
 
 ## Notes

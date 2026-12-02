@@ -77,16 +77,16 @@ Group D (tasks 15 and 16) is the only cuttable work. Whatever is merged on `main
     3. `LiveStepper` scrolls the Step_Track (not the heading) in a `useLayoutEffect` plus one `requestAnimationFrame`, with `scroll-margin-top: calc(var(--topbar-clear, 96px) + 24px)`, instant under reduced motion or Calm_Mode; it focuses `[data-step-heading]` with `preventScroll`; it draws its step-name `h2` only for `wait` (`stepperDrawsHeading`). Apply the fix for each cause step 1 named, and only those (S2.2 to S2.4).
     4. `SealPage` renders `LIVE_COPY.liveHeading` as its `h1` only when `view.step` is neither `write` nor `seal`. Until tasks 2 and 3 merge, the Write and Seal sections render a temporary `h1` with `data-step-heading` and `tabIndex={-1}` holding `stepName(step)`, so each step keeps exactly one `h1` and a focus target. Tasks 2 and 3 replace these with their own headings.
   - Acceptance:
-    - [ ] 1.1 Implement `stepTrackStates`, `StepTrack`, `step-track.module.css` and the two `LIVE_COPY` keys
+    - [x] 1.1 Implement `stepTrackStates`, `StepTrack`, `step-track.module.css` and the two `LIVE_COPY` keys
       - Six steps in one row, labels "Write", "Press the seal", "Wait", "Testify", "Break the seal", "Receipts"; 13 px Inter labels; 36 px by 1 px #3a3350 hairlines; current dot 12 px #ff7b1c with a 4 px rgba(255,123,28,.22) halo, label #ffffff weight 700, `aria-current="step"`; done dot 8 px #bdb4dc with #bdb4dc label; future dot 8 px #3a3350 with #8f86ad label; `data-state` on each step; below 600 px "Step {n} of 6 · {label}" with the dots and no per-step labels.
       - _Requirements: S1.1, S1.2, S1.3, S1.4, S1.5_
-    - [ ] 1.2 Implement the step change in `LiveStepper` and the `SealPage` heading rule
+    - [x] 1.2 Implement the step change in `LiveStepper` and the `SealPage` heading rule
       - _Requirements: S2.2, S2.3, S2.4, S2.5_
-    - [ ] 1.3 Write property test for the Step_Track states
+    - [x] 1.3 Write property test for the Step_Track states
       - `src/components/live/stepper/step-track.property.test.ts`: `// Feature: 14-write-desk, Property 1: The Step_Track marks one current step`
       - Required (Q2.5).
       - **Validates: Requirements S1.1, S1.3, S1.5, Q2.5**
-    - [ ] 1.4 Write markup and CSS source tests
+    - [x] 1.4 Write markup and CSS source tests
       - `StepTrack.test.tsx`: six `li`, one `aria-current`, the phone text `aria-hidden`, exactly one `role="status"`. `step-track-css.test.ts`: every S1.1, S1.2 value. `LiveStepper.test.tsx`: no step-name `h2` on Write and Seal, an `h2` on Wait, one `h1` per step.
       - _Requirements: S1.1–S1.5, S2.3, G2.8_
   - Earlier-spec tests changed or retired: `StepIndicator` tests and `stepper/indicator.property.test.ts` (S1 replaces the look; retired with `StepIndicator.tsx` if it is deleted); `live-steps.test.ts` for the last label ("Receipts"); `LiveStepper.test.tsx` and `LiveStepper.e2e.test.tsx` for the `h2` on Write and Seal; `SealPage.test.tsx` for the `h1`; name each with the reason.
@@ -109,17 +109,17 @@ Group D (tasks 15 and 16) is the only cuttable work. Whatever is merged on `main
     5. `PressEnvelope` gains `caption`, `ready` and `tone`; the press CSS takes the S6.1 to S6.5 values (envelope `min(440px, 100cqi)`, aspect 1.55, #f1e4c8, 6 px radius, the shadow, the flap triangle, the 112 px seal at 440 scaled in proportion, 40 % opacity and `not-allowed` while unready, the double halo while ready, no halo under reduced motion or Calm_Mode). `instant` is passed when the motion setting is not `full` (S6.9). The accessible name stays "Press the seal" (S6.2).
     6. At 390×844, if the Warning_Text box and the seal box do not fit one 844 px window at a single scroll offset (S3.4), reduce the gaps (cards 10 px apart, links line 12 px) before moving anything else. Record the measured numbers in a commit message body.
   - Acceptance:
-    - [ ] 2.1 Implement `press-status.ts` and the `PRESS_COPY` keys
+    - [x] 2.1 Implement `press-status.ts` and the `PRESS_COPY` keys
       - _Requirements: S6.2, S6.6, S6.7, X1.3_
-    - [ ] 2.2 Write property test for the Press_Status_Line
+    - [x] 2.2 Write property test for the Press_Status_Line
       - `src/components/live/seal-step/press-status.property.test.ts`: `// Feature: 14-write-desk, Property 2: The Press_Status_Line is never empty and follows its table`
       - Required (Q2.6).
       - **Validates: Requirements S6.6, S6.7, Q2.6**
-    - [ ] 2.3 Implement the Backup_Cards and their copy
+    - [x] 2.3 Implement the Backup_Cards and their copy
       - _Requirements: S4.1–S4.7, X1.3_
-    - [ ] 2.4 Implement `SealStep`, `SealLinks`, the `PressEnvelope` props and CSS, and wire WriteForm section `seal`
+    - [x] 2.4 Implement `SealStep`, `SealLinks`, the `PressEnvelope` props and CSS, and wire WriteForm section `seal`
       - _Requirements: S3.1–S3.5, S5.1–S5.6, S6.1–S6.5, S6.8, S6.9_
-    - [ ] 2.5 Write markup, CSS source and contrast tests
+    - [x] 2.5 Write markup, CSS source and contrast tests
       - `SealStep.test.tsx` (column order, paragraph exact, no "Each time, you press a button first.", Warning_Text outside any `details`, one `h1`, one Accent-filled button); `BackupChoice.test.tsx` (two labels wrapping radios, help ids, none checked at first, disabled while running); `SealLinks.test.tsx` (`aria-expanded`, "←" hidden, Back disabled without `onBack`); `PressEnvelope.test.tsx` (caption not in the accessible name, `data-ready`, `data-tone`, line never empty); `seal-step-css.test.ts` and `backup-choice-css.test.ts` for every S3 to S6 value; the contrast pairs #bdb4dc on #15111f, #bdb4dc on the selected Backup_Card tint, #ff9a4d on #0b0912 in `src/components/live/contrast.test.ts`.
       - _Requirements: S3, S4, S5, S6, G2.8_
   - Earlier-spec tests changed or retired: `press/seal-step-copy.test.ts` and `PressEnvelope.test.tsx` (the blank line and the old `chooseFirst` text); `BackupChoice.test.tsx` (markup); `WriteForm.sections.test.tsx` and `WriteForm.test.tsx` for section `seal` (the section `all` assertions stay); `live/copy.test.ts` where `passkeySteps` is read for `/demo/live`; name each with the reason.
@@ -145,23 +145,23 @@ Group D (tasks 15 and 16) is the only cuttable work. Whatever is merged on `main
     6. `LetterSheet` with the W4 values, the top row (salutation and `SheetDate`), the ruled `textarea#live-letter` (W5 values, `background-attachment: local`, `--rule-offset` from step 1), the visually hidden label "Your letter", no `maxlength`, the bottom row ("— me, today" and the grouped count), and the problem line under it. `deskLetterHeightPx` drives the field height. `SheetDate` renders an empty fixed-height slot on the server and fills it after mount, with no hydration warning.
     7. On `/demo/live` the sealing day used by the Write_Check and the own number is `useLocalDay().day`, falling back to the UTC day before mount. `/seal` keeps the UTC day (design "Corrections").
   - Acceptance:
-    - [ ] 3.1 Implement the `occasions.ts` changes and `occasionLabels.blank`
+    - [x] 3.1 Implement the `occasions.ts` changes and `occasionLabels.blank`
       - _Requirements: W3.3, W3.4, W3.6, W5.4, X1.4_
-    - [ ] 3.2 Implement `sheet-date.ts`, `use-local-day.ts` and `deskLetterHeightPx`
+    - [x] 3.2 Implement `sheet-date.ts`, `use-local-day.ts` and `deskLetterHeightPx`
       - _Requirements: W4.2, W4.3, W5.3, W12.2_
-    - [ ] 3.3 Implement `WriteDesk`, `StepHeader`, `OccasionPills`, `LetterSheet`, `SheetDate`, `DESK_COPY` and the two CSS modules, and wire WriteForm section `write`
+    - [x] 3.3 Implement `WriteDesk`, `StepHeader`, `OccasionPills`, `LetterSheet`, `SheetDate`, `DESK_COPY` and the two CSS modules, and wire WriteForm section `write`
       - _Requirements: S2.1, W1.1–W1.5, W2.1–W2.4, W3.1, W3.2, W3.5, W4.1–W4.4, W5.1–W5.5_
-    - [ ] 3.4 Write property test for Occasion picks
+    - [x] 3.4 Write property test for Occasion picks
       - `src/components/live/desk/occasion-questions.property.test.ts`: `// Feature: 14-write-desk, Property 3: Occasion picks never change the letter or an edited row`
       - Required (Q2.1). Rows that equal a suggestion are added once task 4 adds suggestions; until then the generator covers empty, typed and Occasion-equal rows.
       - **Validates: Requirements W3.3, W3.4, W8.3, Q2.1**
-    - [ ]* 3.5 Write property test for the letter field height
+    - [x]* 3.5 Write property test for the letter field height
       - `src/components/live/desk/letter-height.property.test.ts`: `// Feature: 14-write-desk, Property 5: The letter field height stays between its floor and its cap`
       - **Validates: Requirements W5.3**
-    - [ ]* 3.6 Write property test for the sheet and dated formatters
+    - [x]* 3.6 Write property test for the sheet and dated formatters
       - `src/components/live/desk/sheet-date.property.test.ts`: `// Feature: 14-write-desk, Property 6: The date formatters name the calendar day of the instant` (the `formatSheetDate`, `formatDatedDay` and `localCalendarDay` parts; task 7 adds `formatWrittenOn`)
       - **Validates: Requirements W4.2, W12.2**
-    - [ ] 3.7 Write markup and CSS source tests
+    - [x] 3.7 Write markup and CSS source tests
       - `OccasionPills.test.tsx` (five pills in order, `aria-pressed`, blank selected, no `occasionLegend`); `LetterSheet.test.tsx` (salutation, sign-off and date not in the textarea value, empty date slot in server HTML, "1,234" and "5,012 of 5,000 characters", no `maxlength`, problem line linked by `aria-describedby`); `StepHeader.test.tsx` (one `h1`, eyebrow text "Seal your own letter"); `desk-css.test.ts` and `sheet-css.test.ts` for every W1 to W5 value, and that no desk module sets `font-synthesis: none`; the contrast pairs #6b5f51, #4a4036 and #1f1b16 on #f6ead4 in `live/contrast.test.ts`.
       - _Requirements: W1–W5, G2.8_
   - Earlier-spec tests changed or retired: `occasions.test.ts` (placeholders, "Blank" label); `OccasionPicker.test.tsx` only where the label text is read; `WriteForm.occasions.test.tsx`, `WriteForm.sections.test.tsx`, `WriteForm.test.tsx`, `write-fit.test.ts` for section `write` (the section `all` assertions stay); `letter-field.module.test.ts` if it reads the desk; name each with the reason.
@@ -182,18 +182,18 @@ Group D (tasks 15 and 16) is the only cuttable work. Whatever is merged on `main
     3. `QuestionRow` with the Wax_Disc, the growing one-row `textarea` (EB Garamond italic 21 px, the bottom border, solid on hover and focus), the `aria-hidden` "Edit" with no Tab stop that focuses the input with the caret at the end, the placeholder, the Lock_Line referenced by `aria-describedby`, and the spec 13 W4 "Remove" (W7).
     4. Each Occasion gets at least two `suggestions` and the module gets `SHARED_SUGGESTIONS`, all naming the sealing day, none equal to an Occasion question. `suggestionsFor` and `SuggestionPills` ("Ask another:", up to two pills, "+ Write my own", "+ " hidden, names "Add the question: {text}" and "Write my own"); "Three is the most a letter holds." at three rows. A suggestion row counts as edited (W8).
   - Acceptance:
-    - [ ] 4.1 Implement the suggestion lists, `suggestionsFor` and `QUESTION_ADDED` with text
+    - [x] 4.1 Implement the suggestion lists, `suggestionsFor` and `QUESTION_ADDED` with text
       - _Requirements: W8.3, W8.4, W8.5, G1.10_
-    - [ ] 4.2 Implement the Perforation, `QuestionSection`, `QuestionRow`, `WaxDisc`, `SuggestionPills` and the icons, and wire them into `LetterSheet`
+    - [x] 4.2 Implement the Perforation, `QuestionSection`, `QuestionRow`, `WaxDisc`, `SuggestionPills` and the icons, and wire them into `LetterSheet`
       - _Requirements: W6.1–W6.6, W7.1–W7.7, W8.1, W8.2, W8.6, W8.7_
-    - [ ]* 4.3 Write property test for the suggestions
+    - [x]* 4.3 Write property test for the suggestions
       - `src/components/live/desk/suggestions.property.test.ts`: `// Feature: 14-write-desk, Property 4: Suggestions skip existing rows and keep list order`
       - **Validates: Requirements W8.1, W8.5**
-    - [ ] 4.4 Write the Occasion copy example test
+    - [ ] 4.4 Write the Occasion copy example test **Not done:** The Property 3 generator in `occasion-questions.property.test.ts` was never extended with suggestion rows (only #493 and #535 touched that file), and #535 replaced the `SEALING_DAY_ANCHOR` check in `occasions-desk.test.ts`.
       - `src/components/live/desk/occasions-desk.test.ts`: every suggestion matches the spec 10 `SEALING_DAY_ANCHOR` pattern, has none of "right now", "today" or "currently", is at most 200 characters and equals no Occasion question; each Occasion has at least two; each placeholder has at most 12 words. Extend the Property 3 generator from task 3.4 with suggestion rows.
       - Required (Q2.4).
       - _Requirements: W5.4, W8.5, G1.10, Q2.4_
-    - [ ] 4.5 Write markup and CSS source tests
+    - [x] 4.5 Write markup and CSS source tests
       - `QuestionSection.test.tsx` and `QuestionRow.test.tsx` (legend, intro, Edit `aria-hidden` with no `tabIndex`, Lock_Line in `aria-describedby`, "Remove question {n}", the limit line at three rows, pills with no rows, `nothingToTestify` once); `SuggestionPills.test.tsx` (names, hidden "+ "); `sheet-css.test.ts` additions for every W6 to W8 value (the Wax_Disc included).
       - _Requirements: W6, W7, W8, G2.8_
   - Earlier-spec tests changed or retired: `stepper/WriteStep.questions.test.tsx` and `WriteForm.questions.test.tsx` for section `write`; `AuthorQuestions.test.tsx` only where it asserts the `/demo/live` render; `write-draft.test.ts` for `QUESTION_ADDED`; name each with the reason.
@@ -215,22 +215,22 @@ Group D (tasks 15 and 16) is the only cuttable work. Whatever is merged on `main
     4. A failed fold marks every write field touched, shows each field's message, sets the summary, and focuses the first failing field in page order (letter, question rows, receipt fields; a nothing-to-testify failure focuses row 0 or "+ Write my own"). The switch to the own view or the phone `details` is wired in task 6. No draft text is lost (W13.3).
     5. The Fold_Button replaces the interim "Next" from task 3. The interim "Add a receipt" stays until task 6.
   - Acceptance:
-    - [ ] 5.1 Implement `checklist.ts` and `write-check.ts`
+    - [x] 5.1 Implement `checklist.ts` and `write-check.ts`
       - _Requirements: W9.4, W9.5, W9.7, W13.2, W13.3_
-    - [ ] 5.2 Write property test for the checklist
+    - [x] 5.2 Write property test for the checklist
       - `src/components/live/desk/checklist.property.test.ts`: `// Feature: 14-write-desk, Property 7: The checklist states exactly what is in the envelope`
       - Required (Q2.2).
       - **Validates: Requirements W9.5, W9.6, W9.7, W9.8, Q2.2**
-    - [ ] 5.3 Write property test for seal readiness
+    - [x] 5.3 Write property test for seal readiness
       - `src/components/live/desk/write-check.property.test.ts`: `// Feature: 14-write-desk, Property 8: The seal is ready exactly when the fold would pass`. Keep a frozen copy of the `ba2cd6c` Next condition in the test file as the model.
       - Required (Q2.3).
       - **Validates: Requirements W9.4, W13.2, Q2.3**
-    - [ ]* 5.4 Write property test for the failed-fold target
+    - [x]* 5.4 Write property test for the failed-fold target
       - Same file: `// Feature: 14-write-desk, Property 9: A failed fold targets the first failing field in page order`
       - **Validates: Requirements W13.3**
-    - [ ] 5.5 Implement `EnvelopePanel`, `InTheEnvelopeCard`, `FoldButton` and `panel.module.css`, and wire them into `WriteDesk`
+    - [x] 5.5 Implement `EnvelopePanel`, `InTheEnvelopeCard`, `FoldButton` and `panel.module.css`, and wire them into `WriteDesk`
       - _Requirements: W1.3, W1.6, W9.1–W9.4, W9.6, W9.8, W13.1, W13.3, W13.4, W13.5_
-    - [ ] 5.6 Write markup and CSS source tests
+    - [x] 5.6 Write markup and CSS source tests
       - `InTheEnvelopeCard.test.tsx` (markers `aria-hidden`, no live region, `data-ready` follows `writeCheck`, phone line present); `FoldButton.test.tsx` (arrow `aria-hidden`, summary only after a failure); `EnvelopePanel.test.tsx` (Rehearsal_Line once on the step); `panel-css.test.ts` for every W9 and W13 value, and that #ff7b1c, #ff8f3d and `rgba(255,123,28,…)` appear only in the Fold_Button, marker and focus-ring selectors; contrast pairs #0b0912 on #ff7b1c and on #ff8f3d.
       - _Requirements: W9, W13, G1.6, G2.8_
   - Earlier-spec tests changed or retired: `WriteForm.test.tsx`, `WriteForm.sections.test.tsx` for the section `write` Next; `rehearsal-line.property.test.ts` for the line's place on the Write step; `write-validation.property.test.ts` only if it imports from the moved checks; name each with the reason.
@@ -252,16 +252,16 @@ Group D (tasks 15 and 16) is the only cuttable work. Whatever is merged on `main
     4. `OwnNumberView` with the four labelled inputs, "Dated {date}" (the local sealing day), "Marked self-reported. Revenant doesn't check it.", `selfReportedMissing` naming only the empty ones of the four, no add, remove or limit control, no bar or pseudo-element beside a control. `OWN_NUMBER_CHANGED` keeps exactly one row and dates it the sealing day only when used (W12).
     5. The failed fold (task 5) now switches the toggle to the own view or opens the phone `details` first when the failing field is there (W13.3). The `/demo/live` Write step renders no `receiptsAction`, `receiptsSummary`, "Receipts" heading or second way to add a receipt (W10.2).
   - Acceptance:
-    - [ ] 6.1 Implement the tables, `figure-row-text.ts` and the `PickableSeries` fields
+    - [x] 6.1 Implement the tables, `figure-row-text.ts` and the `PickableSeries` fields
       - _Requirements: W11.2, W11.7, W11.8_
-    - [ ] 6.2 Implement `OWN_NUMBER_CHANGED` and `ownNumberMissing`
+    - [x] 6.2 Implement `OWN_NUMBER_CHANGED` and `ownNumberMissing`
       - _Requirements: W12.3, W12.4_
-    - [ ] 6.3 Implement `ReceiptPanel`, `ReceiptToggle`, `FigureRows`, `SourceDetailsList` and `OwnNumberView`, wire them into the panel and the failed fold, and set `figuresHint` and `figuresHintOne`
+    - [x] 6.3 Implement `ReceiptPanel`, `ReceiptToggle`, `FigureRows`, `SourceDetailsList` and `OwnNumberView`, wire them into the panel and the failed fold, and set `figuresHint` and `figuresHintOne`
       - _Requirements: W10.1–W10.6, W11.1–W11.8, W12.1, W12.2, W12.5, W12.6, W13.3, X1.2, X2.2_
-    - [ ]* 6.4 Write property test for the own number
+    - [x]* 6.4 Write property test for the own number
       - `src/components/live/desk/own-number.property.test.ts`: `// Feature: 14-write-desk, Property 10: The own number is one row, dated the sealing day only when used`
       - **Validates: Requirements W12.3, W12.4**
-    - [ ] 6.5 Write example, markup and CSS source tests
+    - [x] 6.5 Write example, markup and CSS source tests
       - `figure-row-text.test.ts` (every catalogue source has a `SHORT_PUBLISHERS` entry; today's line reads "Sources: U.S. EIA · EU Weekly Oil Bulletin."; "week of 9 Nov"; the accessible name holds the full unit and own region); `ReceiptPanel.test.tsx` (one "Tuck in a receipt", no "Add a receipt", no `receiptsSummary`, no "Receipts" heading, both views mounted); `FigureRows.test.tsx` (catalogue order, no region heading, Picker_Note once, Details `aria-expanded`); `OwnNumberView.test.tsx` (four labels and placeholders, no add or remove, the self-reported line); `panel-css.test.ts` additions for every W10 to W12 value, the pressed rule keyed on `aria-pressed` and never `:focus`, no `::before`, `::after`, `border-left` or `border-right` on `.own*`; the contrast pairs for #bdb4dc on the selected Figure_Row tint and the #6d6488 square on #0b0912.
       - _Requirements: W10, W11, W12, X2.2, G2.8_
   - Earlier-spec tests changed or retired: `ReceiptsDisclosure.test.tsx` and `receipts-focus.test.ts` (they keep testing `/seal` only); `figure-hint.test.ts` and `FigurePicker.test.tsx` for the hint strings; `SelfReportedRows.test.tsx` only where it asserts the `/demo/live` render; `catalogue-list.test.ts` for the new fields; `write-draft.test.ts` and `self-reported-blank.property.test.ts` for `OWN_NUMBER_CHANGED`; name each with the reason.
@@ -284,14 +284,14 @@ Group D (tasks 15 and 16) is the only cuttable work. Whatever is merged on `main
     3. The question `h2` with the Wax_Disc 16 px left of the EB Garamond italic 26 px text, the accessible name equal to the question text (T1.3); for text questions the visible label "Your answer, from memory" with the field named by the question then the label, and focus as today (T1.4); under the field the count and error, "No answer", then `NavRow` (main button right-aligned on every question, "Previous question" left from question 2 on), then `submitFailed` (T1.5).
     4. `RecallReader` with the same counter (as-of form), Wax_Disc and question style, no answer label, and the fictional label kept (T1.7). If the fit at 390×844 fails for a 200-character question, apply the design's 390 rules (T1.6).
   - Acceptance:
-    - [ ] 7.1 Implement `formatWrittenOn` and the two `REVEAL_COPY` keys
+    - [ ] 7.1 Implement `formatWrittenOn` and the two `REVEAL_COPY` keys **Not done:** `formatWrittenOn` is on main, but #539 (spec 15 Testify) deleted `REVEAL_COPY.questionCounterWrittenOn` and `answerFromMemory`, so the two keys are not on main.
       - _Requirements: T1.2, T1.4_
-    - [ ] 7.2 Implement the counter, the question style, the text answer label, `NavRow` for text questions and `RecallReader`
+    - [ ] 7.2 Implement the counter, the question style, the text answer label, `NavRow` for text questions and `RecallReader` **Not done:** #501 built it, but #539 (spec 15 Testify) removed the "you wrote this on" counter on text questions and the "Your answer, from memory" label, so those parts are not on main.
       - _Requirements: T1.1–T1.8_
-    - [ ]* 7.3 Write property test for the written-on date
+    - [x]* 7.3 Write property test for the written-on date
       - Extend `src/components/live/desk/sheet-date.property.test.ts` (or add `src/components/ceremony/recall/written-on.property.test.ts` if task 3.6 was skipped): `// Feature: 14-write-desk, Property 6: The date formatters name the calendar day of the instant`, with the `formatWrittenOn` part.
       - **Validates: Requirements W4.2, W12.2, T1.2**
-    - [ ] 7.4 Write markup, fit and CSS source tests
+    - [x] 7.4 Write markup, fit and CSS source tests
       - `RecallPager.text.test.tsx` (counter forms, disc `aria-hidden`, heading name equals the text, the label and the field name order, Nav_Row on question 1 with the main button only); `RecallReader.test.tsx` (no answer label, fictional label kept, the as-of counter); `RecallPager.fit.test.ts` extended for a 200-character question at 390×844; a CSS source test for the Wax_Disc and `.qText` values.
       - _Requirements: T1, G2.8_
   - Earlier-spec tests changed or retired: `RecallPager.text.test.tsx`, `RecallPager.labels.test.tsx`, `RecallPager.primary.test.tsx` and `RecallPager.live-order.test.tsx` for the counter, the label and the Next position on text questions; `TextAnswerField.test.tsx` for `aria-labelledby`; `RecallReader.test.tsx`; name each with the reason.
@@ -311,15 +311,15 @@ Group D (tasks 15 and 16) is the only cuttable work. Whatever is merged on `main
     2. If the persona number question with its Sample_Note does not fit the 390×844 First_Viewport, apply the design's fit rules (`.navRow` margin-top 16 px, the intro at 15 px below 600 px) (T2.5).
     3. Add a literal `UNIT_RANGE_TABLE` entry, keyed by the exact displayed string, for every displayed unit the Q2.10 test (8.3) finds missing, each with a linear range from 0 to the next round number above the highest bundled value of that unit. Lookup stays exact. Update the module comment to name the keys. `FALLBACK_RANGE` stays (T3.1 to T3.4).
   - Acceptance:
-    - [ ] 8.1 Implement the number question order, `NavRow` for number questions and the `parsedValue` removal
+    - [x] 8.1 Implement the number question order, `NavRow` for number questions and the `parsedValue` removal
       - _Requirements: T2.1–T2.5_
-    - [ ] 8.2 Implement the `UNIT_RANGE_TABLE` entries
+    - [x] 8.2 Implement the `UNIT_RANGE_TABLE` entries
       - _Requirements: T3.1, T3.2, T3.3, T3.4_
-    - [ ] 8.3 Write the scale range tests
+    - [x] 8.3 Write the scale range tests
       - `unit-ranges.test.ts`: every displayed unit from `CATALOGUE` (`displayUnitFor(metric.unit)`) and from every persona's sealed metrics in `content/personas/personas.json` and its bundled payload data has an own key; every bundled real value and every persona figure value, after rescale, lies within its range; a source scan shows `unit-ranges.ts` imports only `@/lib/figures/rescale` and reads no `value` property.
       - Required (Q2.10).
       - _Requirements: T3.1, T3.2, T3.3, T3.5, Q2.10_
-    - [ ] 8.4 Write markup and fit tests
+    - [x] 8.4 Write markup and fit tests
       - `RecallPager.field.test.tsx` and `RecallPager.sample.test.tsx`: T2.1 DOM order, no `parsedValue` text or id, no button in the answer row, the Nav_Row main button on question 1; `RecallPager.fit.test.ts` for every persona number question with its Sample_Note at 390×844.
       - _Requirements: T2.1, T2.3, T2.5_
   - Earlier-spec tests changed or retired: `RecallPager.field.test.tsx`, `RecallPager.primary.test.tsx`, `RecallPager.property.test.tsx`, `RecallPager.sample.test.tsx` for the answer row's Next (spec 10 C1.5) and the "Read as" line (spec 08); `ceremony/copy.test.ts` and `copy-exact.property.test.ts` for `parsedValue`; `unit-ranges.test.ts` and `scale-math-range.test.ts` for "exactly these two keys"; name each with the reason.
@@ -342,11 +342,11 @@ Group D (tasks 15 and 16) is the only cuttable work. Whatever is merged on `main
     3. Each crease becomes two segments (`data-crease="left"` and `"right"`) in the side padding at 1/3 and 2/3 of the paper height, using `--letter-pad-x`; no segment where the padding is under 8 px. If the padding never resolves under 8 px, say so and omit the container rule (R2).
     4. `stage2Next` takes `buttons.primary` from `ui/buttons.module.css`; `showAll` takes `.outlineButton` (transparent, #ffffff text, 1 px #8f86ad border, at least 44 px). Handlers unchanged (R3).
   - Acceptance:
-    - [ ] 9.1 Implement the centred column and the crease segments
+    - [x] 9.1 Implement the centred column and the crease segments
       - _Requirements: R1.1–R1.3, R2.1, R2.2_
-    - [ ] 9.2 Implement the two button styles
+    - [x] 9.2 Implement the two button styles
       - _Requirements: R3.1–R3.3_
-    - [ ] 9.3 Write markup and CSS source tests
+    - [x] 9.3 Write markup and CSS source tests
       - `LetterBlock.test.tsx` (two segments per crease, `data-crease` left and right); a CSS source test for the column width, the crease positions and both button styles; the contrast pairs #0b0912 on #ff7b1c and #8f86ad on #0b0912 in `ceremony/contrast.test.ts`.
       - _Requirements: R1.2, R2.1, R3, G2.8_
   - Earlier-spec tests changed or retired: `LetterBlock.test.tsx` and `LetterBlock.spacing.test.ts` for the full-width crease; `light-shaft.test.tsx` only if it reads the column width; any `Reveal` test that reads `styles.button` on these two controls; name each with the reason.
@@ -365,9 +365,9 @@ Group D (tasks 15 and 16) is the only cuttable work. Whatever is merged on `main
     1. Add the optional third argument `options?: { differenceDigits?: number }`. With it set, the difference magnitude is formatted at that many fraction digits. Without it, output is byte-identical to today, so every existing caller is unchanged.
     2. The sign and direction word still come from the exact `result.difference`: an exact `"0"` gives "unchanged" and no sign; a non-zero difference that rounds to zero keeps its sign. The percentage is unchanged. No `Number(`, `parseFloat` or unary `+` on a value is added.
   - Acceptance:
-    - [ ] 10.1 Implement the `differenceDigits` option
+    - [x] 10.1 Implement the `differenceDigits` option
       - _Requirements: R5.1, R5.2, R5.3_
-    - [ ] 10.2 Write the example tests
+    - [x] 10.2 Write the example tests
       - `format-change.test.ts`: "+0.00" with "rose" for 3.001 − 3.000 at 2 digits; "0.00" with no sign and "unchanged" for an exact zero; unchanged output when the option is absent, for every existing case; the existing `no-number.test.ts` source scan still passes.
       - _Requirements: R5.1, R5.2, R5.3_
   - Earlier-spec tests changed or retired: none.
@@ -388,29 +388,29 @@ Group D (tasks 15 and 16) is the only cuttable work. Whatever is merged on `main
     3. `receiptKindFor` gains `same_period` for a Same_Figure on a live or real letter (persona keeps `single`, spec 12 Z2), and `showsChangeLine`. `FiguresThenNow` passes `letterKind` and draws the same-period card: both rows, the `NumberLine` as on a compared card, `samePeriodLine(then.period)`, no change line, no formula, no `nothingToCompare`. A same-period pair with different values stays not comparable (R7).
     4. Run Property 15. If it finds a collision, fix `placeLineLabels` in `line-labels.ts`, keeping it a pure function (R6).
   - Acceptance:
-    - [ ] 11.1 Implement `formula.ts`, `FormulaLine`, the `ChangeLine` digits and the `ReceiptCard` formula slot
+    - [x] 11.1 Implement `formula.ts`, `FormulaLine`, the `ChangeLine` digits and the `ReceiptCard` formula slot
       - _Requirements: R4.1, R4.2, R5.2, R5.4_
-    - [ ] 11.2 Implement `same_period`, `showsChangeLine`, `samePeriodLine` and the same-period card
+    - [x] 11.2 Implement `same_period`, `showsChangeLine`, `samePeriodLine` and the same-period card
       - _Requirements: R7.1–R7.4_
-    - [ ] 11.3 Write property test for the displayed change
+    - [x] 11.3 Write property test for the displayed change
       - `src/components/reveal/change-digits.property.test.ts`: `// Feature: 14-write-desk, Property 11: The displayed change has the shown precision and the exact sign`
       - Required (Q2.7).
       - **Validates: Requirements R5.1, R5.2, R5.3, Q2.7**
-    - [ ]* 11.4 Write property test for the formula
+    - [x]* 11.4 Write property test for the formula
       - `src/components/reveal/formula.property.test.ts`: `// Feature: 14-write-desk, Property 12: The formula shows the inputs and the displayed result`
       - **Validates: Requirements R4.1, R5.4**
-    - [ ] 11.5 Write property test for the change line rule
+    - [x] 11.5 Write property test for the change line rule
       - `src/components/reveal/receipt-kind.property.test.ts`: `// Feature: 14-write-desk, Property 13: The change line shows only for comparable, different figures`
       - Required (Q2.8).
       - **Validates: Requirements R7.1, R7.4, Q2.8**
-    - [ ]* 11.6 Write property test for the same-period line
+    - [x]* 11.6 Write property test for the same-period line
       - `src/components/reveal/same-period.property.test.ts`: `// Feature: 14-write-desk, Property 14: The same-period line reads the sealed period string`
       - **Validates: Requirements R7.2**
-    - [ ] 11.7 Write property test for the Number_Line labels, and fix `line-labels.ts` if it fails
+    - [x] 11.7 Write property test for the Number_Line labels, and fix `line-labels.ts` if it fails
       - `src/components/ceremony/figures/line-labels.property.test.ts`: `// Feature: 14-write-desk, Property 15: Number_Line labels never collide` (three labels, the third covering "No answer", coincident points included)
       - Required (Q2.9).
       - **Validates: Requirements R6.1, R6.2, Q2.9**
-    - [ ] 11.8 Write markup tests
+    - [x] 11.8 Write markup tests
       - `ChangeLine.test.tsx` (no formula text); `ReceiptCard.test.tsx` (the formula after the Source `details` and outside it, visible while closed; the same-period card with no change line, no formula and no `nothingToCompare`, both periods and sources shown).
       - _Requirements: R4, R7.1, R7.3_
   - Earlier-spec tests changed or retired: `ChangeLine` and `ReceiptCard` tests for the formula position; `receipt-kind` tests for the new kind; any spec 12 Z2 test that asserts the Single_Figure_View on a Live_Letter (now the same-period card); name each with the reason.
@@ -433,13 +433,13 @@ Group D (tasks 15 and 16) is the only cuttable work. Whatever is merged on `main
     3. `topBarShowsNotice` is true for every Stage and width on a persona page; `TestifyContext` and `PersonaIntro` stop rendering the notice; the fictional label on the persona's pre-written answers stays (B1.4).
     4. Fixed slot boxes (chip, Calm, sound, Skip `flex: none`, notice `flex: 1`); below 600 px on the persona page the notice takes the bar's second line, keeping the controls' x position; at most 96 px tall on the persona page at 360×640 and 390×844, at most 56 px on every other page at the Phone_Sizes (B1.2, B1.5). If the persona bar exceeds 96 px, shorten the bar's inner gaps, never the notice wording.
   - Acceptance:
-    - [ ] 12.1 Implement the slots, the Skip slot and the notice in the bar
+    - [x] 12.1 Implement the slots, the Skip slot and the notice in the bar
       - _Requirements: B1.1–B1.5_
-    - [ ] 12.2 Write the Top_Bar markup test
+    - [x] 12.2 Write the Top_Bar markup test
       - `src/components/ceremony/scene/topbar-slots.test.tsx`: for every Stage of a persona page and for `/`, `/demo`, `/demo/live` and `/how-it-is-sealed`, the slots in B1.1 order with Skip present and `disabled` when no sequence is registered; the persona page renders `personaNoticeText` exactly once and never inside `TestifyContext` or `PersonaIntro`; the `/l/[id]` Top_Bar renders no Calm, sound or Skip. For `/how-it-is-sealed` this test asserts the slot order and the disabled Skip; the Demo chip and no-backdrop assertions are task 16's (D2.1), in `src/app/how-it-is-sealed/page.test.tsx`.
       - Required (Q2.11).
       - _Requirements: B1.1, B1.3, B1.4, Q2.11_
-    - [ ] 12.3 Write CSS source tests
+    - [x] 12.3 Write CSS source tests
       - The disabled Skip at 40 % opacity; `flex: none` on the fixed slots; no rule that changes a slot's box by Stage or sequence.
       - _Requirements: B1.2, B1.3, G2.8_
   - Earlier-spec tests changed or retired: `topbar-skip-marks.test.tsx`, `topbar-phone-placement.test.ts`, `topbar-sound.test.tsx`, `topbar-clear.test.ts` (Skip and the notice); `TestifyContext.test.tsx` and `PersonaIntro.test.tsx` (the notice, spec 07 R8.3 and spec 11 P3); `persona-scene.test.tsx` if it counts the notice; name each with the reason.
@@ -458,9 +458,9 @@ Group D (tasks 15 and 16) is the only cuttable work. Whatever is merged on `main
     1. Use the measurements and the named rule from task 12 step 1. Reserve the band's drawn height plus 16 px at the bottom of the Scene content (`--soil-clear`), and on pages whose content is taller than the viewport move the band from `position: fixed` to `position: absolute; bottom: 0` of the Scene root, so text never sits on it at the top, half or end scroll offsets (B2.1). Keep `/` as it is if it already passes.
     2. Change only position or size: colours, jagged edge, `aria-hidden` and motion stay byte-identical (B2.2).
   - Acceptance:
-    - [ ] 13.1 Implement the Soil_Band position and bottom reserve
+    - [x] 13.1 Implement the Soil_Band position and bottom reserve
       - _Requirements: B2.1, B2.2_
-    - [ ] 13.2 Write CSS source tests
+    - [x] 13.2 Write CSS source tests
       - The soil colour and edge declarations byte-identical to `main`; `aria-hidden` kept on `SoilStrip` and the canvas; `--soil-clear` applied.
       - _Requirements: B2.2, G2.8_
   - Earlier-spec tests changed or retired: `soil-constants.test.ts`, `soil-canvas-start.test.ts`, `scene-frame.test.ts`, `phone-stage-clearance.test.ts` and `intact-clearance.test.ts` if they read the soil position; name each with the reason.
@@ -483,9 +483,9 @@ Group D (tasks 15 and 16) is the only cuttable work. Whatever is merged on `main
     3. Search every Our_Copy string reachable from `/demo/live` and `/demo` for "Demo 1" and "Demo 2", and reword each in its own module with the same meaning (X1.6).
     4. Fix every X2.1 defect step 1 found. If the stray bar's cause is shared CSS, fix it there; otherwise `/seal` keeps its markup and CSS. Confirm W12.5 holds on the new Own_Number_View, and state in a commit message body how it was checked (X2.3).
   - Acceptance:
-    - [ ] 14.1 Implement `busyBody`, the "Demo 1"/"Demo 2" rewording and any X2.1 fix
+    - [x] 14.1 Implement `busyBody`, the "Demo 1"/"Demo 2" rewording and any X2.1 fix
       - _Requirements: X1.1, X1.6, X2.1, X2.3_
-    - [ ] 14.2 Write the X1 test
+    - [x] 14.2 Write the X1 test
       - `src/components/live/x1-copy.test.tsx`: `busyBody`, `figuresHint`, `figuresHintOne`, `PRESS_COPY.chooseFirst`, `backupChoiceLegend` and `occasionLabels.blank` equal their X1.1 to X1.4 strings exactly; `WriteForm` sections `write` and `seal` render none of `receiptsAction`, `receiptsSummary`, `answerInLetter`, `authorQuestionAdd`, `occasionLegend` or `passkeySteps`, while section `all` still renders every one it rendered at `ba2cd6c` (listed in a fixture taken from that commit), `passkeySteps` unchanged; no Our_Copy string on `/demo/live` or `/demo` contains "Demo 1" or "Demo 2".
       - Required (Q2.12).
       - _Requirements: X1.1–X1.6, Q2.12_
@@ -510,9 +510,9 @@ Group D is the only cuttable work (G3.3): whatever is merged on `main` at the fr
     2. The page's inline padding uses the Top_Bar's `--frame-pad-x`, so all five left edges equal the wordmark's within 1 px (D1.1).
     3. `LiveEntry` becomes the last `li` of the persona list with `data-live-entry-card`, composing the persona card's paper class; `liveEntryHeading`, `liveEntryBody`, then `liveEntryLink` as an `a href="/demo/live"` composing the persona card's orange button class, working with JavaScript off; no envelope and no wax (D1.2). `/demo` stays at or under 160 kB, with no horizontal scroll at 390 and 1440 (D1.3).
   - Acceptance:
-    - [ ] 15.1 Implement the alignment and the `LiveEntry` card
+    - [x] 15.1 Implement the alignment and the `LiveEntry` card
       - _Requirements: D1.1, D1.2, D1.3_
-    - [ ] 15.2 Write markup tests
+    - [x] 15.2 Write markup tests
       - `LiveEntry.test.ts` and `src/app/demo/page.test.tsx`: the card is the last `li`, the link is an `a` to `/demo/live`, no `WaxSeal` or envelope in the card, heading, body and link in that order.
       - _Requirements: D1.2_
   - Earlier-spec tests changed or retired: `LiveEntry.test.ts` and `src/app/demo/page.test.tsx` for the text-link layout; name each with the reason.
@@ -528,7 +528,7 @@ Group D is the only cuttable work (G3.3): whatever is merged on `main` at the fr
   - Scope: `src/app/how-it-is-sealed/page.tsx` and `src/app/how-it-is-sealed/page.test.tsx`.
   - Design sections: "5. Group D".
   - Acceptance:
-    - [ ] 16.1 Render `<SceneShell variant="plain" demo>` and test it
+    - [x] 16.1 Render `<SceneShell variant="plain" demo>` and test it
       - The Top_Bar shows `SCENE_COPY.demoChip` in its slot; the page gains no backdrop, Soil_Band or Ghost. `page.test.tsx` asserts the chip in the B1.1 chip slot and the absence of `[data-soil-strip]`, the canvas and the Ghost. This is the `/how-it-is-sealed` part of the Q2.11 markup test.
       - _Requirements: D2.1, Q2.11_
   - Earlier-spec tests changed or retired: `src/app/how-it-is-sealed/page.test.tsx` if it asserts no chip; name it with the reason.
@@ -551,10 +551,10 @@ Group D is the only cuttable work (G3.3): whatever is merged on `main` at the fr
     3. Each failure message names its requirement. Colours compare exactly including alpha; sizes within 1 CSS px; contrast as at least the G1.7 threshold (G2.8).
     4. A row that fails on the merged state of the tasks it depends on because of a product file is a product failure. List each one in the commit notes under the heading "For task 19", with the row name, its output and the suspected file (Q1.7). This task does not edit product files and does not lower a threshold.
   - Acceptance:
-    - [ ] 17.1 Add the Q1.1 rows and make the Q1.2 retirements in `layout-check.mjs`
+    - [x] 17.1 Add the Q1.1 rows and make the Q1.2 retirements in `layout-check.mjs`
       - A product failure a new row finds is listed under "For task 19" and does not fail this task's QA; only a broken row does (Q1.7).
       - _Requirements: Q1.1, Q1.2, Q1.7, G2.8, G3.2_
-    - [ ] 17.2 Write unit tests for the new check functions
+    - [x] 17.2 Write unit tests for the new check functions
       - Each new pure check function (box intersection, slot stability, baseline gap, colour match, contrast threshold) gets an example test with a passing and a failing input, in the style of the existing check tests.
       - _Requirements: Q1.1_
   - Earlier-spec tests changed or retired: the layout-check tests whose asserted rows change (spec 11 and 12 Write-step rows, spec 13 `wFailures`, PH4, F3.4); name each with the reason.
@@ -576,10 +576,10 @@ Group D is the only cuttable work (G3.3): whatever is merged on `main` at the fr
     4. Fail rules (Q1.4) as `StepCheck` helpers: an empty Press_Status_Line, or one that differs from S6.7 for its state, before the letter is stored; the Press_Envelope intersecting the text column at 1440; the Step_Track under the Top_Bar after a step change; a `[data-topbar-slot]` that moves between steps; a Figure_Row with an Accent colour in any computed border, background or outline (outline only while focused); a second Accent button on Write or Seal; a live Testify counter without "you wrote this on"; plus the existing `checkHorizontalScroll`, `checkClippedText` and `checkConsoleErrors`.
     5. `WALK_STEP_NAMES` gains `write-occasion`, `write-receipt`, `write-failed`, `seal-before-choice`, `seal-after-choice` and `persona-read`; `stepShotName` numbering and the helpers and matrix tests change in the same task. `STEP_INDICATOR_EXPECTATIONS` uses "Receipts", and the `[data-live-stepper] [data-step-indicator] [aria-current='step']` hook still reads the Step_Track. Retire the "Add a receipt" click, the Receipts_Disclosure own-number read, the lost-passkey checkbox and the Write-step "Next" (Q1.2). `STEP_SUSPECTED_FILES` names the desk, seal-step, recall and reveal files for the new steps.
   - Acceptance:
-    - [ ] 18.1 Rewrite `live-walk.test.ts`, `live-walk-helpers.ts` and `live-walk-matrix.ts`
+    - [x] 18.1 Rewrite `live-walk.test.ts`, `live-walk-helpers.ts` and `live-walk-matrix.ts`
       - A product failure the walk finds is listed under "For task 19" and does not fail this task's QA; only a broken walk script does (Q1.7).
       - _Requirements: Q1.2, Q1.3, Q1.4, Q1.7_
-    - [ ] 18.2 Update and extend `live-walk-helpers.test.ts` and `live-walk-matrix.test.ts`
+    - [x] 18.2 Update and extend `live-walk-helpers.test.ts` and `live-walk-matrix.test.ts`
       - Each new `StepCheck` helper has a passing and a failing example; the step names and numbering match `WALK_STEP_NAMES`.
       - _Requirements: Q1.3, Q1.4_
   - Earlier-spec tests changed or retired: `live-walk-helpers.test.ts`, `live-walk-matrix.test.ts` (step names, numbering, retired steps); name each with the reason.
@@ -602,10 +602,10 @@ Group D is the only cuttable work (G3.3): whatever is merged on `main` at the fr
     5. If nothing fails on the first run, make one empty commit whose body quotes the passing result lines of both commands, and change no file.
     6. After both runs, stop the app and remove the container (`docker rm -f revenant-test-pg`), even if something failed.
   - Acceptance:
-    - [ ] 19.1 Set up the local stack, run both checks and fix product code until both pass
+    - [ ] 19.1 Set up the local stack, run both checks and fix product code until both pass **Not done:** Issue #486 closed with no merged PR; PR #507 was closed unmerged after QA found no product change (head d8d3e71), and no commit on main records passing `layout-check` and `live-walk` lines for this task.
       - The last commit body states the `main` SHA the branch started from, the final commit SHA, and the passing result lines of `npm run layout-check` and `npm run live-walk`, kept short (G2.9). Each fix commit names the FAIL line it fixes and the file it changed.
       - _Requirements: Q1.6, G2.9, G3.2_
-    - [ ] 19.2 Write a test for each product fix
+    - [ ] 19.2 Write a test for each product fix **Not done:** No product fix for #486 was merged (PR #507 closed unmerged), so no test for a fix exists.
       - For each product file changed, a markup or CSS source test next to it that fails before the fix and passes after, in the style of the tests that file already has. None when nothing failed.
       - _Requirements: Q1.6, G2.8_
   - Earlier-spec tests changed or retired: any test a fix changes, named with the reason; "none" if nothing failed.
@@ -620,7 +620,7 @@ Group D is the only cuttable work (G3.3): whatever is merged on `main` at the fr
   - Never cut. Highest number (G3.1). Depends on no group D task (G3.5), so it runs whether or not tasks 15 and 16 merged.
   - Scope: none. The run record is the body of one empty commit (`git commit --allow-empty`) on the task branch. It changes no product file and no file under `tools/qa/` or `src/test/`.
   - Acceptance:
-    - [ ] 20.1 Run the Final_Walk and record it
+    - [ ] 20.1 Run the Final_Walk and record it **Not done:** Issue #487 closed with no PR, and no commit on main records a spec 14 Final_Walk run or its result lines.
       - On merged `main`, with the local stack set up as in task 19 steps 1 and 2, run `npm run live-walk` and `npm run layout-check -- --url http://localhost:3000`. After both runs, stop the app and remove the container, as in task 19 step 6, even if something failed.
       - The commit message body states the full `main` commit SHA and every result line both commands print, D rows included (SKIP or PASS), kept short (G2.9).
       - Any FAIL lines stay in the record for the owner. This task fixes no product file and edits no row, threshold or walk step.

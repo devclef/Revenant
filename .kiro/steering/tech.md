@@ -23,7 +23,7 @@ The goal is a working, demonstrable product for a hackathon, not scale. Prefer t
 | Domain | `revenant.devclef.se` for MVP and testing | Passkeys are bound to the domain (RP ID) and need HTTPS. |
 | Package manager | npm | |
 
-Not in the MVP: user accounts and login, email or any other delivery channel, LLM features, rate limiting and spam protection, public events as opening triggers, languages other than English.
+Not in the MVP: user accounts and login, email or any other delivery channel, LLM features, spam protection beyond the per-client limits on the letter and openings routes (spec 21), public events as opening triggers, languages other than English.
 
 ## Sealing and unlocking (summary)
 

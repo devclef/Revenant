@@ -39,7 +39,7 @@ Each task is one GitHub issue and one PR for one role, inside that role's paths 
   - Scope: `src/components/ceremony/ceremony.module.css`, `src/components/ceremony/recall/RecallReader.module.css`, `src/components/ceremony/focus-ring-heading.test.ts` (new).
   - Design sections: "D6 / FR1", "Why the existing checks missed each defect".
 
-  - [ ] 1.1 Remove the outline from script-focused headings
+  - [x] 1.1 Remove the outline from script-focused headings
     - In both CSS files add `h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus, [data-step-heading]:focus { outline: none }`. Leave `.desk :focus-visible` and `.onPaper :focus-visible` for controls. Leave `focusHeading` in `CeremonyRoot.tsx` unchanged. `src/app/globals.css` is platform-dev's file and is not edited here.
     - Create the source test: the new selectors exist in both files, `.desk :focus-visible` and `.onPaper :focus-visible` are still present, and `focusHeading` is unchanged. Run it until it passes.
     - _Bug_Condition: isBugCondition(S) where S.step = "remember" AND S.noInputYet AND S.activeElement.isNonInteractive AND S.activeElement.outline.visible_
@@ -52,7 +52,7 @@ Each task is one GitHub issue and one PR for one role, inside that role's paths 
   - Scope: `tools/qa/layout-rules-17.mjs` (new), `tools/qa/layout-check.mjs`, `src/lib/layout-check-fr1.test.ts` (new).
   - Design sections: "Shared rule module", "D6 / FR1".
 
-  - [ ] 2.1 Add FR1 and wire it into layout-check
+  - [x] 2.1 Add FR1 and wire it into layout-check
     - Create `tools/qa/layout-rules-17.mjs` with the `frFailures(reading)` verdict and the browser reader. The reader loads the step with no input and reads the active element's computed outline. It fails when a non-interactive element (`tabindex="-1"`, not a link, button, input, select, textarea or `[role=button]`) has a visible outline (style not `none`, width above 0, colour alpha above 0). It presses Tab once and fails when the next control shows none.
     - Edit `tools/qa/layout-check.mjs` to run FR1 on every step the walk reaches at 1440x900 and 390x844 as a blocker with no `--require`.
     - _Bug_Condition: isBugCondition(S) where S.step = "remember" AND S.noInputYet AND S.activeElement.isNonInteractive AND S.activeElement.outline.visible_
@@ -60,7 +60,7 @@ Each task is one GitHub issue and one PR for one role, inside that role's paths 
     - _Preservation: no existing row is loosened_
     - _Requirements: 2.8, 2.10_
 
-  - [ ] 2.2 Write the FR1 tests
+  - [x] 2.2 Write the FR1 tests
     - **Property 1: Bug Condition** - Script-focused heading draws no outline
     - Create `src/lib/layout-check-fr1.test.ts`. Failing fixture from main: active element `H2`, outline `2px solid rgb(31, 27, 22)`. Passing fixture: outline style `none`. Add an outline-width 0 boundary and a Tab-stop-without-ring failing case.
     - **Property 2: Preservation** - Control rings are still required
@@ -72,7 +72,7 @@ Each task is one GitHub issue and one PR for one role, inside that role's paths 
   - Scope: `src/components/ceremony/recall/NavRow.module.css`, `src/components/ceremony/recall/nav-row-colour.test.ts` (new).
   - Design sections: "D5 and D2 contrast / CT1".
 
-  - [ ] 3.1 Use ink text and an ink border on `.previous`
+  - [x] 3.1 Use ink text and an ink border on `.previous`
     - Edit `NavRow.module.css`: `.previous` uses `var(--ink)` for text and `1px solid var(--ink)` for the border. Replace the dark-scene comment.
     - Create the source test: `.previous` uses `--ink` and a 1px border, and the "Previous question" string in `NavRow.tsx` is unchanged. Run it until it passes.
     - _Bug_Condition: isBugCondition(S) where S.step = "remember" AND S.previousControl.visible AND contrast(S.previousControl.colour, surfaceOf(S.previousControl)) < 4.5_
@@ -85,7 +85,7 @@ Each task is one GitHub issue and one PR for one role, inside that role's paths 
   - Scope: `tools/qa/layout-rules-17.mjs`, `tools/qa/layout-check.mjs`, `src/lib/layout-check-ct1.test.ts` (new).
   - Design sections: "D5 and D2 contrast / CT1".
 
-  - [ ] 4.1 Add CT1 and wire it into layout-check
+  - [x] 4.1 Add CT1 and wire it into layout-check
     - Add `ctFailures(reading)` and the CT1 reader. The reader walks every visible text node, reads the parent's computed `color`, `font-size` and `font-weight`, and composites the colour over its surface by blending ancestor `background-color` values up to the first opaque one. Where an ancestor has a gradient or image, it clips a screenshot of the line box with the text made transparent and takes the worst pixel. No design token is read. The verdict fails below 4.5:1, or below 3:1 at 24 px or larger, or 18.66 px or larger and bold.
     - Edit `tools/qa/layout-check.mjs` to run CT1 on Press the seal, Remember (after answering question 1 so "Previous question" exists), Break the seal, Receipts and the landing page, at both sizes, as a blocker.
     - _Bug_Condition: isBugCondition(S) where S.step = "remember" AND S.previousControl.visible AND contrast(S.previousControl.colour, surfaceOf(S.previousControl)) < 4.5_
@@ -93,7 +93,7 @@ Each task is one GitHub issue and one PR for one role, inside that role's paths 
     - _Preservation: no existing row is loosened_
     - _Requirements: 2.3, 2.7, 2.10_
 
-  - [ ] 4.2 Write the CT1 tests
+  - [x] 4.2 Write the CT1 tests
     - **Property 1: Bug Condition** - Text meets contrast on its real surface
     - Create `src/lib/layout-check-ct1.test.ts`. Failing fixture from main: `#ffffff` on `#f6ead4` (about 1.2:1). Passing fixture: ink `#1f1b16` on `#f6ead4`. Add boundaries at exactly 4.5:1, 3:1, 24 px and bold 18.66 px, and compositing cases (opaque, semi-transparent over opaque, nested alpha, gradient worst-pixel choice).
     - **Property 2: Preservation** - The WCAG formula is the verdict
@@ -105,7 +105,7 @@ Each task is one GitHub issue and one PR for one role, inside that role's paths 
   - Scope: `src/components/ceremony/scene/scene.module.css`, `src/components/reveal/receipts.module.css`, the TSX files under `src/components/reveal/`, `src/components/ceremony/` and `src/components/live/` that render the receipts, recall, write and seal columns (attribute only), `src/components/ceremony/scene/content-column.test.ts` (new).
   - Design sections: "D3 / CW1".
 
-  - [ ] 5.1 Lift the 46vw cap below 900 px and mark the columns
+  - [x] 5.1 Lift the 46vw cap below 900 px and mark the columns
     - In `scene.module.css`, keep `--content-column-max: min(34rem, 46vw)` inside `@media (min-width: 900px)` and set `min(34rem, 100%)` below it. In `receipts.module.css` and the live receipts stylesheet, use the variable with no extra narrowing.
     - Add `data-content-column` to the receipts, recall, write and seal column elements.
     - Create the source test: the 900 px query keeps `min(34rem, 46vw)`, the narrow value is `min(34rem, 100%)`, and every named column carries the attribute. Run it until it passes.
@@ -119,14 +119,14 @@ Each task is one GitHub issue and one PR for one role, inside that role's paths 
   - Scope: `tools/qa/layout-rules-17.mjs`, `tools/qa/layout-check.mjs`, `src/lib/layout-check-cw1.test.ts` (new).
   - Design sections: "D3 / CW1".
 
-  - [ ] 6.1 Add CW1 and wire it into layout-check
+  - [x] 6.1 Add CW1 and wire it into layout-check
     - Add `cwFailures(reading)` and the reader: the content box width of `[data-content-column]` must be at least `viewportWidth - 48`. Run it at 390x844 and 360x640 on every step the walk reaches, as a blocker. Keep R10.6's comparison and add the floor beside it.
     - _Bug_Condition: isBugCondition(S) where S.step = "receipts" AND S.width <= 480 AND S.column.width < S.width - 48_
     - _Expected_Behavior: CW1 fails on main's reading and passes on the fixed build_
     - _Preservation: R10.6 keeps its comparison_
     - _Requirements: 2.5, 2.10_
 
-  - [ ] 6.2 Write the CW1 tests
+  - [x] 6.2 Write the CW1 tests
     - **Property 1: Bug Condition** - Phone column meets the minimum width
     - Create `src/lib/layout-check-cw1.test.ts`. Failing fixture from main: `{ width: 179.4, viewport: 390 }` (minimum 342). Passing fixture: `{ width: 342, viewport: 390 }`. Boundary at exactly `viewport - 48`, and at 360x640.
     - **Property 2: Preservation** - Only narrow columns fail
@@ -138,7 +138,7 @@ Each task is one GitHub issue and one PR for one role, inside that role's paths 
   - Scope: `src/components/ceremony/scene/scene.module.css`, `src/components/ceremony/scene/Ghost.tsx`, `src/components/ceremony/scene/PersonaGhost.tsx`, `src/components/ceremony/intro/intro.module.css`, `src/components/ceremony/intro/ghost-clear.test.ts` (new).
   - Design sections: "D4 and D7 overlap / GO1".
 
-  - [ ] 7.1 Reserve the Ghost's drawn bottom above the intro
+  - [x] 7.1 Reserve the Ghost's drawn bottom above the intro
     - The phone Ghost layer exposes its drawn bottom (body, hem and glow) as `--ghost-bottom`. The Persona_Intro takes `margin-block-start: max(0px, calc(var(--ghost-bottom) - var(--intro-top)))`. Add `data-ghost-box` on the Ghost's drawn box if missing. The Ghost position and the copy do not change.
     - Create the source test: `--ghost-bottom` and the intro margin rule exist, and the Ghost placement constants are unchanged. Run it until it passes.
     - _Bug_Condition: isBugCondition(S) where S.persona AND S.step = "remember" AND S.width <= 480 AND EXISTS t IN S.textAndControls : overlaps(t.box, S.ghost.drawnBox)_
@@ -151,7 +151,7 @@ Each task is one GitHub issue and one PR for one role, inside that role's paths 
   - Scope: `tools/qa/layout-rules-17.mjs`, `tools/qa/layout-check.mjs`, `src/lib/layout-check-go1.test.ts` (new).
   - Design sections: "D4 and D7 overlap / GO1".
 
-  - [ ] 8.1 Add GO1 for the Ghost and wire it into layout-check
+  - [x] 8.1 Add GO1 for the Ghost and wire it into layout-check
     - Add `goFailures(reading)` and the reader. It collects the Ghost's drawn box (`[data-ghost-box]`, with no inner margins trimmed), the rect of every text line (a `Range` per text node) and every control. Opaque ancestors are not an exemption, so text inside `.desk` is tested. It runs at the start of the step and after scrolling to the bottom. Messages name the text or control, the layer and the overlap in px.
     - Edit `tools/qa/layout-check.mjs` to run GO1 on Remember at 390x844 as a blocker, replacing GT1's polish level and G1's opaque-ancestor skip for these screens.
     - _Bug_Condition: isBugCondition(S) where S.persona AND S.step = "remember" AND S.width <= 480 AND EXISTS t IN S.textAndControls : overlaps(t.box, S.ghost.drawnBox)_
@@ -159,7 +159,7 @@ Each task is one GitHub issue and one PR for one role, inside that role's paths 
     - _Preservation: no existing row is loosened_
     - _Requirements: 2.6, 2.10_
 
-  - [ ] 8.2 Write the GO1 tests
+  - [x] 8.2 Write the GO1 tests
     - **Property 1: Bug Condition** - Text and controls clear of the Ghost
     - Create `src/lib/layout-check-go1.test.ts`. Failing fixture from main: text box `36..348 x 206..224` against Ghost drawn box `164..220 x 143..208` plus hem. Passing fixture: the same text moved below the drawn bottom. Include a case where the text has an opaque ancestor and must still fail.
     - **Property 2: Preservation** - Only intersecting rects fail
@@ -171,7 +171,7 @@ Each task is one GitHub issue and one PR for one role, inside that role's paths 
   - Scope: `src/components/ceremony/scene/scene.module.css`, `src/components/ceremony/scene/layout.ts`, `src/components/ceremony/seal/**` and `src/components/ceremony/figures/**` (attributes and placement only), `src/components/ceremony/scene/SoilStrip.tsx` (attribute only), `src/components/ceremony/scene/break-columns.test.ts` (new).
   - Design sections: "D4 and D7 overlap / GO1", "D7 grouping / LC1".
 
-  - [ ] 9.1 Reserve the Soil clearance under the marks column
+  - [x] 9.1 Reserve the Soil clearance under the marks column
     - At 900 px and wider, the marks column gets `padding-block-end: var(--soil-clear)`, so no text line sits under the Soil_Band. The Seal group keeps its current position, which is set from `--ghost-cx` and `--ghost-w` (the #515 fix). Figures and the Seal group are not placed on a shared grid, because they never appear on screen together (`marks` and `seal` come before `figures`).
     - Add `data-figures-column`, `data-seal-group` and `data-soil-strip` (if missing) to the components that render them.
     - Create the source test: `padding-block-end: var(--soil-clear)` exists in the 900 px rules, the Seal group still reads `--ghost-cx`, and the layout below 900 px is unchanged. Run it until it passes.
@@ -185,7 +185,7 @@ Each task is one GitHub issue and one PR for one role, inside that role's paths 
   - Scope: `tools/qa/layout-rules-17.mjs`, `tools/qa/layout-check.mjs`, `src/lib/layout-check-lc1.test.ts` (new).
   - Design sections: "D7 grouping / LC1", "D4 and D7 overlap / GO1".
 
-  - [ ] 10.1 Add LC1, extend GO1 to the Soil strip, and wire both
+  - [x] 10.1 Add LC1, extend GO1 to the Soil strip, and wire both
     - Add `lcFailures(reading)` and the reader. It fails when `sealGroup.left - figures.right > 64`, or when `sealGroup.top` is outside `[figures.top, figures.bottom]`. Extend `goFailures` and its reader to test `[data-soil-strip]`.
     - Edit `tools/qa/layout-check.mjs` to run LC1 on Maya's Break the seal at 1440x900, and GO1 with the Soil on Break the seal at 1440x900 and 390x844, as blockers.
     - _Bug_Condition: isBugCondition(S) where S.persona AND S.step = "break" AND S.width >= 900 AND (EXISTS t IN S.text : overlaps(t.box, S.soil.drawnBox) OR S.sealGroup.left - S.figures.right > 64)_
@@ -193,7 +193,7 @@ Each task is one GitHub issue and one PR for one role, inside that role's paths 
     - _Preservation: no existing row is loosened_
     - _Requirements: 2.9, 2.10_
 
-  - [ ] 10.2 Write the LC1 and Soil tests
+  - [x] 10.2 Write the LC1 and Soil tests
     - **Property 1: Bug Condition** - Columns grouped and Soil clear
     - Create `src/lib/layout-check-lc1.test.ts`. Failing fixtures from main: gap 134 px; text `y 419..440` against Soil `40..488 x 419..545`. Passing fixtures: gap 48 px with the Seal group top inside the column span; text ending above the Soil top. Boundaries at gap 64 (pass) and 65 (fail).
     - **Property 2: Preservation** - Only gaps over 64 px fail
@@ -205,7 +205,7 @@ Each task is one GitHub issue and one PR for one role, inside that role's paths 
   - Scope: `src/components/live/stepper/live-steps.ts`, `src/components/live/seal-step/seal-step.module.css`, `src/components/live/press/press.module.css`, the Seal step and press TSX files under `src/components/live/` (attributes only), `src/components/live/seal-step/seal-card.test.ts` (new).
   - Design sections: "D1 and D2 cards / SF1", "D1 wax / TT1".
 
-  - [ ] 11.1 Drop the card for Seal, fill the panel, and raise the wax floor
+  - [x] 11.1 Drop the card for Seal, fill the panel, and raise the wax floor
     - In `live-steps.ts`, `hasPrimaryCard()` returns false for `seal`. The `write` case is unchanged.
     - In `seal-step.module.css`, `.step` uses `inline-size: 100%` in place of `margin-inline: auto`, and keeps `max-inline-size` only for the text measure inside the panel.
     - In `press.module.css`, `.wax` rests at `scale(calc(0.25 + 0.75 * var(--press-progress)))`.
@@ -221,7 +221,7 @@ Each task is one GitHub issue and one PR for one role, inside that role's paths 
   - Scope: `tools/qa/layout-rules-17.mjs`, `tools/qa/layout-check.mjs`, `src/lib/layout-check-sf1-tt1.test.ts` (new).
   - Design sections: "D1 and D2 cards / SF1", "D1 wax / TT1".
 
-  - [ ] 12.1 Add SF1 and TT1 and wire them into layout-check
+  - [x] 12.1 Add SF1 and TT1 and wire them into layout-check
     - Add `sfFailures(reading)` and `ttFailures(reading)` and their readers. SF1 fails when the panel width is under 99% of the surface width, or when a cream pixel run wider than 2 px (within 8 of `#f6ead4` per channel) sits beside the dark panel. TT1 measures the visible `[data-wax]` mark of every `[data-press-target]` or `role="button"` the reader is told to press, at rest, and fails under 44x44 CSS px. The button's size never stands in for the mark.
     - Edit `tools/qa/layout-check.mjs` to run SF1 and TT1 on Press the seal at 1440x900, 390x844 and 360x640 as blockers.
     - _Bug_Condition: isBugCondition(S) where (S.step = "seal" AND S.width >= 900 AND S.panel.width < 0.99 * S.card.width) OR (S.step = "seal" AND S.wax.atRest.width < 44)_
@@ -229,7 +229,7 @@ Each task is one GitHub issue and one PR for one role, inside that role's paths 
     - _Preservation: no existing row is loosened_
     - _Requirements: 2.1, 2.2, 2.10_
 
-  - [ ] 12.2 Write the SF1 and TT1 tests
+  - [x] 12.2 Write the SF1 and TT1 tests
     - **Property 1: Bug Condition** - Panel fills surface; wax meets target size
     - Create `src/lib/layout-check-sf1-tt1.test.ts`. Failing fixtures from main: SF1 `{ panelWidth: 1040, surfaceWidth: 1360 }`; TT1 wax `15x15` at 1440x900 and `10x10` at 390x844, with the button `392x253` passing alone. Passing fixtures: panel equal to the surface; wax at least 60x60. Boundaries at 99% and 44 px.
     - **Property 2: Preservation** - Only narrow panels and small marks fail
@@ -241,7 +241,7 @@ Each task is one GitHub issue and one PR for one role, inside that role's paths 
   - Scope: `src/components/live/stepper/live-steps.ts`, `src/components/live/live.module.css`, `src/components/live/stepper/LiveWaitStep.tsx`, `src/components/live/stepper/stepper.module.css`, `src/components/live/LetterCard.tsx` and its stylesheet, `src/components/live/LetterCard.test.tsx`, `src/components/live/stepper/wait-step.test.ts` (new).
   - Design sections: "D1 and D2 cards / SF1", "D5 and D2 contrast / CT1", "D2 duplicates / UQ1".
 
-  - [ ] 13.1 Move Wait to the desk and remove the duplicates
+  - [x] 13.1 Move Wait to the desk and remove the duplicates
     - In `live-steps.ts`, `hasPrimaryCard()` returns false for `wait`. In `live.module.css`, restyle the Wait `.panel` for the dark surface (dark background, desk text colour, the Seal panel's border treatment).
     - In `LiveWaitStep.tsx`, remove the in-panel `<DemoLabel />` (the Top_Bar chip stays) and pass `showSeal={false}` to `LetterCard`. In `LetterCard.tsx`, add a `showSeal` prop that defaults to true, so the printable card and PDF are unchanged. Copy, link, calendar and backup controls stay as they are.
     - Add `data-surface` (`paper` or `desk`) on the card element and make the stepper `h2` colour in `stepper.module.css` follow it (`paper` uses `--ink`, `desk` uses `--text`). Add `data-demo-label` and `data-wax-seal` to the elements that render them, if missing.
@@ -256,7 +256,7 @@ Each task is one GitHub issue and one PR for one role, inside that role's paths 
   - Scope: `tools/qa/layout-rules-17.mjs`, `tools/qa/layout-check.mjs`, `src/lib/layout-check-uq1.test.ts` (new), `src/lib/layout-check-ct1.test.ts`.
   - Design sections: "D2 duplicates / UQ1", "D5 and D2 contrast / CT1".
 
-  - [ ] 14.1 Add UQ1 and wire UQ1, CT1 and SF1 onto Wait
+  - [x] 14.1 Add UQ1 and wire UQ1, CT1 and SF1 onto Wait
     - Add `uqFailures(reading)` and the reader: count visible `[data-demo-label]` plus the Top_Bar chip (text "Demo", as DL1 reads it), and visible `[data-wax-seal]` elements whose rect intersects the first viewport. Both counts must be exactly 1.
     - Edit `tools/qa/layout-check.mjs` to run UQ1, CT1 and SF1 on the Wait step, reached by the existing virtual-passkey walk (`LIVE_PATH`), at 1440x900 and 390x844, as blockers.
     - _Bug_Condition: isBugCondition(S) where S.step = "wait" AND (EXISTS t IN S.text : contrast(t.colour, surfaceOf(t)) < threshold(t) OR COUNT(S.demoLabels) > 1 OR COUNT(S.waxSeals, firstViewport) > 1)_
@@ -264,7 +264,7 @@ Each task is one GitHub issue and one PR for one role, inside that role's paths 
     - _Preservation: the virtual-passkey walk and every passing row are unchanged_
     - _Requirements: 2.3, 2.4, 2.10_
 
-  - [ ] 14.2 Write the UQ1 and Wait tests
+  - [x] 14.2 Write the UQ1 and Wait tests
     - **Property 1: Bug Condition** - One label, one seal, readable heading
     - Create `src/lib/layout-check-uq1.test.ts`. Failing fixture from main: `{ demoLabels: 2, seals: 2 }`. Passing fixture: `{ demoLabels: 1, seals: 1 }`. In `layout-check-ct1.test.ts` add the Wait cases: the h1 "Seal your own letter" as `#ffffff` on `#f6ead4` fails; white on the dark Wait surface passes.
     - **Property 2: Preservation** - Only counts other than 1 fail
@@ -276,7 +276,7 @@ Each task is one GitHub issue and one PR for one role, inside that role's paths 
   - Scope: `tools/qa/layout-gate.mjs` (new), `tools/qa/layout-check.mjs` (header comment only), `package.json` (the `layout-gate` script), `src/lib/layout-gate.test.ts` (new).
   - Design sections: "Gate".
 
-  - [ ] 15.1 Build the gate script
+  - [x] 15.1 Build the gate script
     - Create `tools/qa/layout-gate.mjs` exporting `buildGateArgs(env)` (pure: sizes `1440x900,390x844`, the Chromium path from `CHROMIUM_PATH`, shots to a temp dir, never `--require`) and `main()`. `main()` starts `node .next/standalone/server.js` on a free port, waits on `/api/health`, prepares the demo personas the way the smoke job and README do (migrate, then `seal-personas`), runs `tools/qa/layout-check.mjs --url`, stops the server, and returns the exit code of `layout-check`.
     - Add the `layout-gate` script to `package.json`. Edit the header comment of `tools/qa/layout-check.mjs` to state that SF1, TT1, CT1, UQ1, CW1, GO1, FR1 and LC1 block with no `--require` and exit 1.
     - No Helm change: no environment variable, port, probe, migration or job is added to the app, so the chart `version` stays.
@@ -285,7 +285,7 @@ Each task is one GitHub issue and one PR for one role, inside that role's paths 
     - _Preservation: every row that passes today still passes_
     - _Requirements: 2.10, 2.11, 3.9_
 
-  - [ ] 15.2 Write the gate tests
+  - [x] 15.2 Write the gate tests
     - **Property 1: Bug Condition** - A blocker fails the gate
     - Create `src/lib/layout-gate.test.ts`: `buildGateArgs` returns the sizes `1440x900,390x844`, takes the Chromium path from `CHROMIUM_PATH`, and never contains `--require`. A test with a stubbed `layout-check` run shows `main()` returns its non-zero exit code and still stops the server.
     - **Property 2: Preservation** - Existing verdict tests stay
@@ -298,7 +298,7 @@ Each task is one GitHub issue and one PR for one role, inside that role's paths 
   - Design sections: "D4 and D7 overlap / GO1", "D7 grouping / LC1".
   - Why: the D7 fix (#600) moved the figures off the Soil box but left them touching it, and kept the Seal group placed from the Ghost. The gate first measured these screens when GO1 and LC1 were tightened (Soil clearance, the step track gap, LC1 on the marks card). Judges will use a desktop, so these are the screens that matter for the demo.
 
-  - [ ] 16.1 Clear the step track, the Soil and the Ghost at 1440x900
+  - [ ] 16.1 Clear the step track, the Soil and the Ghost at 1440x900 **Not done:** The 1440x900 layout-check run recorded in #705 (tools/qa/part-d-walk-record.txt) still reports GO1 figure text 17 px into the Soil strip and LC1 "You remembered, just now" 15 px below the step track on Break the seal for us-maya and eu-tomas, and #616 recorded no layout-check run.
     - On the Remember step, the first line under the step track ("A letter from Maya", "A letter from Tomás") starts at least 16 px below the track. Measured on main: 1 px.
     - On Break the seal, the heading "You remembered, just now" starts at least 16 px below the step track (main: -1 px); the Seal group's left edge is at most 64 px right of the marks card `[data-card="marks"]`, with its top inside the card's span (main: 154 px); no text line is within 8 px of the Soil strip's box (main: "3.79 USD per gallon" and "1.62 EUR per litre" 17 px into it); and no text or control overlaps the Ghost's drawn box (main: "What you remembered is recorded." and "Press and hold the wax seal to break it," inside the glow).
     - This replaces task 9.1's decision that the Seal group keeps its position from `--ghost-cx` (#515). The Seal group and the Ghost move together so the Ghost still holds the envelope; the layout below 900 px is unchanged.

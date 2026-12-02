@@ -150,13 +150,29 @@ def sync(gh: GitHub, dry_run: bool = False) -> list[str]:
     return log
 
 
+_SUB_RE = re.compile(r"^(\s+)- \[ \]")
+NOT_DONE = "**Not done:**"
+
+
 def tick_text(text: str, done: set[int]) -> str:
-    """Turn `- [ ] N.` into `- [x] N.` for each N in done. Never unticks."""
+    """Turn `- [ ] N.` into `- [x] N.` for each N in done, and tick the
+    indented `- [ ]` sub-items under it, except a sub-item that says
+    `**Not done:**`. A heading or the next task ends the sub-items. Never
+    unticks."""
     out = []
+    parent_done = False
     for line in text.split("\n"):
         m = _TASK_RE.match(line)
-        if m and int(m.group(1)) in done and line.startswith("- [ ] "):
-            line = "- [x] " + line[len("- [ ] "):]
+        if m:
+            parent_done = int(m.group(1)) in done
+            if parent_done and line.startswith("- [ ] "):
+                line = "- [x] " + line[len("- [ ] "):]
+        elif line.startswith("#"):
+            parent_done = False
+        elif parent_done and NOT_DONE not in line:
+            sub = _SUB_RE.match(line)
+            if sub:
+                line = sub.group(1) + "- [x]" + line[sub.end():]
         out.append(line)
     return "\n".join(out)
 

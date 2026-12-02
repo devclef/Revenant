@@ -57,9 +57,6 @@ class Checks(unittest.TestCase):
         self.assertEqual(d.check_state([old, new]), "success")
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class Tick(unittest.TestCase):
     def test_ticks_only_done_tasks_and_never_unticks(self):
@@ -76,3 +73,36 @@ class Tick(unittest.TestCase):
             {"state": "closed", "state_reason": "completed", "body": "no marker"},
         ]
         self.assertEqual(s.completed_keys(issues), {"a/1"})
+
+    def test_ticks_sub_items_of_done_tasks_only(self):
+        text = (
+            "- [ ] 1. A\n  - Agent: `x`\n  - [ ] 1.1 first\n    - [ ] nested\n"
+            "  - [ ]* 1.2 optional\n  - [ ] 1.3 skipped **Not done:** no test on main.\n"
+            "- [ ] 2. B\n  - [ ] 2.1 open\n## Notes\n  - [ ] stray\n"
+        )
+        self.assertEqual(
+            s.tick_text(text, {1}),
+            "- [x] 1. A\n  - Agent: `x`\n  - [x] 1.1 first\n    - [x] nested\n"
+            "  - [x]* 1.2 optional\n  - [ ] 1.3 skipped **Not done:** no test on main.\n"
+            "- [ ] 2. B\n  - [ ] 2.1 open\n## Notes\n  - [ ] stray\n",
+        )
+
+    def test_ticked_parent_already_ticked_still_ticks_sub_items(self):
+        text = "- [x] 3. C\n  - [ ] 3.1 a\n"
+        self.assertEqual(s.tick_text(text, {3}), "- [x] 3. C\n  - [x] 3.1 a\n")
+        self.assertEqual(s.tick_text(text, set()), text)
+
+    def test_audited_specs_have_no_unmarked_open_sub_item_under_a_done_task(self):
+        # After the spec 21 audit, every open sub-item under a ticked task in
+        # specs 12 to 20 says why it is open, so a tick run changes nothing there.
+        for path in sorted((ROOT / ".kiro/specs").glob("*/tasks.md")):
+            text = path.read_text()
+            done = {t.number for t in s.parse_tasks(path.parent.name, text)
+                    if any(line.startswith(f"- [x] {t.number}.") for line in text.splitlines())}
+            if path.parent.name >= "21":
+                continue
+            self.assertEqual(s.tick_text(text, done), text, path.parent.name)
+
+
+if __name__ == "__main__":
+    unittest.main()

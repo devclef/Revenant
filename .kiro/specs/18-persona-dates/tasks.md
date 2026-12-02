@@ -68,22 +68,22 @@ No task below starts until that PR is merged. The other open questions keep the 
     4. Add `weekOfMonthWords(period)` and the season-word checks as pure functions with their own unit tests.
     5. Add `persona-texts.test.ts`. On today's Persona_Texts it runs only the rules today's texts already meet: the extended banned terms, the no-exclamation and plain-text rules, two questions, two sealed answers and two recollections in order. The season-word and period-word assertions on the real texts are added in task 11.2, because today's letters are written for May. Report format is the design's (file path, line or persona key, field and 1-based index). If a current text matches a new term, name it in a commit message body and leave that text's assertion to task 11.2; do not change content.
   - Acceptance:
-    - [ ] 1.1 Rule table, matcher and callers
+    - [x] 1.1 Rule table, matcher and callers
       - One positive sentence per added entry, with the matched term named. The negative words of 8.3 and the design's extra negatives match nothing. "veteran's day", "veterans' day" and a phrase across a line break match.
       - _Requirements: 1.4, 8.1, 8.2, 8.3, 8.5, 8.6, 8.7_
-    - [ ] 1.2 Letter rules, season and period words, and `persona-texts.test.ts`
+    - [x] 1.2 Letter rules, season and period words, and `persona-texts.test.ts`
       - _Requirements: 5.2, 5.6, 5.10, 5.11, 6.1, 6.2, 6.3, 6.4, 6.7, 6.8, 8.4, 8.7_
-    - [ ] 1.3 Write property test for the banned-term rules
+    - [x] 1.3 Write property test for the banned-term rules
       - **Property 6: Banned terms match by their rule**
       - **Validates: Requirements 8.2, 8.7**
-    - [ ] 1.4 Write property test for clean text
+    - [x] 1.4 Write property test for clean text
       - **Property 7: Clean text matches no banned term**
       - Confirm `CLEAN_WORDS` in `letter-checks.property.test.ts` holds no word the extended list matches.
       - **Validates: Requirements 8.3, 8.8**
-    - [ ] 1.5 Write property test for week-of-month words
+    - [x] 1.5 Write property test for week-of-month words
       - **Property 8: Week-of-month words follow the day ranges**
       - **Validates: Requirements 5.6**
-    - [ ] 1.6 Write property test for invalid persona dates
+    - [x] 1.6 Write property test for invalid persona dates
       - **Property 10: Invalid persona dates are rejected with the key and field**
       - **Validates: Requirements 1.4**
   - Earlier-spec tests changed or retired: `letter-checks.test.ts` (political-term message), `banned-terms*.test.ts`, `schema.test.ts` if it pins an error message; name each.
@@ -100,24 +100,24 @@ No task below starts until that PR is merged. The other open questions keep the 
     3. The entry builds the coverage needs from the Persona_List (`opens_at` date part and the six days before it, per persona metric). No date is written into the prefetch code.
     4. The entry prints one finding line per finding in the design's format, then `prefetch failed: <kind>`, and exits 1 without writing either file. On success it writes both files through temp-and-rename and exits 0. No line prints a secret or a URL with a key.
   - Acceptance:
-    - [ ] 2.1 Gap, coverage and provenance finders
+    - [x] 2.1 Gap, coverage and provenance finders
       - _Requirements: 2.2, 2.3, 2.10_
-    - [ ] 2.2 All-or-nothing entry and coverage from the Persona_List
+    - [x] 2.2 All-or-nothing entry and coverage from the Persona_List
       - One example per finding kind through `main(deps)` with in-memory files: exit 1 and both files byte-for-byte unchanged. One passing run writes both files and exits 0. A source-scan test finds no ISO date literal in `prefetch.ts` or the entry.
       - _Requirements: 2.1, 2.2, 2.3, 2.5, 2.6, 2.9, 2.10_
-    - [ ] 2.3 Write property test for weekly gaps
+    - [x] 2.3 Write property test for weekly gaps
       - **Property 1: Weekly gaps are found exactly**
       - **Validates: Requirements 2.2**
-    - [ ] 2.4 Write property test for coverage
+    - [x] 2.4 Write property test for coverage
       - **Property 2: Coverage is met exactly when a period falls in the window**
       - **Validates: Requirements 2.1, 2.3**
-    - [ ] 2.5 Write property test for the write rule
+    - [x] 2.5 Write property test for the write rule
       - **Property 3: The Prefetch_Script writes nothing unless every check passes**
       - **Validates: Requirements 2.2, 2.3, 2.9, 2.10**
-    - [ ] 2.6 Write property test for append-only merging
+    - [x] 2.6 Write property test for append-only merging
       - **Property 4: The refetch only appends**
       - **Validates: Requirements 2.4, 2.5, 2.6**
-    - [ ] 2.7 Write property test for provenance mismatches
+    - [x] 2.7 Write property test for provenance mismatches
       - **Property 5: Provenance mismatches are found**
       - **Validates: Requirements 2.10**
   - Earlier-spec tests changed or retired: `prefetch*.test.ts` cases that expect a partial write and exit 1 on a failed series (spec 08 R21.2 for the Prefetch_Script); name each.
@@ -137,10 +137,10 @@ No task below starts until that PR is merged. The other open questions keep the 
     6. Check each Sample_Candidate in the design against the shown at-opening value at two decimals. List any candidate that equals one under "Samples to replace before the gate". Do not edit `samples.json`.
     7. List any `period` or `retrieved_at` value in the file that contains a Date_Form of `2024-11-17` or `2026-11-17`, by series and period, for Requirement 12.8, or say "none".
   - Acceptance:
-    - [ ] 3.1 Refetched file committed, last-period tests read the file
+    - [x] 3.1 Refetched file committed, last-period tests read the file (done in #645)
       - Every committed point keeps its `value` and `retrieved_at`. Every added point has full provenance and a `retrieved_at` inside the run. Each Persona_Series has a point between `2026-11-11` and `2026-11-17`.
       - _Requirements: 2.1, 2.4, 2.5, 2.6, 2.7, 2.8, 3.2_
-    - [ ] 3.2 The figure report for the design
+    - [x] 3.2 The figure report for the design (done in #645)
       - The rows come from the committed file through the two functions. No value is typed in.
       - _Requirements: 3.1, 3.2, 4.2, 4.7, 4.8, 7.3, 7.4, 12.8_
   - Earlier-spec tests changed or retired: `real-file.test.ts` (coverage limit), the `bundled-latest` tests, any "now" assertion pinned to `2026-10-26`; name each.
@@ -155,9 +155,9 @@ No task below starts until that PR is merged. The other open questions keep the 
     1. `REVEAL_COPY.sealedForThisDemo` becomes the proposed wording.
     2. `SealedLetterCaption` formats `sealedAt` with `formatLetterDate(…, { kind: "utc" })` first and renders no `<p>` when the result is `""`. Nothing takes its place.
   - Acceptance:
-    - [ ] 4.1 New wording, and no line for a missing or bad `sealedAt`
+    - [x] 4.1 New wording, and no line for a missing or bad `sealedAt`
       - _Requirements: 1.6, 10.3, 10.4, 10.5, 10.6_
-    - [ ] 4.2 Write property test for the line
+    - [x] 4.2 Write property test for the line
       - **Property 11: The sealed-for-demo line shows only the sealing date**
       - **Validates: Requirements 10.4, 10.5, 10.6**
   - Earlier-spec tests changed or retired: `SealedLetter.test.tsx` (old wording); name any other.
@@ -172,7 +172,7 @@ No task below starts until that PR is merged. The other open questions keep the 
     1. Part 1 of the scan reads every id from `RETIRED_LETTER_IDS`, lists tracked files with `git ls-files -z`, and fails on any id outside `content/personas/personas.json` and `.kiro/specs/`. It fails, rather than passes, if `git` is unavailable.
     2. Replace each retired id literal in the six test files and in the scan test itself with `RETIRED_LETTER_IDS[n]`.
   - Acceptance:
-    - [ ] 5.1 The scan reads the list and no test writes a retired id
+    - [x] 5.1 The scan reads the list and no test writes a retired id
       - The scan passes today and fails when a retired id is planted in a tracked file under `src/`, with the file named. Record both runs in a commit message body.
       - _Requirements: 11.7_
   - Earlier-spec tests changed or retired: the six files and `retired-ids-scan.test.ts`; name each.
@@ -189,11 +189,11 @@ No task below starts until that PR is merged. The other open questions keep the 
     4. **C rows:** update the comments in `src/components/ui/letter-date.ts`, `src/components/ceremony/recall/written-on.ts`, `src/components/live/desk/sheet-date.ts` and `src/components/reveal/copy.ts` as the design states. No comment holds an Old_Persona_Date or a Date_Form of `2024-11-17` or `2026-11-17`.
     5. Leave every **F** row as it is. Confirm none of them equals or contains a Date_Form of the new dates.
   - Acceptance:
-    - [ ] 6.1 R rows and the samples test read the list
+    - [x] 6.1 R rows and the samples test read the list
       - _Requirements: 7.5, 7.6, 12.1, 12.3_
-    - [ ] 6.2 F→ fixtures and C comments
+    - [x] 6.2 F→ fixtures and C comments
       - _Requirements: 12.2, 12.3, 13.8_
-    - [ ] 6.3 Write property test for rendering from the list
+    - [x] 6.3 Write property test for rendering from the list
       - **Property 9: Persona dates render from the list in every timezone**
       - Renders each persona string from a Persona_List with changed dates, at offsets from UTC−12:00 to UTC+14:00.
       - **Validates: Requirements 1.5, 1.7, 1.9, 10.1**
@@ -208,7 +208,7 @@ No task below starts until that PR is merged. The other open questions keep the 
     1. `at-opening.test.ts` reads Maya's and Tomás's `opens_at` from the Persona_List and the expected figure through `thenAndNow` on the Figure_File.
     2. The comment in `at-opening.ts` names `opens_at`, an ISO instant at 00:00 UTC, with no Old_Persona_Date and no Date_Form of the new dates. No code line changes; `git diff` on the file shows comment lines only.
   - Acceptance:
-    - [ ] 7.1 Test reads the list; comment updated
+    - [x] 7.1 Test reads the list; comment updated
       - `figureAtOpening` and `thenAndNow` return the same figure as at the base commit for every input (`then-now.ts` unchanged).
       - _Requirements: 12.1, 12.3, 13.8, 15.3_
   - Earlier-spec tests changed or retired: `at-opening.test.ts`; name its reason.
@@ -225,10 +225,10 @@ No task below starts until that PR is merged. The other open questions keep the 
     3. A test shows `buildPersonaPayload` seals the four then figures exactly as stored in the Figure_File, all provenance fields included, with `period` on or before `written_as_of`.
     4. Do not run the script against any database in this task.
   - Acceptance:
-    - [ ] 8.1 Pre-check across all Persona_Texts
+    - [x] 8.1 Pre-check across all Persona_Texts
       - A test with one bad text shows exit non-zero and no insert for any Persona.
       - _Requirements: 1.4, 6.8, 11.6, 11.8_
-    - [ ] 8.2 Payload test for the then figures
+    - [x] 8.2 Payload test for the then figures
       - _Requirements: 3.1, 3.3, 3.6, 11.4, 15.4_
   - Earlier-spec tests changed or retired: none expected; name any.
   - Validation: `bash scripts/check.sh`.
@@ -262,25 +262,25 @@ No task below starts until that PR is merged. The other open questions keep the 
     5. Add the Date_Guard with the design's `SCAN_ROOTS`, `SKIP_DIRS`, `EXEMPT_FILES` (plus the Figure_File field exemptions task 9 recorded) and `dateFormsOf`. The test file holds no Persona_Dates literal. Record two runs in a commit message body: one that fails after "17 November 2024" is planted in `src/lib/personas/index.ts`, naming file, line and form, and one that passes after it is removed (Requirement 12.6).
     6. Do not run the Sealing_Script against any database in this task. Task 13 runs it locally and task 14 on production.
   - Acceptance:
-    - [ ] 11.1 Persona_List dates, new ids and retired ids
+    - [x] 11.1 Persona_List dates, new ids and retired ids
       - The schema accepts the list. No current id is in `retired_letter_ids`.
       - _Requirements: 1.1, 1.2, 1.3, 11.1, 11.2_
-    - [ ] 11.2 Letters, intro lines, Priya's texts and samples as approved
+    - [x] 11.2 Letters, intro lines, Priya's texts and samples as approved
       - `checkLetterText`, `checkAnswerText`, the price, season and period checks and the extended banned terms pass on every Persona_Text. Each Price_Line equals its then figure from the file.
       - _Requirements: 4.11, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 5.9, 5.10, 5.11, 5.13, 6.1, 6.2, 6.3, 6.4, 6.5, 6.7, 6.10, 7.1, 7.2, 7.3, 7.5, 7.7, 8.4, 16.8_
-    - [ ] 11.3 Copy-test records
+    - [x] 11.3 Copy-test records
       - Each names `2024-11-17` and `2026-11-17T00:00:00.000Z` as plain dates, lists the texts under review, holds the agent self-check headed as not a pass, and shows the reviewer result as pending. The two "Opens: … (… election …)" lines are gone.
       - _Requirements: 5.12, 6.9, 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.9, 9.10, 10.8_
-    - [ ] 11.4 The Date_Guard
+    - [x] 11.4 The Date_Guard
       - Passes on the branch. Reports every occurrence in one run as `<path>:<line>: "<form>"`. Fails naming the Persona_List if it yields no dates.
       - _Requirements: 12.4, 12.5, 12.6, 12.7, 12.8, 12.9_
-    - [ ] 11.5 Write property test for the scan
+    - [x] 11.5 Write property test for the scan
       - **Property 12: The Date_Guard finds every current persona date and only those**
       - **Validates: Requirements 12.4, 12.5**
-    - [ ] 11.6 Write property test for the Date_Forms
+    - [x] 11.6 Write property test for the Date_Forms
       - **Property 13: Date_Forms come from the UI formatters**
       - **Validates: Requirements 12.1, 12.4**
-    - [ ] 11.7 Owner: steering edits on the PR A branch
+    - [x] 11.7 Owner: steering edits on the PR A branch
       - The owner pushes one commit to this PR's branch with the approved wording for `.kiro/steering/product.md` (Demo 1, lines 57 and 113), `neutrality.md` ("Election dates" heading and first bullet) and `structure.md` (`lib/events/`), and labels the PR `owner` so the path policy accepts it. The PR records the owner's approval of the wording. No agent edits `.kiro/`.
       - After it, no file under `.kiro/steering/` holds "5 November 2024", "9 June 2024", "11 September 2022", "demo window" or "persona window".
       - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 14.7, 14.8_
@@ -298,7 +298,7 @@ No task below starts until that PR is merged. The other open questions keep the 
     2. Check `docs/video-script.md` for every persona date, month, season, price and quoted letter line. Change each to match the resealed letters and the design's figures, and list each item and its new text in a commit message body, or say "none found".
     3. Confirm `tools/qa/journey-check.mjs` and `.github/workflows/journey-check.yml` hold no Old_Persona_Date or Old_Letter_Id, and that J10 reads ids and hashes from `personas.json` at run time. If the workflow holds one, stop and report it (`.github/` is owner-only).
   - Acceptance:
-    - [ ] 12.1 Docs and journey check
+    - [x] 12.1 Docs and journey check
       - The Date_Guard and the retired-id scan pass on the branch.
       - _Requirements: 13.2, 13.6, 13.7_
   - Validation: `bash scripts/check.sh`.
@@ -313,12 +313,12 @@ No task below starts until that PR is merged. The other open questions keep the 
     3. Regenerate `tools/qa/layout-gate-baseline.json` against that build. GO1 rows that held "Opens 5 November 2024" or "Opens 9 June 2024" hold "Opens 17 November 2026". List every row added, removed or changed. Flag as a finding, with its row id, any row added or removed, or changed for a reason other than date, price, letter or sample text. Confirm the pinned sample with `SAMPLE_SEED = 1` is one of the four new candidates and that no test or baseline names a literal sample value.
     4. Stop the app and remove the container, even if something failed.
   - Acceptance:
-    - [ ] 13.1 Live_Walk assertions for the three personas
+    - [x] 13.1 Live_Walk assertions for the three personas
       - Each helper has a passing and a failing example that runs without a browser.
       - _Requirements: 16.1, 16.2, 16.3, 16.4, 16.5, 16.7_
-    - [ ] 13.2 Local reseal and walk
+    - [ ] 13.2 Local reseal and walk **Not done:** The #651 squash commit body records no local seal-personas run, no WALK=1 live-walk output and no comparison with the design figure table.
       - _Requirements: 3.2, 3.4, 3.5, 3.7, 3.8, 10.1, 10.2, 10.7, 11.9, 11.10, 11.11, 15.5_
-    - [ ] 13.3 Layout baseline regenerated
+    - [ ] 13.3 Layout baseline regenerated **Not done:** The #651 commit body says only the opening-date text in 8 baseline rows was changed and the overlap values were not re-measured, and no later commit regenerated tools/qa/layout-gate-baseline.json.
       - _Requirements: 13.4, 13.5_
   - Earlier-spec tests changed or retired: walk and layout tests whose rows or steps change; name each.
   - Validation: `bash scripts/check.sh`; `node scripts/check-js-budget.mjs` after `npm run build`.
@@ -342,7 +342,7 @@ No task below starts until that PR is merged. The other open questions keep the 
     2. Write each hash into its entry. If task 14 reported a failure for a Persona, leave its entry unchanged and say so.
     3. Change nothing else.
   - Acceptance:
-    - [ ] 15.1 Three hashes from production
+    - [x] 15.1 Three hashes from production
       - _Requirements: 11.5, 11.8_
   - Validation: `bash scripts/check.sh`.
 
@@ -363,7 +363,7 @@ No task below starts until that PR is merged. The other open questions keep the 
     5. Quote task 14's row counts and old-row hashes from the owner's issue.
     6. The commit body states the full `main` SHA, that the full suite and the Live_Walk both passed on it, every result line and every budget. If any check fails, name it by criterion number with route, viewport, step, expected and found values, and leave the task open.
   - Acceptance:
-    - [ ] 17.1 Suite, Live_Walk, journey check and frozen paths on one commit
+    - [ ] 17.1 Suite, Live_Walk, journey check and frozen paths on one commit **Not done:** The #654 commit body records only two new guard tests; it has no main SHA, check.sh or js-budget result, Live_Walk run, journey-check J2/J10 lines, frozen-path git diff or task 14 row counts.
       - _Requirements: 11.6, 13.1, 13.3, 15.1, 15.2, 15.3, 15.6, 15.7, 15.8, 16.6, 16.7, 16.9_
 
 ## Notes

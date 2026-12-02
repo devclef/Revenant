@@ -49,7 +49,7 @@ Each task is one GitHub issue and one PR for one role, inside that role's paths 
     1. Add `OpenedPayload`, the structural subset the reveal reads (`letter_text`, `written_as_of`, `metrics`, `figures`, `recall_questions`), derived from `PayloadV1` so a version 2 payload satisfies it.
     2. Replace the `PayloadV1` annotations in the three consumers with `OpenedPayload`. Change no behaviour.
   - Acceptance:
-    - [ ] 1.1 Add `OpenedPayload` and use it in the three consumers
+    - [x] 1.1 Add `OpenedPayload` and use it in the three consumers
       - A type test (`expectTypeOf`) shows `PayloadV1` is assignable to `OpenedPayload`.
       - _Requirements: 2.4_
   - Earlier-spec tests changed or retired: none expected; name any.
@@ -64,10 +64,10 @@ Each task is one GitHub issue and one PR for one role, inside that role's paths 
     2. Make `sealLetter` and `openLetter` accept either version. `OpenResult.payload` is the union. Export `sealedAnswerOf`.
     3. Keep the version 1 golden fixture and its tests. Add a version 2 golden fixture.
   - Acceptance:
-    - [ ] 2.1 Version 2 schemas, registry and the two crypto entry points
+    - [x] 2.1 Version 2 schemas, registry and the two crypto entry points
       - A version 1 letter opens exactly as before. A version 2 text question without `sealed_answer` is rejected.
       - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5_
-    - [ ] 2.2 Write property tests
+    - [x] 2.2 Write property tests
       - Property 1 (version 2 round trip), Property 2 (version 1 still opens), Property 3 (a version 2 text question needs an answer).
       - **Validates: Requirements 2.1, 2.3, 2.5**
   - Earlier-spec tests changed or retired: `registry.test.ts` (the registry now has two entries), any test that asserts `parsePayload` returns only `PayloadV1`; name each with its reason.
@@ -82,7 +82,7 @@ Each task is one GitHub issue and one PR for one role, inside that role's paths 
     2. Add the `--hashes` option: print each persona's `key`, `letter_id` and `envelope_hash` and exit before the `DATABASE_URL` guard. It prints no secret.
     3. Test with fixture personas. Do not edit `content/personas/**` (task 4 does).
   - Acceptance:
-    - [ ] 3.1 Version 2 persona payloads and `--hashes`
+    - [x] 3.1 Version 2 persona payloads and `--hashes`
       - Two runs give byte-identical envelopes. A persona without sealed answers is byte-identical to today's.
       - _Requirements: 3.2_
   - Earlier-spec tests changed or retired: name any.
@@ -98,7 +98,7 @@ Each task is one GitHub issue and one PR for one role, inside that role's paths 
     3. Validate both answer files in `src/lib/personas/answers.ts` as in the design.
     4. Say in a commit message body that the old version 1 row stays in `demo_letters` and is not referenced.
   - Acceptance:
-    - [ ] 4.1 Priya's content and the new letter
+    - [x] 4.1 Priya's content and the new letter
       - The three other personas' fields are unchanged.
       - _Requirements: 3.1, 3.3, 3.4, 3.5, 3.6_
   - Earlier-spec tests changed or retired: `answers.test.ts`, `intro-line.test.ts`, `schema*.test.ts`, `index.test.ts`, `src/components/retired-ids-scan.test.ts` (new retired id); name each with its reason.
@@ -113,10 +113,10 @@ Each task is one GitHub issue and one PR for one role, inside that role's paths 
     1. Add `figureAtOpening(metricId, opensAt, data)` and `personaNowResponse(persona, data)` as in the design. They return the frozen figure from the file with its provenance and never convert, round or fill.
     2. Pin Maya's two 4 November 2024 records and Tomás's two 3 June 2024 records in a test from `fuel-figures.json`.
   - Acceptance:
-    - [ ] 5.1 Implement the two functions and pin the persona records
+    - [x] 5.1 Implement the two functions and pin the persona records
       - A missing record returns a gap with its reason.
       - _Requirements: 4.1, 4.2, 4.3, 4.5_
-    - [ ] 5.2 Write the property test
+    - [x] 5.2 Write the property test
       - Property 7 (a persona's "now" is the latest record at or before its opening date).
       - **Validates: Requirements 4.1**
   - Earlier-spec tests changed or retired: none expected; name any.
@@ -133,7 +133,7 @@ Each task is one GitHub issue and one PR for one role, inside that role's paths 
     4. Delete the `Dirt` group from `Envelope.tsx` and its CSS. Add `SoilStrip` under envelopes.
     5. Keep every other behaviour: Calm, sound, Skip logic, the seal check.
   - Acceptance:
-    - [ ] 6.1 Top bar, step track, ghost placement, envelope and soil strip
+    - [x] 6.1 Top bar, step track, ghost placement, envelope and soil strip
       - A CSS source test fails if `--ghost-x`, `.ghostPlace` or a `Dirt` rule reappears.
       - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7_
   - Earlier-spec tests changed or retired: the Envelope tests for the dirt band, the Scene tests for the old ghost and bar rules (`ghost-placement.test.tsx`, `layout.test.ts`, `light-x.test.ts`, `topbar-*.test.ts`, `ghost-presence.test.ts`), `StepTrack.test.tsx`, `step-track-css.test.ts`, `ceremony/steps.test.ts`, `step-indicator.property.test.tsx`; name each with its reason.
@@ -149,7 +149,7 @@ Each task is one GitHub issue and one PR for one role, inside that role's paths 
     2. `/seal` renders the not-found screen while real sealing is off.
     3. Ritual copy as in the README strings for `home`.
   - Acceptance:
-    - [ ] 7.1 The four screens and `/seal`
+    - [x] 7.1 The four screens and `/seal`
       - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5_
   - Earlier-spec tests changed or retired: `src/test/landing*.test.tsx`, `PersonaCard.test.tsx`, `LiveEntry.test.ts` as needed; name each.
   - Copy evidence: tone-check for `brand/copy.ts`, `landing/copy.ts`, `demo/copy.ts`, `how/copy.ts`.
@@ -164,11 +164,11 @@ Each task is one GitHub issue and one PR for one role, inside that role's paths 
     3. Envelope panel's seal at 35% until the check would pass.
     4. `occasions.ts` takes the README table. `build-payload.ts` builds a version 2 payload.
   - Acceptance:
-    - [ ] 8.1 Answers, fold check and version 2 payload
+    - [x] 8.1 Answers, fold check and version 2 payload
       - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 7.8_
-    - [ ] 8.2 Occasion wording
+    - [x] 8.2 Occasion wording
       - _Requirements: 8.1, 8.2, 8.3_
-    - [ ] 8.3 Write property tests
+    - [x] 8.3 Write property tests
       - Property 4 (the fold check names the first unanswered question), Property 8 (Occasion questions are first person).
       - **Validates: Requirements 7.4, 8.2**
   - Earlier-spec tests changed or retired: `occasions-desk.test.ts`, `occasions.test.ts`, `copy.test.ts` (the ban on "right now", "today" and "currently"), `src/test/retired-phrases.test.ts` (the retired "right now" entry), `write-check*.test.ts`, `QuestionRow.test.tsx`, `WriteForm*.test.tsx`, `build-payload*.test.ts`; name each with its reason.
@@ -182,9 +182,9 @@ Each task is one GitHub issue and one PR for one role, inside that role's paths 
     1. Build the seal steps. Keep two presses and the seal machine as they are. The wax carries the relief in every state.
     2. Build the one-card Wait step. "Open your letter" moves the stepper to Testify on the same page. Remove "Go to your letter" and the second unlock panel.
   - Acceptance:
-    - [ ] 9.1 Press the seal
+    - [x] 9.1 Press the seal
       - _Requirements: 9.1, 9.2, 9.3_
-    - [ ] 9.2 Wait
+    - [x] 9.2 Wait
       - _Requirements: 9.4, 9.5, 9.6, 9.7_
   - Earlier-spec tests changed or retired: `seal-step*.test.*`, `press*.test.*`, `BackupChoice.test.tsx`, `LiveWaitStep.test.tsx`, `goto-letter.property.test.ts`, `unlock-in-place.test.ts`, `LiveStepper*.test.tsx`; name each.
   - Copy evidence: tone-check for the changed copy files.
@@ -199,7 +199,7 @@ Each task is one GitHub issue and one PR for one role, inside that role's paths 
     3. Persona pages open on the first question as today.
     4. Measure the budgets. If `/demo/live` is over, report the number and stop.
   - Acceptance:
-    - [ ] 10.1 The five screens and the shared flow
+    - [x] 10.1 The five screens and the shared flow
       - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5, 10.6_
   - Earlier-spec tests changed or retired: `UnlockView.test.tsx`, `LiveStepper*.test.tsx`, `OpeningFlow*.test.tsx`, `StillSealed` tests; name each.
   - Copy evidence: tone-check for the changed copy files.
@@ -214,9 +214,9 @@ Each task is one GitHub issue and one PR for one role, inside that role's paths 
     3. Figure questions keep today's wording. The scale uses the fixed range from `unit-ranges.ts` only. The counter and sample note as in Requirement 11.4 and 11.5.
     4. On phone the controls are as drawn so the primary action stays in view.
   - Acceptance:
-    - [ ] 11.1 Author questions and persona recollections
+    - [x] 11.1 Author questions and persona recollections
       - _Requirements: 11.1, 11.2, 11.6_
-    - [ ] 11.2 Figure questions, counters and phone controls
+    - [x] 11.2 Figure questions, counters and phone controls
       - A test fails if the scale range reads a sealed figure or a sample answer.
       - _Requirements: 11.3, 11.4, 11.5, 11.7_
   - Earlier-spec tests changed or retired: `RecallPager*.test.tsx`, `written-on.property.test.ts`, `TextAnswerField.test.tsx`, `RecallScale.test.tsx`, `answer-display-scan.test.ts`, `samples.test.ts`; name each.
@@ -233,11 +233,11 @@ Each task is one GitHub issue and one PR for one role, inside that role's paths 
     4. The persona page builds `personaNowResponse` on the server and passes it to the reveal in place of the request. Live and real letters keep the request.
     5. The tamper control moves into the seal row and keeps its behaviour.
   - Acceptance:
-    - [ ] 12.1 Break the seal and the receipts column
+    - [x] 12.1 Break the seal and the receipts column
       - _Requirements: 12.1, 12.2, 12.3, 12.7, 12.8_
-    - [ ] 12.2 Figures, change line and persona "now"
+    - [x] 12.2 Figures, change line and persona "now"
       - _Requirements: 4.4, 12.4, 12.5, 12.6_
-    - [ ] 12.3 Write property tests
+    - [x] 12.3 Write property tests
       - Property 5 (receipts pair text without changing it), Property 6 (the change line follows the figures).
       - **Validates: Requirements 12.3, 12.4**
   - Earlier-spec tests changed or retired: `Reveal*.test.tsx`, `ChangeLine*.test.tsx`, `ReceiptCard*.test.tsx`, `LetterBlock*.test.tsx`, `close/*.test.tsx`, `tamper/*.test.tsx`, `ceremony-gates.property.test.tsx`; name each.
@@ -249,7 +249,7 @@ Each task is one GitHub issue and one PR for one role, inside that role's paths 
   - Covers: `letter-card`, `backup-card`. Requirement 13.
   - Steps: build the two cards as drawn. Keep them browser-only and the key off the server.
   - Acceptance:
-    - [ ] 13.1 The two printable cards
+    - [x] 13.1 The two printable cards
       - _Requirements: 13.1, 13.2_
   - Earlier-spec tests changed or retired: `letter-card-svg.test.ts`, `BackupKeyCard.test.tsx`, `keepsake-files.test.ts`; name each.
   - Copy evidence: tone-check for `live/copy.ts`.
@@ -265,9 +265,9 @@ Each task is one GitHub issue and one PR for one role, inside that role's paths 
     4. If task 7's commit notes say a line in `src/app/page.tsx` must change, make that change here.
     5. A row or step that fails because of a product file is listed under "For task 15" with its name, output and suspected file. This task edits no product file other than the `src/app/page.tsx` change in step 4 and lowers no threshold.
   - Acceptance:
-    - [ ] 14.1 Layout rows and retirements
+    - [x] 14.1 Layout rows and retirements
       - _Requirements: 14.1_
-    - [ ] 14.2 Live_Walk rewrite and docs
+    - [x] 14.2 Live_Walk rewrite and docs
       - _Requirements: 14.1, 14.2_
   - Earlier-spec tests changed or retired: the layout-check and walk tests whose rows or steps change; name each.
   - QA: `npm run layout-check` against a local production build with the result lines quoted; the helper tests; one `npm run live-walk` run.
@@ -282,15 +282,16 @@ Each task is one GitHub issue and one PR for one role, inside that role's paths 
     4. If nothing fails, make one empty commit that quotes the passing result lines.
     5. Stop the app and remove the container, even if something failed.
   - Acceptance:
-    - [ ] 15.1 Fix until both pass
+    - [x] 15.1 Fix until both pass
       - The last commit body states the `main` SHA the branch started from, the final SHA and the passing result lines.
       - _Requirements: 14.1_
-    - [ ] 15.2 A test for each product fix
+    - [x] 15.2 A test for each product fix
       - A markup or CSS source test that fails before the fix and passes after. None when nothing failed.
   - Earlier-spec tests changed or retired: any test a fix changes; "none" if nothing failed.
   - QA: rerun both commands on the final commit and quote their result lines; check the diff touches nothing under `tools/qa/` or `src/test/`.
 
 - [ ] 16. Final walk on merged `main`, report only
+  - **Not done:** closed as not planned (issue #525). PR #542 records a full layout-check (Blockers 0, Result PASS) and a live-walk run (17 passed) on 5a8db17, the final spec 15 product commit; the 35-screen comparison was not made.
   - Agent: `platform-dev` · Depends on: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 · Estimated size: S, one empty commit
   - Scope: none. The record is the body of one empty commit (`git commit --allow-empty`). It changes no file.
   - Steps:
@@ -298,7 +299,7 @@ Each task is one GitHub issue and one PR for one role, inside that role's paths 
     2. Put every real screen beside its prototype shot (`docs/design/15-flow/shots/{id}-desktop.png` and `{id}-phone.png`) for all 35 screen IDs and list each visible difference other than live data.
     3. The commit body states the full `main` SHA, every result line of both commands and the list of differences, kept short.
   - Acceptance:
-    - [ ] 16.1 Run the walk and record it
+    - [ ] 16.1 Run the walk and record it **Not done:** Task closed as not planned (issue #525).
       - _Requirements: 14.5_
 
 ## Notes

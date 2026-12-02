@@ -24,7 +24,12 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with: { node-version: 22 }
       - run: npm ci
-      - run: node tools/qa/journey-check.mjs --url https://revenant.devclef.se --chromium /usr/bin/google-chrome --require J1,J2,J3,J4,J5,J6,J7,J8
+      # J11 (spec 21, B3) seals and opens a live demo letter on production. It
+      # joins the list once tools/qa/journey-check.mjs defines it.
+      - run: |
+          checks=J1,J2,J3,J4,J5,J6,J7,J8
+          grep -q '"J11"' tools/qa/journey-check.mjs && checks="$checks,J11"
+          node tools/qa/journey-check.mjs --url https://revenant.devclef.se --chromium /usr/bin/google-chrome --require "$checks"
         env:
           GITHUB_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}

@@ -7,9 +7,9 @@
       "matcher": "src/lib/(crypto|seal-format)/",
       "action": {
         "type": "command",
-        "command": "f=$(cat | grep -o 'src/lib/[a-z-]*' | head -1); npx vitest run \"${f:-src/lib/crypto}\" 2>&1 | tail -30",
-        "timeout": 120
-      }
+        "command": "f=$(cat | grep -o 'src/lib/[a-z-]*' | head -1); npx vitest run \"${f:-src/lib/crypto}\" 2>&1 | tail -30"
+      },
+      "timeout": 120
     }
   ]
 }

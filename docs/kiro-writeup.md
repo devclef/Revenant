@@ -12,7 +12,7 @@ Revenant used three Kiro surfaces:
 - **The Kiro IDE** is where the owner wrote steering and specs, and where the IDE hooks in `.kiro/hooks/` run on save.
 - **The Kiro CLI** (`kiro-cli`) runs each role agent inside Crew's Task Runner. The agents are defined in `.kiro/agents/*.json` and installed into `~/.kiro/agents/` (see `docs/agent-loop.md`).
 
-In practice the IDE was the owner's desk: requirements, designs, task lists and steering were written and revised there, one spec at a time. The CLI did the typing, with no human in the session. Each run was one role agent on one issue, on `claude-haiku-5.5` for `platform-dev`, `crypto-dev` and `data-dev` and `claude-sonnet-5.5` for `frontend-dev` and `qa` (`grep '"model"' .kiro/agents/*.json`). Crew connected the two: it decided what ran next, retried failures, and handed an issue back to the owner only after three failed fix runs. Eleven issues reached `status:blocked` over the whole build (`gh issue list --label status:blocked --state all --json number -q length`).
+In practice the IDE was the owner's desk: requirements, designs, task lists and steering were written and revised there, one spec at a time. The CLI did the typing, with no human in the session. Each run was one role agent on one issue. Until 1 December 2026 the runs used `claude-haiku-5.5` for `platform-dev`, `crypto-dev` and `data-dev` and `claude-sonnet-5.5` for `frontend-dev` and `qa`; from spec 21 on, every role uses `claude-opus-5.5` (`grep '"model"' .kiro/agents/*.json`, commit `91ad1aca`). Crew connected the two: it decided what ran next, retried failures, and handed an issue back to the owner only after three failed fix runs. Eleven issues reached `status:blocked` over the whole build (`gh issue list --label status:blocked --state all --json number -q length`).
 
 ## 2. The custom agents
 
@@ -35,6 +35,7 @@ Commits by agent tag (`git log --format=%s | grep -oE '^\[[a-z-]+\]' | sort | un
   - `ceremony-truth-check`: ceremony truth, tone and neutrality on `src/components/ceremony/`.
   - `crypto-tests-on-save`: runs the crypto and seal-format tests on `src/lib/crypto/` and `src/lib/seal-format/`.
   - `agents-check-on-save`: checks the generated agents still match `.github/agents.json`.
+- **IDE hook check, 2 December 2026.** In a scratch worktree, `kiro-cli` 3.5.0 (which reads the same `.kiro/hooks/*.json` v1 format as the IDE) logged `hooks.reload.loaded {"read":4,"registered":4}`, then `ContextualHookInvoked` five times for four agent saves: `src/lib/crypto/hook-probe.ts` (crypto-tests-on-save), `.github/agents.json` (agents-check-on-save), `src/components/ceremony/hook-probe.tsx` (ceremony-truth-check and copy-tone-check, which both reported the file clean) and `content/hook-probe.txt` (copy-tone-check). Before the check, the two command hooks had `timeout` inside `action`; it now sits on the hook, as the schema documents. The log is `~/.kiro/logs/20261202T024004451-4183213/kiro.log` on the build machine, not in git.
 - **Agent stop hooks** (the `hooks.stop` entry in each `.kiro/agents/*.json`): every build agent runs `tools/hooks/scope-check.py` for its role, and `frontend-dev` also runs `tools/hooks/tone-check.mjs`, before a run can finish.
 
 The hook log on the build machine (`~/kiro/revenant-crew/hooks.log`, not in git) covers 31 October to 27 November 2026 (last entry 11:41 UTC). Leaving out the hooks' own test runs, it records 7,683 scope-check runs with 35 blocks and 2,999 tone-check runs with 5 blocks (runs: `grep -v role=test hooks.log | grep -c 'hook=scope-check'`; blocks: `grep -v role=test hooks.log | grep -c 'hook=scope-check.*result=block'`; the same two for `tone-check`).
@@ -46,7 +47,7 @@ Two blocks, with what the agent did next:
 
 ## 4. Spec-driven development compared with vibe coding
 
-The repository has 21 spec folders (`git ls-files .kiro/specs | cut -d/ -f3 | sort -u | wc -l` → 21; two are numbered 02). Each spec has requirements, a design and a task list. Each task became one GitHub issue and one pull request for one role. Three task boxes are still open. In spec 15 it is task 16, the final walk on merged `main`. In spec 16 it is task 16, the fix-up, and task 17, the final walk. Every other task box in every spec is ticked. Command: `grep -nE '^- \[ \] [0-9]+\.' .kiro/specs/*/tasks.md`.
+The repository has 21 spec folders (`git ls-files .kiro/specs | cut -d/ -f3 | sort -u | wc -l` → 21; two are numbered 02). Spec 17 is a bugfix spec (`bugfix.md`, `design.md`, `tasks.md`, plus its `root-causes.md`); every other spec has requirements, a design and a task list (`for d in .kiro/specs/*/; do [ -f $d/requirements.md ] || echo $d; done` prints only spec 17). Each task became a GitHub issue worked by one role, almost always with one pull request; issues #524 and #525 were each matched to two tasks, and a few owner tasks closed with no pull request. Open task boxes are explained in place: every box left open says "**Not done:**" and why, including the acceptance sub-items under ticked tasks, which spec 21 audited one by one against each merged pull request (`grep -c 'Not done:' .kiro/specs/*/tasks.md`).
 
 | Spec | Tasks |
 |---|---|
@@ -101,7 +102,7 @@ The `qa` and `frontend-dev` agents use the Playwright MCP server (`mcpServers.pl
 
 ## 7. Property-based testing
 
-The tests use fast-check. `git ls-files '*.property.test.*' | wc -l` → 106 property test files, covering the source adapters, the then-vs-now change, the sealed payload round trip, the opening state machine, the persona letter checks and the ceremony gates. Each is tagged `// Feature: <spec>, Property N: <title>`.
+The tests use fast-check. `git ls-files '*.property.test.*' | wc -l` → 106 property test files, covering the source adapters, the then-vs-now change, the sealed payload round trip, the opening state machine, the persona letter checks and the ceremony gates. Spec 21 task 14 tags each one `// Feature: <spec>, Property N: <title>`, and `src/lib/property-tags.test.ts` fails on a property file without a valid tag.
 
 A bug a property caught that the example tests missed:
 

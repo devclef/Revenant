@@ -103,13 +103,13 @@ Never cut: anything in G, X, Z, Q1, Q2, W1 (apart from that band), W3, W5, K1 to
   - Scope: `src/lib/figures/same-figure.ts` (new), `src/lib/figures/index.ts` (export only), and the `*.test.ts` for each file above. `computeChange`, `format-change.ts` and `decimal.ts` are not edited.
   - Design sections: "Z1. `isSameFigure`", "Single_Figure_View" (the diagram), "Error Handling" (unparseable value, revised figure).
   - Acceptance:
-    - [ ] 2.1 Implement `isSameFigure(then, now)`
+    - [x] 2.1 Implement `isSameFigure(then, now)`
       - Returns true when both figures are `kind: "official"`, `source`, `series_id`, `unit`, `region` and `period` are equal strings, and the values are equal as exact decimals (`isZero(sub(parseDecimal(a), parseDecimal(b)))`). No tolerance, no rounding, no `Number` (Z1.1, Z1.5).
       - An unparseable value returns false, so the existing `computeChange` path decides (Z1 Error Handling).
       - A revised figure (same period, different value) is not a Same_Figure. A different period is not a Same_Figure, so a zero change across two periods is still computed (Z1.3, Z1.4).
       - The file is covered by the existing no-number source scan (`no-number.test.ts`).
       - _Requirements: Z1.1–Z1.5_
-    - [ ]* 2.2 Write property test for `isSameFigure`
+    - [x]* 2.2 Write property test for `isSameFigure`
       - **Property 3: Same_Figure is exact, symmetric and reflexive**
       - Include `"3.40"` against `"3.4"` (true) and a last-digit difference (false).
       - **Validates: Requirements Z1.1, Z1.5, Z1.6**
@@ -142,7 +142,7 @@ Never cut: anything in G, X, Z, Q1, Q2, W1 (apart from that band), W3, W5, K1 to
   - Scope: `src/components/live/stepper/live-steps.ts`, `src/components/live/stepper/LiveStepper.tsx`, `src/components/live/stepper/stepper.module.css` (only if six items need a rule), `src/components/live/SealPage.tsx` (or the path that holds it on `main`), and the `*.test.ts(x)` for each file above.
   - Design sections: "Stage to step", "Phone step names", "X4. Six steps", "Data Models" (Live_Stepper state).
   - Acceptance:
-    - [ ] 4.1 Six steps and the `STAGE` action
+    - [x] 4.1 Six steps and the `STAGE` action
       - `LIVE_STEPS` is `write, seal, wait, testify, break, receipts`. `LIVE_STEP_NAMES` takes "Break the seal" from `CEREMONY_COPY.steps[1]` (X4.1).
       - `stepForStage(stage)` is a pure function: `marks` and `seal` give `break`; `letter`, `figures` and `close` give `receipts`; earlier Stages give `null`. `stepForFlowPhase` keeps `testify` for `recall`, `submitting` and `submit_failed` and returns `null` for `reveal` (X4.7).
       - The reducer handles `STAGE` by storing the Stage and applying `GOTO` to its step in one update. `GOTO` still moves forward only. Back is never offered after the seal is stored (X4.6).
@@ -151,10 +151,10 @@ Never cut: anything in G, X, Z, Q1, Q2, W1 (apart from that band), W3, W5, K1 to
       - The indicator shows every item at both widths; at 480 px and below the numbers stay visible, the current name shows, and the other names stay in the accessibility tree. The PR notes this reading of X4.5 (Open decision 3). The current item has `aria-current="step"` (X4.5).
       - Wait is 3 of 6.
       - _Requirements: X4.1–X4.7_
-    - [ ]* 4.2 Write property test for the indicator
+    - [ ]* 4.2 Write property test for the indicator **Not done:** no property test checks that a `marks` or `seal` Stage keeps Break the seal current with See the receipts todo; `five-steps.property.test.ts` covers only the six items and one current item, and `live-steps.test.ts` checks `stepForStage` by example.
       - **Property 1: The indicator has exactly one current item, and Break the seal holds until the seal is broken**
       - **Validates: Requirements X4.1, X4.2, X4.3, X4.8**
-    - [ ]* 4.3 Write property test for the reducer
+    - [x]* 4.3 Write property test for the reducer
       - **Property 2: Reported Stages never move the step back**
       - **Validates: Requirements X4.3, X4.4, X4.6**
   - Earlier-spec tests changed or retired: `live/stepper/five-steps.property.test.ts`, `live-steps.test.ts`, `LiveStepper*.test.tsx`, `LiveWaitStep.test.tsx` (five to six); name each with the reason.
@@ -172,18 +172,18 @@ Never cut: anything in G, X, Z, Q1, Q2, W1 (apart from that band), W3, W5, K1 to
   - Scope: `src/components/reveal/receipt-kind.ts` (new), `src/components/reveal/ReceiptCard.tsx`, `src/components/reveal/FiguresThenNow.tsx`, `src/components/reveal/copy.ts` (add `nothingToCompare` only), `src/components/reveal/reveal.module.css` (only if the card needs a rule), and the `*.test.ts(x)` for each file above. `computeChange` and its `allowSamePeriod` option are not edited.
   - Design sections: "Single_Figure_View", "Z2. The Single_Figure_View", "Data Models" (Receipt kind), "Copy" (`nothingToCompare`).
   - Acceptance:
-    - [ ] 5.1 `receiptKindFor` and the Single_Figure_View card
+    - [x] 5.1 `receiptKindFor` and the Single_Figure_View card
       - `receiptKindFor(then, now, change)` returns `"no_now"` with no now figure, `"single"` exactly when `isSameFigure` is true, otherwise `"compared"` or `"not_comparable"` as `computeChange` gives today. A revised figure takes the not-comparable card (Z1.3, Z1.4).
       - `FiguresThenNow` switches on it per figure. A Same_Figure card and a compared card may share a list; each Same_Figure card prints its own Nothing_To_Compare_Line (Z2.7, Z2.8).
       - `ReceiptCard` takes a `single` prop and draws the Short_Name heading, "Your answer" once, the one figure row (value at Display_Precision, unit, period, region, provenance), the line "This is the same record as the one you sealed, so there is nothing to compare yet." and the source control. No "Then:" or "Now:" labels, no Number_Line, no change, no percentage, no formula, no direction word (Z2.1–Z2.3).
       - The As_Published_Value stays in the source details (Z2.4). No colour or icon implies a direction (Z2.6).
       - The Reveal still reaches the Close and the Step_Indicator completes (Z2.9).
       - _Requirements: Z2.1–Z2.9_
-    - [ ]* 5.2 Write property test for `receiptKindFor`
+    - [x]* 5.2 Write property test for `receiptKindFor`
       - **Property 4: A figure gets the Single_Figure_View if and only if it is a Same_Figure**
       - Include a zero change across two periods (`compared`) and a revision (`not_comparable`).
       - **Validates: Requirements Z1.3, Z1.4, Z2.7**
-    - [ ]* 5.3 Write property test for the Single_Figure_View markup
+    - [x]* 5.3 Write property test for the Single_Figure_View markup
       - **Property 5: The Single_Figure_View shows the figure once and prints no change**
       - Assert none of `0.000`, `0.0%`, `unchanged`, `rose`, `fell`, the formula element, a Number_Line, or a Then and Now label pair.
       - **Validates: Requirements Z2.1, Z2.2, Z2.3, Z2.4, Z2.5, Z2.10**
@@ -246,14 +246,14 @@ Never cut: anything in G, X, Z, Q1, Q2, W1 (apart from that band), W3, W5, K1 to
   - Scope: `src/components/live/AuthorQuestions.tsx`, `src/components/live/author-questions.ts`, `src/components/live/copy.ts` (`authorQuestionRemoved`, `authorQuestionRemove`), `src/components/live/live.module.css`, and the `*.test.ts(x)` for each file above.
   - Design sections: "W3. Question rows", "Data Models" (Write draft helpers), "Copy".
   - Acceptance:
-    - [ ] 8.1 Compact rows, Remove_Icon and focus after removal
+    - [ ] 8.1 Compact rows, Remove_Icon and focus after removal **Not done:** done in #409, but #455 (spec 13 W4) replaced the "×" Remove_Icon with a text "Remove" button and changed `focusAfterRemove` to go to Add when the last row is removed, so this is not on main.
       - Each row is one line: a small "Question {n}" label, an auto-sizing `textarea` (`rows=1`, grows with its text, `resize: none`), and the Remove_Icon. A 200-code-point question is fully visible with no ellipsis or horizontal scroll at 1440×900 and 390×844 (W3.1, W3.2).
       - The Remove_Icon is a `button type="button"` with an `aria-hidden` "×" and `aria-label` from `authorQuestionRemove`, no visible text, 44×44 px below 600 px and 32×32 px above, border at 3:1 or better against paper (W3.3–W3.5, W3.9).
       - `focusAfterRemove(countBefore, removedIndex)` is a pure function in `author-questions.ts`, returning the nearest remaining row (the row now at that index, else the one before) or `{ kind: "add" }` when none remain. `AuthorQuestions` uses it and sets a polite live region to "Question {n} removed." (W3.6).
       - "Add a question" is a quiet underlined text control with a 44 px hit area while fewer than three rows exist (W3.7).
       - The rules of spec 10 C2 and spec 11 L1.2 are unchanged (W3.8).
       - _Requirements: W3.1–W3.9_
-    - [ ]* 8.2 Write property test for focus after removal
+    - [ ]* 8.2 Write property test for focus after removal **Not done:** the Property 7 test from #409 was rewritten in #455 for the spec 13 rule (next row, else Add) in `src/components/live/author-questions.test.ts`, so no test on main checks "nearest row, else the one before".
       - **Property 7: Removing a question leaves focus on the nearest remaining row, or on Add**
       - **Validates: Requirements W3.6**
   - Earlier-spec tests changed or retired: `AuthorQuestions.test.tsx`, `WriteForm.questions.test.tsx`, `WriteStep.questions.test.tsx`; name each with the reason.
@@ -270,7 +270,7 @@ Never cut: anything in G, X, Z, Q1, Q2, W1 (apart from that band), W3, W5, K1 to
   - Scope: `src/components/live/WriteForm.tsx`, `src/components/live/ReceiptsDisclosure.tsx`, `src/components/live/SelfReportedRows.tsx`, `src/components/live/form.ts`, `src/components/live/build-payload.ts`, `src/components/live/write-draft.ts`, `src/components/live/copy.ts` (`receiptsSummary`, `receiptsAction`), `src/components/live/live.module.css`, and the `*.test.ts(x)` for each file above.
   - Design sections: "W5. The action row", "W6. Blank own number", "Data Models" (Write draft), "Copy".
   - Acceptance:
-    - [ ] 9.1 Action row, Receipts_Action and blank own-number rows
+    - [ ] 9.1 Action row, Receipts_Action and blank own-number rows **Not done:** done in #411, but #502 (spec 14 W10) removed the "Add a receipt" action row and its `openRequest` wiring from `WriteForm.tsx`; `receiptsAction` is now unused copy.
       - The last row is `display: flex; justify-content: flex-end; gap: 0.75rem`, with the Receipts_Action first in the DOM and Next second, so Next is at the bottom right and the tab order follows the reading order. Below 600 px the row stacks in DOM order (the Receipts_Action, then Next), both 44 px tall and full width (W5.1, W5.5, W5.6). The design keeps DOM order rather than reorder with CSS.
       - The Receipts_Action reads "Add a receipt" and is a secondary outline control; Next is the only primary button (W5.2). The `summary` is renamed "Receipts".
       - `ReceiptsDisclosure` accepts an `openRequest` counter. When it changes the native `details` opens and focus moves, with `preventScroll`, to the first focusable control inside (the first figure checkbox when ready, else the first own-number control). The `summary` still opens it from the keyboard (W5.3, W5.4).
@@ -279,7 +279,7 @@ Never cut: anything in G, X, Z, Q1, Q2, W1 (apart from that band), W3, W5, K1 to
       - `SelfReportedRows` starts with no row. `isEmptySelfReportedRow(row)` is true when name, value, unit, region and period are all empty after trimming. `validateWrite` ignores empty rows and `buildPayload` drops them; a blank row seals nothing (W6.1).
       - A partly filled row blocks Next only after it is touched or a seal is attempted, and the message names what is missing (W6.2, W6.3). A self-reported row still counts for nothing toward spec 11 L1.2 (W6.4).
       - _Requirements: W5.1–W5.7, W6.1–W6.5_
-    - [ ]* 9.2 Write property test for own-number rows
+    - [x]* 9.2 Write property test for own-number rows
       - **Property 6: A blank own-number row changes nothing, and a partly filled one blocks**
       - **Validates: Requirements W6.1, W6.2, W6.5**
   - Earlier-spec tests changed or retired: `ReceiptsDisclosure.test.tsx`, `WriteForm*.test.tsx`, `self-reported.property.test.ts`, `SelfReportedRows.test.tsx`; name each with the reason.
@@ -297,23 +297,23 @@ Never cut: anything in G, X, Z, Q1, Q2, W1 (apart from that band), W3, W5, K1 to
   - Scope: `src/components/reveal/display-figure.ts` (new), `src/components/ui/letter-date.ts` (new, or the shared date module on `main`), `src/components/reveal/ReceiptCard.tsx` (call sites only), `src/components/live/FigurePicker.tsx`, `src/components/live/copy.ts` (`pickerNote`, `pickerRetrieved`, `pickerPeriod`), and the `*.test.ts(x)` for each file above.
   - Design sections: "K1 to K3. The picker's numbers, dates and note", "Copy".
   - Acceptance:
-    - [ ] 10.1 One display function for the picker and the Receipt_Card
+    - [x] 10.1 One display function for the picker and the Receipt_Card
       - `displayFigureValue(value, unit, region)` returns `{ text, unit }`, applying `rescaleForDisplay` where `displayRescaleForUnit(unit)` exists and then `formatValue(…, region, displayPrecisionForUnit(shownUnit))`. The picker and `receiptFigureOf` both call it, so 1954.037871213403 EUR per 1,000 litres reads 1.95 EUR per litre in both (K1.1, K1.2, K1.5).
       - Only displayed text changes. No stored, sealed or passed-to-sealing value changes (K1.3). The picker's source control shows "As published: {value} {unit}" as the Receipt_Card does (K1.4).
       - _Requirements: K1.1–K1.5_
-    - [ ] 10.2 Short_Dates
+    - [x] 10.2 Short_Dates
       - `formatShortDate(instant)` returns "26 Oct 2026" from the instant's UTC fields. A month period shows "Oct 2026" and a year shows "2026", through `formatPeriod`; no day is invented. The Receipt_Card's "retrieved" label and the picker share this function. Each date is labelled "Period" or "Retrieved" (K2.1–K2.5).
       - _Requirements: K2.1–K2.5_
-    - [ ] 10.3 One Picker_Note
+    - [x] 10.3 One Picker_Note
       - The picker renders `pickerNote` once above the list when any item has `fallbackRetrievedAt`, and not at all otherwise. Rows show "Retrieved {Short_Date}" and nothing else about the fallback. The Reveal's per-figure `fallbackNote` is untouched (K3.1–K3.5).
       - _Requirements: K3.1–K3.5_
-    - [ ]* 10.4 Write property test for picker values
+    - [x]* 10.4 Write property test for picker values
       - **Property 8: The picker shows the Receipt_Card's number and changes no stored value**
       - **Validates: Requirements K1.1, K1.2, K1.3, K1.5**
-    - [ ]* 10.5 Write property test for Short_Dates
+    - [ ]* 10.5 Write property test for Short_Dates **Not done:** no fast-check property for `formatShortDate` exists on main; `src/components/ui/letter-date.test.ts` checks timezones with fixed instants and a loop.
       - **Property 9: A Short_Date does not depend on the viewer's timezone**
       - **Validates: Requirements K2.1, K2.2, K2.3, K2.6**
-    - [ ]* 10.6 Write property test for the Picker_Note
+    - [ ]* 10.6 Write property test for the Picker_Note **Not done:** the Picker_Note check in `src/components/live/FigurePicker.test.tsx` is a 12-case example table, not a fast-check property.
       - **Property 10: The Picker_Note appears once, or not at all**
       - Cover 0, 1, 4 and 8 Fallback_Figures at varied positions.
       - **Validates: Requirements K3.1, K3.2, K3.3, K3.6**
@@ -331,13 +331,13 @@ Never cut: anything in G, X, Z, Q1, Q2, W1 (apart from that band), W3, W5, K1 to
   - Scope: `src/components/live/catalogue-list.ts`, `src/components/live/FigurePicker.tsx`, `src/components/live/copy.ts` (`regionUs`, `regionEu`), `src/components/live/live.module.css`, and the `*.test.ts(x)` for each file above.
   - Design sections: "K4. Regions", "Data Models" (Picker groups).
   - Acceptance:
-    - [ ] 11.1 Region groups
+    - [x] 11.1 Region groups
       - `regionGroupFor(region)` returns `"us"` for `"U.S."`, `"eu"` for a region starting with `"EU"`, and `null` otherwise. `groupPickable(series)` returns groups in the fixed order United States then European Union, items in Catalogue order, leaves out empty groups and any item whose group is `null` (K4.1, K4.3–K4.5).
       - Each group is a `fieldset` with a `legend` ("United States", "European Union"). No Sweden group or figure (`sweden-guard.test.ts` still passes). The order depends on no value, change or direction (K4.2, K4.3).
       - The figure limit and its hint count across groups (K4.6). Two columns at 1024 px and wider, one column below, every checkbox at least 44×44 px on a phone (K4.7).
       - A test pins that an unknown region is left out rather than shown under an invented heading.
       - _Requirements: K4.1–K4.7_
-    - [ ]* 11.2 Write property test for region groups
+    - [x]* 11.2 Write property test for region groups
       - **Property 11: Every pickable figure is in exactly one region group, in a fixed order**
       - **Validates: Requirements K4.1, K4.3, K4.4, K4.5, K4.6, K4.8**
   - Earlier-spec tests changed or retired: `live/FigurePicker.test.tsx`; name the cases changed.

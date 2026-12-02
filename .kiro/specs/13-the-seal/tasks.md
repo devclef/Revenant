@@ -86,15 +86,15 @@ Never cut: P1, P2 (apart from P3), P4 to P7, U1 to U6, U8 to U10, T1 and T2, W1 
     2. Also record, from the same `main` build, the Top_Bar height and the persona seal widths at 1440 and 390, so task 3 starts from numbers.
     3. Implement the sub-tasks below.
   - Acceptance:
-    - [ ] 1.1 Implement `press-hold.ts` and `constants.ts`
+    - [x] 1.1 Implement `press-hold.ts` and `constants.ts`
       - `SEAL_PRESS_HOLD_MS` is a named constant between 600 and 1,500 ms. `pressStep` is a pure reducer over `DOWN`, `TICK`, `UP`, `CANCEL`, `ACTIVATE` and `RESET`, with `progress` from 0 to 1.
       - It emits `start_prompt` only on `UP` after a full hold or on `ACTIVATE`, at most once between two `RESET`s, never on `TICK` or `CANCEL`. A release before full progress emits nothing (P2.1, P2.3, P2.4, P2.5, P2.8, P4.1, P5.2).
       - _Requirements: P2.1, P2.3, P2.4, P2.5, P2.8, P4.1, P5.2_
-    - [ ]* 1.2 Write property tests for the press model
+    - [x]* 1.2 Write property tests for the press model
       - `// Feature: 13-the-seal, Property 5: Press hold never starts a prompt before release and starts it at most once`
       - `// Feature: 13-the-seal, Property 6: Release after a full hold starts the prompt, a short hold does not`
       - **Validates: Requirements P2.1, P2.3, P2.4, P2.8, P4.1, P5.2**
-    - [ ] 1.3 Implement `press-pose.ts`: the pose of the wax and Signet from the phase and progress (Cuttable, cut order 4)
+    - [x] 1.3 Implement `press-pose.ts`: the pose of the wax and Signet from the phase and progress (Cuttable, cut order 4)
       - Three wax stages (bead, spread pool, full pool) before the Signet comes down (P3.1). If cut, the pose maps full progress to the full pool and P2 still holds (P3.2). Reduced motion and Calm_Mode map to the final pose at once (P2.7).
       - _Requirements: P2.2, P2.7, P3.1, P3.2_
   - Tests: the two properties; example tests for the reduced-motion pose and the constant's range.
@@ -117,16 +117,16 @@ Never cut: P1, P2 (apart from P3), P4 to P7, U1 to U6, U8 to U10, T1 and T2, W1 
     5. The Press_Envelope is the only orange control on the step; Back stays outlined (P1.3). It is the largest element on the step and the Warning_Text, Backup_Choice and instruction are in the First_Viewport at 1440×900 (P1.1, P1.4).
     6. Attach a screenshot of every step state: `seal-1440x900.png`, `seal-390x844.png` (and `-reduced`), plus `press-held-*`, `setting-*` and `failure-*` shots at the Evidence_Sizes.
   - Acceptance:
-    - [ ] 2.1 Implement `PressEnvelope`, `usePressEnvelope`, `BackupChoice` and the Seal step layout
+    - [x] 2.1 Implement `PressEnvelope`, `usePressEnvelope`, `BackupChoice` and the Seal step layout
       - _Requirements: P1.1–P1.5, P2.5, P2.6, P2.8, P4.2–P4.4, P5.2, P5.4–P5.7, P6.1–P6.4, P7.1–P7.6_
-    - [ ] 2.2 Draw the wax pool in three stages with the Signet coming down (Cuttable, cut order 4)
+    - [x] 2.2 Draw the wax pool in three stages with the Signet coming down (Cuttable, cut order 4)
       - Uses `press-pose.ts` from sub-task 1.3. If sub-task 1.3 was cut, this sub-task is cut with it and the full pool shows at once.
       - _Requirements: P2.2, P2.3, P3.1, P3.2_
-    - [ ]* 2.3 Write property tests
+    - [x]* 2.3 Write property tests
       - `// Feature: 13-the-seal, Property 7: The seal machine accepts each press only in its source state and allows at most two prompts`
       - `// Feature: 13-the-seal, Property 8: The press is enabled only when the backup choice is made and the input is valid`
       - **Validates: Requirements P1.5, P2.8, P5.7, P7.2, P7.3, P7.4, Q2.4**
-    - [ ] 2.4 Write the source scan
+    - [x] 2.4 Write the source scan
       - `press-source-scan.test.ts`: `createPasskey` and `onCreatePress` appear only in the release and activation handlers, no `setTimeout` or `setInterval` callback references them, and the skip callback never references a passkey function (Q2.7).
       - _Requirements: P5.2, Q2.7_
   - Tests: markup examples (the fieldset has two unchecked radios, one orange control, the Warning_Text outside any `details`, no "Confirm your passkey" in the Setting_State).
@@ -152,14 +152,14 @@ Never cut: P1, P2 (apart from P3), P4 to P7, U1 to U6, U8 to U10, T1 and T2, W1 
     6. **Screenshots (U9.2), plain non-blocking PR evidence.** Attach ONE screenshot per width of the three persona seals side by side at real size (96 px) on `/demo`, using the real persona hashes: `demo-seals-1440x900.png` and `demo-seals-390x844.png`. At 390 the three cards stack, so the capture shows the three seals in one full-page or stitched capture, each at 96 px. Also attach the measured seal widths on `main` and the fixed values.
     7. If a floor fails, change the relief derivation (not the threshold) and continue. Nothing waits for a look at the screenshots.
   - Acceptance:
-    - [ ] 3.1 Implement `relief.ts`, `slot-vectors.ts`, `seal-art.ts` and `raster.testing.ts`
+    - [x] 3.1 Implement `relief.ts`, `slot-vectors.ts`, `seal-art.ts` and `raster.testing.ts`
       - Recorded ranges: notches 3 to 7, rings 1 to 2, at most 9 coarse features. Tones: rings in `--wax-press`, notches in `--wax-eye`, fine marks in `--wax-rim`, no new colour (U1.4, U10.5).
       - _Requirements: U1.1–U1.4, U2.1, U2.2, U3.1, U3.2, U10.1–U10.8_
-    - [ ] 3.2 Implement the `WaxSeal` hash prop, `Envelope` props and persona `envelope_hash`
+    - [x] 3.2 Implement the `WaxSeal` hash prop, `Envelope` props and persona `envelope_hash`
       - _Requirements: U1.3, U4.4, U4.5, U5.1_
-    - [ ] 3.3 Implement the 96 px persona seal overlay and the persona floor test
+    - [x] 3.3 Implement the 96 px persona seal overlay and the persona floor test
       - _Requirements: U2.3, U9.1, U9.5, U9.7, Q2.6_
-    - [ ]* 3.4 Write property tests
+    - [ ]* 3.4 Write property tests **Not done:** the tests are in `src/components/ui/seal-relief/relief.properties.test.ts` (#446), but Properties 1, 3 and 12 and one Property 13 test run with `numRuns` 60, below the 100 this spec requires.
       - `// Feature: 13-the-seal, Property 1: Relief is deterministic and total`
       - `// Feature: 13-the-seal, Property 2: A one-digit change moves a feature, on all 64 digits`
       - `// Feature: 13-the-seal, Property 3: Relief stays inside the wax and keeps its fixed kind`
@@ -199,11 +199,11 @@ Never cut: P1, P2 (apart from P3), P4 to P7, U1 to U6, U8 to U10, T1 and T2, W1 
     3. Hand-over (P5.8, U5.2, U5.3): the sealing result passes `SealedState.envelopeHash` (the value the server verified) forward, and `Opened.envelopeHash` reaches Break the seal. Before the hash exists the Seal step draws the Blank_Signet and no relief (U5.1). Where the Fingerprint is shown next to a seal it shows the hash the seal was drawn from (U5.4).
     4. Add the U6 sentence once per page: "This seal is drawn from the letter's fingerprint." It never says the seal verifies or proves anything.
   - Acceptance:
-    - [ ] 5.1 Implement `svg.ts`, the card seal and the hand-over
+    - [x] 5.1 Implement `svg.ts`, the card seal and the hand-over
       - _Requirements: U4.1, U4.3, U5.1–U5.4, U6.1, U6.2, P5.8_
-    - [ ] 5.2 Implement the Break the seal size contract
+    - [x] 5.2 Implement the Break the seal size contract
       - _Requirements: U8.1, U8.2_
-    - [ ]* 5.3 Write property test for the seal on every surface
+    - [ ]* 5.3 Write property test for the seal on every surface **Not done:** `src/components/ui/seal-relief/seal-surfaces.properties.test.tsx` (#449) implements Property 4 with `numRuns` 60, below the 100 this spec requires.
       - `// Feature: 13-the-seal, Property 4: The seal is the same on every surface`
       - Passes `WaxSeal` markup through `normaliseWaxSealIds` and compares relief paths with `sealSvgGroup` and with the `data-coarse` value.
       - **Validates: Requirements U4.1, U4.2, U4.3**
@@ -229,14 +229,14 @@ Never cut: P1, P2 (apart from P3), P4 to P7, U1 to U6, U8 to U10, T1 and T2, W1 
     5. Copy uses the vocabulary of `tone.md`, no "caught", "wrong", "hacked", "attack" or "failed to break", no congratulation, no score, and touches no testimony, sample answer or letter text (A4). The U6 sentence appears once in the result.
     6. Reduced motion and Calm_Mode show the crack at once.
   - Acceptance:
-    - [ ] 6.1 Implement `tamper-run.ts`, `tamper-copy.ts` and `TamperControl`
+    - [x] 6.1 Implement `tamper-run.ts`, `tamper-copy.ts` and `TamperControl`
       - _Requirements: A1.1–A1.4, A2.1–A2.8, A4.1–A4.3_
-    - [ ]* 6.2 Write property tests
+    - [x]* 6.2 Write property tests
       - Seal one fixture envelope once per file with the real `sealLetter` and `PUBLIC_DEMO_BACKUP_KEY` in Node WebCrypto, then vary the byte and mask.
       - `// Feature: 13-the-seal, Property 9: A tampered copy is always refused and the stored envelope never changes`
       - `// Feature: 13-the-seal, Property 10: The Tamper_Control result is what openLetter returned`
       - **Validates: Requirements A2.1, A2.2, A2.3, A2.4, A2.5, Q2.3**
-    - [ ] 6.3 Write the source scan
+    - [x] 6.3 Write the source scan
       - `tamper-source-scan.test.ts`: the module imports `openLetter` from `src/lib/crypto`, contains no `verification_failed` literal used as a result, no `setTimeout` standing in for the check and no `fetch` (Q2.5). A second scan: no server module imports `reveal/tamper/`.
       - _Requirements: A2.3, A2.7, Q2.5, G1.6_
   - Tests: markup examples (button present on persona Read step, absent on `/l/[id]`, `/demo/live` and the Testify step).
@@ -252,10 +252,10 @@ Never cut: P1, P2 (apart from P3), P4 to P7, U1 to U6, U8 to U10, T1 and T2, W1 
   - Scope: `src/components/reveal/tamper/tamper-run.ts`, `TamperControl.tsx`, the reveal copy module, and the `*.test.ts(x)` for each file.
   - Design sections: "3. Tamper_Control", Correctness Property 11.
   - Acceptance:
-    - [ ] 7.1 Implement the second layer
+    - [x] 7.1 Implement the second layer
       - "Also fix the fingerprint" recomputes `envelopeHash` of the Tamper_Copy, runs `openLetter` with that hash and shows the refusal from the failed AES-GCM tag check. The text names which layer refused each copy in plain words and calls neither attempt an attack or a win (A3.1, A3.2).
       - _Requirements: A3.1, A3.2_
-    - [ ]* 7.2 Write property test
+    - [x]* 7.2 Write property test
       - `// Feature: 13-the-seal, Property 11: A recomputed fingerprint is still refused at the authentication layer`
       - **Validates: Requirements A3.1**
   - Earlier-spec tests changed or retired: none.
@@ -297,9 +297,9 @@ Never cut: P1, P2 (apart from P3), P4 to P7, U1 to U6, U8 to U10, T1 and T2, W1 
     4. `HeldGhost` puts the ghost in the page flow behind the envelope. At zero it rises from behind the view, and its bounding box does not intersect the Keep_Section; the view, the unlock control and the Keep_Section stay in view and readable (T2.2, T2.3). The seal stays intact with no crack and no motion beyond the ghost's sink and a still glow while the countdown runs (T3.1). Reduced motion and Calm_Mode show the ghost settled (T2.4).
     5. U6 sentence once, in the Keep_Section caption.
   - Acceptance:
-    - [ ] 9.1 Implement `SealedEnvelopeView`, the Keep_Section and the Wait layout
+    - [x] 9.1 Implement `SealedEnvelopeView`, the Keep_Section and the Wait layout
       - _Requirements: T1.1–T1.6, T3.1–T3.3, U4.1, U5.2, U6.1_
-    - [ ] 9.2 Implement `HeldGhost` and the optional Ghost size prop
+    - [x] 9.2 Implement `HeldGhost` and the optional Ghost size prop
       - _Requirements: T2.1–T2.4_
   - Tests: markup examples (rehearsal line once, opening time once, Fingerprint once, no letter content); a test that the Ghost default is byte-identical.
   - Earlier-spec tests changed or retired: `LiveWaitStep.test.tsx` and `live-scene.test.tsx` for the fixed Wait ghost; name each with the reason.
@@ -322,7 +322,7 @@ Never cut: P1, P2 (apart from P3), P4 to P7, U1 to U6, U8 to U10, T1 and T2, W1 
     4. Occasions as one row of text options with no box, tick or check mark, the chosen one underlined and heavier, `aria-pressed` or a radio group, 44 px high at 390×844 and 32 px at 1440×900 (W3).
     5. Above the field before typing: the Step_Heading and the Occasion control only. The rehearsal statement stays once, below the action row, with its meaning unchanged. The sealed-in-the-browser sentence is already on the Seal step (task 2). No `DemoLabel` or badge above the field (W5).
   - Acceptance:
-    - [ ] 10.1 Implement the one-column layout, the placeholder and the Occasion choices
+    - [ ] 10.1 Implement the one-column layout, the placeholder and the Occasion choices **Not done:** done in #454, but spec 14 (#493) replaced W1.1 to W1.3, W3 and W5.1 with the Write desk and Occasion pills, so the one-column layout and text Occasion options are not on main.
       - _Requirements: W1.1–W1.4, W2.1–W2.4, W3.1–W3.3, W5.1, W5.2, W5.4_
   - Tests: example tests for the placeholder per Occasion, no check mark in the Occasion markup, the rehearsal line once.
   - Earlier-spec tests changed or retired: `occasion` tests for the `✓` mark (spec 12 W2); `live/constants.test.ts`, `copy.test.ts`, `write-fit.test.ts`, `OccasionPicker.test.tsx`; name each with the reason.
@@ -343,9 +343,9 @@ Never cut: P1, P2 (apart from P3), P4 to P7, U1 to U6, U8 to U10, T1 and T2, W1 
     4. Each chosen figure is one Receipt_Row with Short_Name, value and unit, period and region; at most two lines at 1440×900 and three at 390×844; no card border of its own; period next to its value, source one tap away. Own numbers are Receipt_Rows labelled "self-reported" and a blank row does not block Next. The Picker_Note stays once per list (W7).
     5. `.heading` gets `scroll-margin-top: calc(var(--topbar-clear, 96px) + 16px)`; focus uses `{ preventScroll: true }` then `scrollIntoView` (instant under reduced motion). If the Top_Bar can exceed 96 px, `TopBar.tsx` sets `--topbar-clear` from a `ResizeObserver` (W8.2 to W8.4).
   - Acceptance:
-    - [ ] 11.1 Implement the question rows, the one receipt place and the Receipt_Rows
+    - [ ] 11.1 Implement the question rows, the one receipt place and the Receipt_Rows **Not done:** done in #455, but spec 14 W10 to W12 (#502) replaced "Add a receipt" beside Next and the border-free Receipt_Rows with the "Tuck in a receipt" card and Figure_Rows.
       - _Requirements: W4.1–W4.4, W6.1–W6.3, W7.1–W7.5_
-    - [ ] 11.2 Implement the heading offset
+    - [x] 11.2 Implement the heading offset
       - _Requirements: W8.1–W8.4_
   - Tests: example tests (the "Remove question 2" name, "Add a receipt" once and no "Receipts" link, row line counts where markup allows).
   - Earlier-spec tests changed or retired: `AuthorQuestions.test.tsx` for the `×` icon (spec 12 W3); `ReceiptsDisclosure.test.tsx`, `WriteForm*.test.tsx`, `SelfReportedRows.test.tsx`; `LiveStepper*.test.tsx`; name each with the reason.
@@ -362,7 +362,7 @@ Never cut: P1, P2 (apart from P3), P4 to P7, U1 to U6, U8 to U10, T1 and T2, W1 
   - Scope: `src/components/landing/HeroEnvelope.tsx`, `LandingHero.tsx`, `landing.module.css` (hero rules), and the `*.test.ts(x)` for each file. `src/app/page.tsx` is task 13.
   - Design sections: "6. Landing hero".
   - Acceptance:
-    - [ ] 12.1 Draw the holding pose
+    - [ ] 12.1 Draw the holding pose **Not done:** done in #463, but #611 removed the ghost from `src/components/landing/HeroEnvelope.tsx`, which now draws no ghost.
       - The plain sheet Ghost sits behind the envelope with arms or hem reaching around it and the Landing_Seal in front. It does not cover the seal, the `h1` or any control. It is the existing sheet ghost, not Kiro's logo or mascot, and the hero adds no other Halloween prop (L2.1, L2.2, L2.4).
       - _Requirements: L2.1–L2.4_
   - Earlier-spec tests changed or retired: `LandingHero*.test.tsx`; name each with the reason.
@@ -376,7 +376,7 @@ Never cut: P1, P2 (apart from P3), P4 to P7, U1 to U6, U8 to U10, T1 and T2, W1 
   - **Cuttable, cut order 2.** Cut with task 12.
   - Scope: `src/app/page.tsx`, `src/lib/landing-backdrop*` (only the ghost the page passes), and the `*.test.ts(x)` for each file.
   - Acceptance:
-    - [ ] 13.1 Stop the fixed backdrop ghost under the hero
+    - [ ] 13.1 Stop the fixed backdrop ghost under the hero **Not done:** done in #464, but #611 put the backdrop `Ghost` back in `src/app/page.tsx`.
       - Remove the duplicate ghost from the page so the hero draws one ghost, the one in `HeroEnvelope`. Nothing else in `page.tsx` changes.
       - _Requirements: L2.1, L2.2_
   - Earlier-spec tests changed or retired: `app/page.test.tsx`; name the cases changed.
@@ -396,9 +396,9 @@ Never cut: P1, P2 (apart from P3), P4 to P7, U1 to U6, U8 to U10, T1 and T2, W1 
     2. At 1440×900 each section has rendered content in both halves, with no empty right 40 %; at 390×844 the sections stack with no horizontal scroll (F1). The landing Ghost may stop being fixed below the hero at 900 px and wider (owner-accepted).
     3. At 1440×900 each ritual card has at least 24 px padding, at least 200 px text width, at least 24 px between cards, body text at least 16 px with line height at least 1.5; at 390×844 they stack with at least 20 px padding; no text clipped (F2).
   - Acceptance:
-    - [ ] 14.1 Implement the F1 landing layout
+    - [x] 14.1 Implement the F1 landing layout
       - _Requirements: F1.1–F1.3_
-    - [ ] 14.2 Implement the F2 ritual cards
+    - [x] 14.2 Implement the F2 ritual cards
       - _Requirements: F2.1–F2.3_
   - Earlier-spec tests changed or retired: `landing-sections.test.tsx`, `RitualSection.test.tsx`, `LandingHero.layout.test.tsx`; name each with the reason.
   - Copy evidence (G2.7): none, no copy changes.

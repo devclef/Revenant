@@ -60,9 +60,9 @@ Each task is one GitHub issue and one PR for one role, inside that role's paths 
     1. `p1Failures` takes `sealButtonIsAccent` and `accentCount`. It passes when the orange controls are the Press_Envelope alone, or the Press_Envelope plus one `[data-seal-button]` inside `[data-press-column]`. Any other orange control fails with a P1.3 reason that names the count. The page reader counts `[data-seal-button]` separately. Today's build, with no Seal_Button, still passes.
     2. Rewrite the P1 row comment and the threshold text ("the Press_Envelope and at most the Seal_Button are orange").
   - Acceptance:
-    - [ ] 1.1 P1.3 reads two orange controls
+    - [x] 1.1 P1.3 reads two orange controls
       - _Requirements: 1.10_
-    - [ ] 1.2 Unit tests for `p1Failures`
+    - [x] 1.2 Unit tests for `p1Failures`
       - One orange press passes. Press plus Seal_Button passes. Press plus any other orange control fails. Seal_Button with a non-orange press fails.
       - _Requirements: 1.10_
   - Earlier-spec tests changed or retired: any test pinning "exactly one orange control" in P1. Name each.
@@ -83,27 +83,27 @@ Each task is one GitHub issue and one PR for one role, inside that role's paths 
     7. Re-record the affected `seal-page-demo` goldens (the line `useId` moves to `SealStep`, and the Seal_Button renders).
     8. Write the Part C walk.
   - Acceptance:
-    - [ ] 2.1 Press_Controller `activate()` and the `PressEnvelope` split
+    - [x] 2.1 Press_Controller `activate()` and the `PressEnvelope` split
       - _Requirements: 1.2, 1.3, 1.6, 1.7, 1.8, 1.11, 1.13_
-    - [ ] 2.2 Write property test for one prompt per press
+    - [x] 2.2 Write property test for one prompt per press
       - File: `src/components/live/press/press-activate.property.test.ts`.
       - **Property 1: One press starts at most one prompt across the Seal_Button and the wax**
       - **Validates: Requirements 1.2, 1.3, 1.6, 1.7**
-    - [ ] 2.3 Write property test against the baseline wax
+    - [x] 2.3 Write property test against the baseline wax
       - File: `src/components/live/press/press-oracle.property.test.ts`, holding a verbatim copy of the `c2bf2db8` `createPressController` with no export.
       - **Property 2: The wax behaves as at `c2bf2db8` when the Seal_Button is not used**
       - **Validates: Requirements 1.11, 1.13**
-    - [ ] 2.4 Seal_Button, Press_Status_Line, copy and goldens
+    - [x] 2.4 Seal_Button, Press_Status_Line, copy and goldens
       - _Requirements: 1.1, 1.4, 1.5, 1.9, 1.10, 1.12, 1.14, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.8, 16.1, 16.2, 16.3, 17.3_
-    - [ ] 2.5 Write property test for the Seal_Button markup and label
+    - [x] 2.5 Write property test for the Seal_Button markup and label
       - File: `src/components/live/seal-step/seal-button.property.test.tsx`. In this task the Simulated_Mode flag is always false; task 9 widens it.
       - **Property 3: The Seal_Button and the wax agree, and the label follows the Seal_State**
       - **Validates: Requirements 1.1, 1.5, 1.9, 1.12, 2.8**
-    - [ ] 2.6 Extend the property test for the status line
+    - [x] 2.6 Extend the property test for the status line
       - File: `src/components/live/seal-step/press-status.property.test.ts`, with `fieldProblem` added to the generator.
       - **Property 4: The Press_Status_Line is total and follows its precedence**
       - **Validates: Requirements 2.1, 2.2, 2.3, 2.4, 2.7**
-    - [ ] 2.7 Unit, sync and copy tests
+    - [x] 2.7 Unit, sync and copy tests
       - `usePressEnvelope.test.ts`: `activate()` in `write` and `setting`, full and instant, calls the handler once. Disabled `activate()` calls `onAttempt`. `inert` ignores it.
       - `seal-button.sync.test.ts`: with `useSealFlow`'s handlers and a fake crypto module whose `createPasskey` and `confirmPasskey` are spies, calling the Seal_Button's `onClick` leaves the spy count at 1 before the call returns, with no microtask flushed (Requirement 17.2 b).
       - A `useSealFlow` run with a fake port: two create activations and two confirm activations give 1 `create` and at most 1 `get` (Requirement 17.2 a).
@@ -112,7 +112,7 @@ Each task is one GitHub issue and one PR for one role, inside that role's paths 
       - `seal-step-css.test.ts`: `.sealButton` is at least `2.75rem` by `2.75rem`. The Back link, `.fallback` and the Backup_Choice cards have no `--accent` background, border or colour.
       - `src/components/live/seal-copy-tone.test.ts` (new): lists `PRESS_COPY.holdToSeal`, `pressToSeal`, `setting`, `fixFields`, `stepOneHint`, `stepTwoHint`, `sealButtonCreate`, `sealButtonSet` and `REAL_COPY.stepOneHint` by name. Each value is a non-empty string, `toneProblems` returns an empty list, and the value equals design 1.5.
       - _Requirements: 1.1, 1.4, 1.7, 1.10, 1.12, 1.13, 2.3, 2.5, 2.6, 16.2, 17.2_
-    - [ ] 2.8 Part C QA walk
+    - [x] 2.8 Part C QA walk
       - `src/test/integration/seal-button-walk.test.ts`, on `/demo/live` with the spec 06 QA stub (`window.__qa`), at 1440×900 and 390×844, full motion, one fresh page load per check, a letter written and the `card` choice made. Checks (a) to (e) and the Calm checks, exactly as in design "QA browser steps, Part C". Report every check with route, viewport, expected and observed result in a commit message body.
       - _Requirements: 17.4, 17.9_
   - Earlier-spec tests changed or retired: expected `SealStep.test.tsx` (the `fixFields` absence assertion), any press copy assertion pinning the old strings, and spec 13 tests pinning one orange control on the Seal_Step. Name each.
@@ -130,9 +130,9 @@ Each task is one GitHub issue and one PR for one role, inside that role's paths 
     3. Add readings (c) to (g) of design "QA browser steps, Part D", as marker-gated rows that report `missing` when the marker is absent. These are: the column placement and the narrow one-column check, the sticky offset after scrolling, the focused heading in view, `animate` calls on the sheet counted by an init script with the node-identity check, and no `--accent` on figure text. Add the reduced-motion repeat of (f) and the long-letter check (a 5,000-character live letter at 1280×800: `tabindex="0"`, End scrolls the column, the last character comes into view).
     4. Keep `R10.1` and `R10.6` in `SPEC15_CHECKS`. Rewrite the row comments to describe both readings and say the folded one is removed by task 5.
   - Acceptance:
-    - [ ] 3.1 New and transitional readings in the Layout_Check
+    - [x] 3.1 New and transitional readings in the Layout_Check
       - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.6, 3.8, 3.9, 5.1, 5.2, 5.3, 5.5, 5.6, 5.7, 6.6, 17.5_
-    - [ ] 3.2 Unit tests for the pure failure functions
+    - [ ] 3.2 Unit tests for the pure failure functions **Not done:** The `receiptsOrderFailures` unit case for invisible letter text was removed in #705 and no longer exists on main.
       - `receiptsOrderFailures` returns no failure for an open letter in order, a failure for a letter after the figures, a failure for a present disclosure and a failure for invisible letter text. `splitColumnFailures` fails on overlap, on tops more than 1 px apart, on a column under 280 px, on a centre more than 1 px off, and on a live width more than 1 px from the persona width.
       - _Requirements: 6.6_
   - Earlier-spec tests changed or retired: none. The folded-reading tests stay until task 5.
@@ -149,17 +149,17 @@ Each task is one GitHub issue and one PR for one role, inside that role's paths 
     3. Add the split rules to `receipts.module.css` exactly as in design 2.3. Keep the `.receipts` `inline-size`, `max-inline-size` and `margin-inline` declarations. Set no colour.
     4. Remove the fold: drop `collapsible` from `LetterBlock`, `SealedLetter` and the `Omit` in `SealedLetterCaptionProps`. Remove `REVEAL_COPY.letterDisclosureSummary` and every `.letterDisclosure` CSS rule. Keep `REVEAL_COPY.letterDisclosure` byte-equal.
   - Acceptance:
-    - [ ] 4.1 One letter slot, LetterColumn, split CSS and fold removal
+    - [x] 4.1 One letter slot, LetterColumn, split CSS and fold removal
       - _Requirements: 3.1, 3.3, 3.4, 3.5, 3.7, 3.9, 3.10, 3.11, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 5.1, 5.2, 5.3, 5.4, 6.1, 6.2, 6.3, 6.4, 6.7_
-    - [ ] 4.2 Rewrite the receipts order property test
+    - [x] 4.2 Rewrite the receipts order property test
       - File: `src/components/reveal/receipts-order.property.test.tsx`, rewritten (not deleted) to assert the open letter.
       - **Property 5: The receipts keep one open letter in one place**
       - **Validates: Requirements 3.1, 3.7, 3.10, 3.11, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 6.1, 6.8**
-    - [ ] 4.3 Write property test for the letter components
+    - [x] 4.3 Write property test for the letter components
       - File: `src/components/ceremony/letter/letter-no-fold.property.test.tsx`.
       - **Property 6: The letter components never fold**
       - **Validates: Requirements 6.2, 6.4**
-    - [ ] 4.4 Unit tests, CSS pins and scans
+    - [ ] 4.4 Unit tests, CSS pins and scans **Not done:** `Reveal.receipts-order.test.tsx` renders stage 2 and stage 3 only; no test on main renders the receipts through "Show everything".
       - `Reveal.receipts-order.test.tsx`, rewritten: Maya's letter and a live letter with one figure, from stage 2 and through "Show everything". Each stage-3 render has one `[data-letter-stage]`, no `[data-letter-disclosure]`, no `details` around the letter text, no "Read the letter again", the order of Requirement 4.1 and `data-receipts-layout="split"` (Requirement 17.2 g).
       - `SealedLetter.test.tsx`: the collapsible tests become "renders no disclosure for any props". `copy.test.ts`: `letterDisclosureSummary` is absent and `letterDisclosure` is byte-equal.
       - `receipts-column.test.ts` passes unchanged. `receipts-split-css.test.ts` (new) pins the split rule: inside `@media (min-width: 900px)`, two `minmax(280px, 1fr)` tracks, `position: sticky`, `top` from `--topbar-clear`, `overflow-y: auto`, `overscroll-behavior: contain`, `grid-row: 1 / span 3`, and no `--accent`.
@@ -182,12 +182,12 @@ Each task is one GitHub issue and one PR for one role, inside that role's paths 
     4. Extend `no-fold-scan.test.ts` to `README.md`, `docs/video-script.md` and `tools/qa/layout-check.mjs`.
     5. Run the Part D walk.
   - Acceptance:
-    - [ ] 5.1 Docs and the docs wording test
+    - [x] 5.1 Docs and the docs wording test
       - _Requirements: 6.3, 6.5_
-    - [ ] 5.2 Layout_Check cleanup and its tests
+    - [x] 5.2 Layout_Check cleanup and its tests
       - `R10.1` and `R10.6` stay in `SPEC15_CHECKS`.
       - _Requirements: 6.3, 6.6, 17.5_
-    - [ ] 5.3 Part D QA walk
+    - [ ] 5.3 Part D QA walk **Not done:** The walk in #705 reported FAIL with 29 blockers, did not reach the `/demo/live` receipts at any size, has no reduced-motion repeat in its log, and did not run `LAYOUT_CHECK=1 bash scripts/check.sh`.
       - `LAYOUT_CHECK=1 bash scripts/check.sh`, plus `node tools/qa/layout-check.mjs` on Maya's Receipts_Stage and on `/demo/live` step 6 at 360×640, 768×1024, 1280×800 and 1440×900, through "See the receipts" and through "Show everything", with the reduced-motion repeat and the long-letter check. List every reading (a) to (g) per route, size and path, with expected and observed result, in a commit message body.
       - _Requirements: 3.2, 3.3, 3.4, 3.6, 3.8, 5.1, 5.2, 5.3, 5.5, 5.6, 5.7, 6.9, 17.5, 17.8, 17.9_
   - Earlier-spec tests changed or retired: `docs-wording.test.ts` (the fold assertion), the folded-reading cases in `layout-check-spec16-rows.test.ts`. Name each.
@@ -202,23 +202,23 @@ Each task is one GitHub issue and one PR for one role, inside that role's paths 
     1. Add `FallbackOrigin`, the `origin` field on `fallback_key`, and the `SEAL_STEP_BACKUP_START` event. Implement the table in design 3.1. Every other state and event pair returns the same object.
     2. Add `onBackupOnlyStart` to `SealFlow` as in design 3.2. It checks `deps`, `inFlight` and `phase.current.tag === "write"` before it generates a key. Then it holds the key and sends the event. It returns true only when it started. `onFallbackDecline`, `onFallbackSealPress`, `sealWithBackupKey` and `onRetry` stay unchanged.
   - Acceptance:
-    - [ ] 6.1 Seal machine with origin
+    - [x] 6.1 Seal machine with origin
       - _Requirements: 7.6, 8.1, 8.5, 8.6_
-    - [ ] 6.2 Write property test for start and decline
+    - [x] 6.2 Write property test for start and decline
       - File: `src/components/live/seal-machine.backup-start.property.test.ts`.
       - **Property 7: Backup-only start and decline follow the origin**
       - **Validates: Requirements 7.6, 8.1, 8.5, 8.6**
-    - [ ] 6.3 `useSealFlow.onBackupOnlyStart`
+    - [x] 6.3 `useSealFlow.onBackupOnlyStart`
       - _Requirements: 7.3, 7.6, 7.12, 8.1, 8.7, 9.1, 9.2, 9.3, 9.7, 9.8_
-    - [ ] 6.4 Write property test for one key and no port
+    - [x] 6.4 Write property test for one key and no port
       - File: `src/components/live/useSealFlow.backup-only.property.test.ts`, first `it` block.
       - **Property 8: A backup-only start makes one key and touches no port**
       - **Validates: Requirements 7.3, 7.6, 7.12**
-    - [ ] 6.5 Write property test for byte-equal paths
+    - [x] 6.5 Write property test for byte-equal paths
       - File: `src/components/live/backup-only-bytes.property.test.ts`. Uses the existing draft arbitraries, a fixed clock, a seeded random source and a fake fetch (Requirement 17.2 d).
       - **Property 10: Both backup-only paths seal the same bytes**
       - **Validates: Requirements 9.3, 9.10**
-    - [ ] 6.6 Unit tests
+    - [x] 6.6 Unit tests
       - `seal-machine.test.ts`: the table in design 3.1, both origins, reference-equal returns (Requirement 17.2 c).
       - `useSealFlow.test.ts`: after "Not now" from origin `seal_step` the state is `write` and `getBackupKeyText()` is null. Two starts with a seeded source give two different keys. A double "Seal with this key" gives one `prepare` request. A failed seal clears the key, and the failure carries `passkeyCreated: false`. "Try again" returns to `write` with no key held.
       - _Requirements: 8.1, 8.5, 8.7, 9.2, 9.7, 9.8, 17.2_
@@ -239,20 +239,20 @@ Each task is one GitHub issue and one PR for one role, inside that role's paths 
     6. Re-record the affected `seal-page-demo` goldens: the `write` seal form (the Backup_Only_Start) and `fallback_key` (one h1, new `noPrfPress`, the origin rule).
     7. Write the Part A walk.
   - Acceptance:
-    - [ ] 7.1 Seal_Step, WriteForm, SealPage, BackupFallback, copy and goldens
+    - [x] 7.1 Seal_Step, WriteForm, SealPage, BackupFallback, copy and goldens
       - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.7, 7.8, 7.9, 7.10, 7.11, 8.2, 8.3, 8.4, 9.4, 9.5, 9.6, 9.9, 16.1, 16.2, 16.3, 16.5, 17.3_
-    - [ ] 7.2 Write property test for "Not now"
+    - [x] 7.2 Write property test for "Not now"
       - File: `src/components/live/useSealFlow.backup-only.property.test.ts`, second `it` block, driving the stepper draft with 0 to 30 random draft events and an opening date in Real_Mode.
       - **Property 9: "Not now" from the Seal_Step changes nothing in the letter**
       - **Validates: Requirements 8.1, 8.2**
-    - [ ] 7.3 Unit tests
+    - [x] 7.3 Unit tests
       - `SealStep.test.tsx`: the Backup_Only_Start renders in `write` for PRF hints `none`, `missing` and `unknown` with each Backup_Choice, in the order of Requirement 7.2. It is absent in the other tags. It has `aria-disabled="true"` while blocked and no `disabled` attribute.
       - `BackupFallback.test.tsx`: `noPrfOther` only for origin `cannot_lock`. The h1 has `data-step-heading` and `tabindex="-1"`. `noPrfPress` has no "wax". Real_Mode shows no Demo label for either origin. The seal control is `disabled` until ticked.
       - `SealPage.test.tsx`: with a fake fetch, a backup-only seal in each mode calls only that mode's routes. The demo `fallback_key` render has exactly one h1. After "Not now" the frozen figures are dropped.
       - `SealPage.real.test.tsx` `fallback_key` pair passes with the new origin prop.
       - `seal-step-css.test.ts`: `.fallback` keeps a 44 × 44 px minimum and has no `--accent`.
       - _Requirements: 7.1, 7.2, 7.4, 7.8, 7.10, 7.11, 8.4, 9.4_
-    - [ ] 7.4 Part A QA walk
+    - [ ] 7.4 Part A QA walk **Not done:** The walk file exists, but the #706 commit body says it was never run against a live build, so no checks were reported.
       - `src/test/integration/backup-only-walk.test.ts`, with the QA stub on `/demo/live` and on a local `/seal` with `REAL_SEALING=on`. Checks (a) to (d), the demo open after 31 seconds, and the real still-sealed check, exactly as in design "QA browser steps, Part A". Report every check in a commit message body.
       - _Requirements: 17.6, 17.9_
   - Earlier-spec tests changed or retired: expected `SealStep.test.tsx` cases pinning the fallback button only while `prfMissing`, and `BackupFallback` tests pinning `noPrfOther` or the old `noPrfPress` (spec 06 R15.9.5 replaced for origin `seal_step`). Name each.
@@ -268,21 +268,21 @@ Each task is one GitHub issue and one PR for one role, inside that role's paths 
     1. Write `createSimulatedPort(): Promise<AuthenticatorPort>` as in design 4.1. It draws a 32-byte secret and imports it as a non-extractable HMAC SHA-256 key with usage `sign`. It zeroes the raw bytes in `finally` and maps import and sign failures to `PortError("failed")`. `create` and `get` return copies, `get` checks the issued credential IDs byte for byte, and the returned object is frozen with only `isAvailable`, `create` and `get`. The module imports only `./authenticator-port`.
     2. Add the comment line and `export { createSimulatedPort } from "./simulated-port";` to the barrel. Remove or change no line.
   - Acceptance:
-    - [ ] 8.1 Simulated_Port module and barrel export
+    - [x] 8.1 Simulated_Port module and barrel export
       - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5, 10.7, 10.8, 10.11, 15.2_
-    - [ ] 8.2 Write property test for create and get agreement
+    - [x] 8.2 Write property test for create and get agreement
       - File: `src/lib/crypto/simulated-port.property.test.ts`, first `it` block, with the known-answer check.
       - **Property 11: The Simulated_Port's create and get agree with HMAC-SHA256**
       - **Validates: Requirements 10.3, 10.4, 10.6**
-    - [ ] 8.3 Write property test for distinct instances
+    - [x] 8.3 Write property test for distinct instances
       - Same file, second `it` block, secrets from a seeded stub of `crypto.getRandomValues`.
       - **Property 12: Two Simulated_Ports never share a PRF**
       - **Validates: Requirements 10.6, 10.10**
-    - [ ] 8.4 Write property test for unknown credentials
+    - [x] 8.4 Write property test for unknown credentials
       - Same file, third `it` block.
       - **Property 13: The Simulated_Port refuses credentials it did not issue**
       - **Validates: Requirements 10.5**
-    - [ ] 8.5 Unit and scan tests
+    - [x] 8.5 Unit and scan tests
       - `simulated-port.test.ts`: `isAvailable()` returns true and reads no `navigator`. `importKey` is called with `extractable` false and usages `["sign"]`, and the raw array is all zero after the factory resolves. `importKey` and `sign` rejections give `PortError("failed")` with the fixed message. The instance's own and prototype enumerable keys are exactly `isAvailable`, `create` and `get`. `JSON.stringify` and `String()` of the instance and of thrown errors hold no secret bytes. `confirmPasskey` with the port returns `ok: true`.
       - `simulated-port.scan.test.ts`: with comments and strings blanked, the module has none of `localStorage`, `sessionStorage`, `indexedDB`, `document.cookie`, `console.`, `serviceWorker`, `history.`, `fetch(`, `XMLHttpRequest` or `sendBeacon`. The scan fails when the module path does not exist.
       - `no-fake-import.test.ts` passes with no change.
@@ -304,20 +304,20 @@ Each task is one GitHub issue and one PR for one role, inside that role's paths 
     6. Re-record the affected `seal-page-demo` goldens (the Simulate_Control in the demo seal form, unchecked).
     7. Write the Part B walk.
   - Acceptance:
-    - [ ] 9.1 Simulated_Mode state, port wiring and the backup choice gate
+    - [x] 9.1 Simulated_Mode state, port wiring and the backup choice gate
       - _Requirements: 10.9, 10.10, 11.2, 11.3, 11.4, 11.5, 11.9, 11.11, 12.1, 12.3, 12.4, 12.5, 12.8, 13.1, 13.2, 14.1, 14.3_
-    - [ ] 9.2 Seal_Step, Backup_Choice, failure screens, Wait step, copy and goldens
+    - [x] 9.2 Seal_Step, Backup_Choice, failure screens, Wait step, copy and goldens
       - _Requirements: 11.1, 11.6, 11.7, 11.8, 11.10, 12.2, 12.6, 12.7, 12.9, 16.1, 16.2, 16.3, 16.4, 16.5, 16.6, 17.3_
-    - [ ] 9.3 Write property test for the backup choice gate
+    - [x] 9.3 Write property test for the backup choice gate
       - File: `src/components/live/seal-step/simulated-choice.property.test.ts`, run through `simulatedChoice` and the write-draft reducer.
       - **Property 14: Simulated_Mode keeps the backup key card chosen**
       - **Validates: Requirements 12.1, 12.3, 12.4**
-    - [ ] 9.4 Widen Properties 3 and 4 with the Simulated_Mode flag
+    - [x] 9.4 Widen Properties 3 and 4 with the Simulated_Mode flag
       - In `seal-button.property.test.tsx` and `press-status.property.test.ts`, generate `simulated` true and false.
       - **Property 3: The Seal_Button and the wax agree, and the label follows the Seal_State**
       - **Property 4: The Press_Status_Line is total and follows its precedence**
       - **Validates: Requirements 1.9, 2.7, 11.7**
-    - [ ] 9.5 Page, absence, reach and copy tests
+    - [ ] 9.5 Page, absence, reach and copy tests **Not done:** `SealPage.simulated.test.tsx` says it does not test that turning the mode off and on calls the factory twice, or that the press stays blocked until the factory resolves.
       - `SealPage.simulated.test.tsx` (new), with the golden harness and a crypto stub whose `createSimulatedPort` returns a counting port, covers the following. There is one unchecked Simulate_Control in the order of Requirement 11.1, disabled outside `write`. A seal followed by an in-page unlock gives 1 `create` and 2 `get` on the Simulated_Port and 0 on a counting browser port. Off then on calls the factory twice, and two mounts give different `prfResult` values for one salt. The press is blocked until the factory resolves. No Requirement 11.8 phrase or hidden key appears outside `[data-simulated-notice]` for any seal-form Seal_State, `cannot_lock`, `cancelled`, `failed` or the Wait step. The route sequence and body keys equal a seal with the test fake port. The header has both wraps and `factors: "both"`. The Wait step shows the card open with no `[data-live-backup-offer]` and shows `simulatedKeyReminder`.
       - Render tests of `BackupKeyCard` and `LetterCard` for a Simulated_Letter find none of the Requirement 12.7 strings.
       - `SealPage.real.simulated-absence.test.tsx` (new): imports `PAIRS` from `SealPage.real.test.tsx` and fails if it has fewer entries than at the baseline. It renders each pair with no extra value and with `{ simulated: true }` as a prop, `deps.simulated: true` and a draft field `simulated: true` (by cast), and finds no `[data-simulate-control]` and no Requirement 13.1 string. A driven Real_Mode run (both presses, a backup-only seal, a retry) calls the factory spy 0 times (Requirement 17.2 f).
@@ -325,7 +325,7 @@ Each task is one GitHub issue and one PR for one role, inside that role's paths 
       - `source-scan.test.ts`, `seal-page-imports.test.ts` and `no-fake-import.test.ts` pass unchanged.
       - `seal-copy-tone.test.ts` lists every new key in design "Data Models, Copy" and `PRESS_COPY.sealButtonCreateSimulated`. It asserts "leave or reload" in `simulatedNotice` and `simulatedKeyReminder`. It asserts "lost key means a lost letter" and "cannot recover" in `fallbackWarning`, `warningSimulated`, `simulatedBackupRequired` and `simulatedKeyReminder`, with no "may" or "might" in those sentences. It asserts that no new string has "tab" next to "close" or "shut", and that no Simulated_Mode string has a Requirement 16.6 phrase except the one in `simulatedNotice`.
       - _Requirements: 10.9, 10.10, 11.1, 11.2, 11.3, 11.4, 11.5, 11.8, 11.9, 12.5, 12.6, 12.7, 13.1, 13.2, 13.3, 13.4, 15.5, 16.2, 16.4, 16.5, 16.6, 17.2_
-    - [ ] 9.6 Part B QA walk
+    - [x] 9.6 Part B QA walk
       - `src/test/integration/simulated-walk.test.ts`, on `/demo/live` with no QA stub and no virtual authenticator. An init script counts `navigator.credentials.create` and `get`, makes both reject at once with `NotAllowedError`, and records every 32-byte value from `crypto.getRandomValues` and `crypto.subtle.sign` before the reload. Checks (a) to (g), e2 and the reload check, exactly as in design "QA browser steps, Part B". Report every check in a commit message body.
       - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 17.7, 17.9_
   - Earlier-spec tests changed or retired: `SealPage.real.test.tsx` gains an `export` on `PAIRS` only. Name any other.
@@ -345,7 +345,7 @@ Each task is one GitHub issue and one PR for one role, inside that role's paths 
     6. Read the walk reports of tasks 2, 5, 7 and 9 on `main` (`git log`) and confirm each lists every check with route, viewport, expected and observed result.
     7. The commit body states the full `main` SHA and every result. If a check fails, state the check, the command, the expected and the found result. Make no fix in this task.
   - Acceptance:
-    - [ ] 10.1 Suite, check, goldens, boundaries, env names and walk reports on one commit
+    - [ ] 10.1 Suite, check, goldens, boundaries, env names and walk reports on one commit **Not done:** The #708 record shows `LAYOUT_CHECK=1 bash scripts/check.sh` exited 1 and the walk-report check failed for tasks 5, 7 and 9.
       - _Requirements: 15.1, 15.2, 15.3, 15.4, 15.5, 17.3, 17.8, 17.9_
 
 ## Owner step (done, not an issue)

@@ -63,12 +63,12 @@ New copy is final as written in the design's new-copy table.
     4. Record both goldens with `RECORD_GOLDEN=1`, then run both harnesses without it and confirm they pass twice in a row (the output is stable).
     5. Copy the baseline's `reduceStepper`, `stepIndex`, `canGoBack`, `stepForStage` and `initialStepperState` verbatim into the oracle test file, with no export.
   - Acceptance:
-    - [ ] 1.1 Demo markup goldens for every step and Seal_State pair
+    - [x] 1.1 Demo markup goldens for every step and Seal_State pair
       - _Requirements: 5.1, 5.2, 5.4_
-    - [ ] 1.2 Draft, request, payload, header and hash goldens for both modes
+    - [x] 1.2 Draft, request, payload, header and hash goldens for both modes
       - The request list in Demo_Mode holds only Demo_Routes; in Real_Mode only Real_Routes.
       - _Requirements: 5.3, 7.3, 7.4_
-    - [ ] 1.3 Write property test comparing today's reducer with the oracle
+    - [x] 1.3 Write property test comparing today's reducer with the oracle
       - **Property 1: The demo reducer matches the `3bee3055` oracle**
       - In this task the test checks `step`, `draft`, `sealed`, `stage` and same-object returns only; task 2.3 adds the `mode` assertion.
       - **Validates: Requirements 1.9, 5.5**
@@ -87,23 +87,23 @@ New copy is final as written in the design's new-copy table.
     4. Add `mode` to `StepperState`. `initialStepperState(step = "write", mode = "demo")` starts on `write` for a step outside `stepsFor(mode)`, and on a sealed state with `CLEARED_WRITE_DRAFT` for `("sealed", "real")`.
     5. Move today's reducer body to `reduceDemo` unchanged, with index lookups passing `"demo"`. Add `reduceReal` per the design's action table. `reduceStepper` dispatches on `state.mode`; neither branch writes `mode`.
   - Acceptance:
-    - [ ] 2.1 Stepper_Module with both lists and both reducers
+    - [x] 2.1 Stepper_Module with both lists and both reducers
       - The Demo_Mode goldens from task 1 pass unchanged.
       - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.10, 4.10_
-    - [ ] 2.2 Unit tests in `live-steps.test.ts`
+    - [x] 2.2 Unit tests in `live-steps.test.ts`
       - The Real_Step_List and its names, `stepIndex` 0 to 2 and `stepName` in Real_Mode, `canGoBack` in Real_Mode, one passing example each for Requirements 1.5, 1.6, 1.7, 1.8 and 1.10, and the `initialStepperState()` defaults (`write`, `demo`).
       - _Requirements: 8.1_
-    - [ ] 2.3 Extend the oracle property test with `mode`
+    - [x] 2.3 Extend the oracle property test with `mode`
       - **Property 1: The demo reducer matches the `3bee3055` oracle**
       - Add `GOTO "sealed"` to the generator and the assertion that `mode` stays `demo`.
       - **Validates: Requirements 1.2, 1.3, 1.9, 5.5**
-    - [ ] 2.4 Write property test for the real invariant
+    - [x] 2.4 Write property test for the real invariant
       - **Property 2: The real stepper stays inside its three steps**
       - **Validates: Requirements 1.3, 1.11, 8.2**
-    - [ ] 2.5 Write property test for the real action table
+    - [x] 2.5 Write property test for the real action table
       - **Property 3: The real reducer follows the real action table**
       - **Validates: Requirements 1.5, 1.6, 1.7, 1.8, 3.10**
-    - [ ] 2.6 Write property test for step lookups
+    - [x] 2.6 Write property test for step lookups
       - **Property 4: Step lookups read only the mode's list**
       - **Validates: Requirements 1.1, 1.4, 2.3, 2.5**
   - Earlier-spec tests changed or retired: tests that build a `StepperState` literal without `mode` (for example in `back-draft.property.test.ts`, `five-steps.property.test.ts`, `stage-report.property.test.ts`) may add `mode: "demo"` only; name each.
@@ -118,12 +118,12 @@ New copy is final as written in the design's new-copy table.
   - Steps:
     1. `LiveStepper` takes the names from `stepNamesFor(state.mode)` and the position from `stepIndex(state.step, state.mode)`, and fills `{total}` with `names.length`. `StepView.step` and `advanceTo` widen to `StepperStep`. `canGoBack` passes `state.mode`. Focus, scroll, card and Reveal_Host stay as they are.
   - Acceptance:
-    - [ ] 3.1 Live_Stepper reads the mode
+    - [x] 3.1 Live_Stepper reads the mode
       - _Requirements: 2.1, 2.3, 2.4, 2.5, 2.7, 3.9, 5.5_
-    - [ ] 3.2 Live_Stepper and Step_Track tests for both modes
+    - [x] 3.2 Live_Stepper and Step_Track tests for both modes
       - Real_Mode: three dots labelled Write, Press the seal, Keep; on each step exactly one `data-state="current"` with `aria-current="step"`, done before and todo after with no `aria-current`; announcement "Step {n} of 3: {label}" and phone line "Step {n} of 3 · {label}" for `n` 1 to 3. Demo_Mode still shows six dots and "of 6".
       - _Requirements: 2.1, 2.2, 2.3, 2.5, 8.3_
-    - [ ] 3.3 Extend the property test for `stepTrackStates`
+    - [x] 3.3 Extend the property test for `stepTrackStates`
       - **Property 5: `stepTrackStates` marks exactly one current step**
       - `stepCount` from 1 to 6.
       - **Validates: Requirements 2.2, 2.6**
@@ -141,13 +141,13 @@ New copy is final as written in the design's new-copy table.
     3. `BackupChoice` gains `skipHelp` (default true). With false, the skip card renders its title once, no help `span` and no `aria-describedby` to a missing id.
     4. `SealStep` gains `real`, `needsDate` and `opening`. `opening` renders first in the `data-seal-text` column inside `<div data-seal-opening="">`. `SealStep` passes `skipHelp={!real}`, `needsDate` to `pressStatusLine` and `real` to `SealSteps`. The press keeps `aria-disabled="true"` (see "Decisions (fixed)").
   - Acceptance:
-    - [ ] 4.1 New `REAL_COPY` strings and the tone test
+    - [x] 4.1 New `REAL_COPY` strings and the tone test
       - `real-copy-tone.test.ts` runs `toneProblems` over every `REAL_COPY` string and finds none.
       - _Requirements: 4.10, 4.13_
-    - [ ] 4.2 Seal_Step props with today's defaults
+    - [x] 4.2 Seal_Step props with today's defaults
       - Unit tests: `BackupChoice skipHelp={false}` renders `LIVE_COPY.backupChoiceSkip` once and no `backupChoiceSkipHelp`; `SealStep` with `opening` places it before the backup choice and the press; the Demo_Mode goldens pass unchanged.
       - _Requirements: 3.3, 3.5, 4.3, 4.4, 4.12_
-    - [ ] 4.3 Write property test for the real seal-step lines
+    - [x] 4.3 Write property test for the real seal-step lines
       - **Property 6: Real seal-step lines change only where specified and never name the demo**
       - **Validates: Requirements 3.5, 4.11, 4.13**
   - Earlier-spec tests changed or retired: none expected; name any.
@@ -165,13 +165,13 @@ New copy is final as written in the design's new-copy table.
     3. `SealFailure` and `BackupFallback` gain `real` (default false). Real_Mode omits the `/demo` link and the Demo label and uses `REAL_COPY.passkeyDeleteNote`, `clockBody` and `busyBody`. `cannotLockNext2` and `noPrfOther` are kept (design default).
     4. `FigureRows` and `ReceiptPanel` gain `real` (default false). Real_Mode renders `REAL_COPY.figuresNoneAvailable` as plain text with no link.
   - Acceptance:
-    - [ ] 5.1 Dark Date_Picker
+    - [x] 5.1 Dark Date_Picker
       - A contrast test checks the label, hint and problem colours against `#0b0912` at 4.5:1 or more; a render test confirms ids and `min` match the paper surface.
       - _Requirements: 3.4_
-    - [ ] 5.2 Keep_Step without Demo labels
+    - [x] 5.2 Keep_Step without Demo labels
       - `SealedView real` has zero `data-demo-label` (including `LetterCard` and `BackupKeyCard`) and an `h1` with `data-step-heading`; `SealedView` without `real` matches its markup at `3bee3055`; `LiveWaitStep` still shows the Demo label on `BackupKeyCard`.
       - _Requirements: 3.6, 3.8, 3.9, 4.5, 4.6, 4.7_
-    - [ ] 5.3 Failure screens and figure rows in Real_Mode
+    - [x] 5.3 Failure screens and figure rows in Real_Mode
       - `SealFailure real` for `cannot_lock` (passkey made and not), `cancelled` and each `failed` kind, and `BackupFallback real`, render the `REAL_COPY` bodies, no `/demo` link and no Demo label; `FigureRows real` renders no link. The Demo_Mode goldens pass unchanged.
       - _Requirements: 3.7, 4.1, 4.5, 4.11, 4.13_
   - Earlier-spec tests changed or retired: none expected; name any.
@@ -189,16 +189,16 @@ New copy is final as written in the design's new-copy table.
     4. `/seal` page: `SceneShell variant="plain" demo={false} backdrop`, no `sound`. The off and empty-`RP_ID` branches stay as they are.
     5. Keep `sealApiFor`, `sealDeps`, the `draft` `useMemo`, `opensOn`, `touched`, `timeZone` and `realDate` as they are. Add no static value import of `@/lib/crypto`, `@/lib/letter-store` or `@/lib/feature-flags` to SealPage.
   - Acceptance:
-    - [ ] 6.1 SealPage, WriteForm and `/seal` page
+    - [x] 6.1 SealPage, WriteForm and `/seal` page
       - The Demo_Mode goldens and the draft and request goldens from task 1 pass unchanged, with Real_Mode now going through the stepper path.
       - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.10, 3.11, 3.12, 3.13, 3.14, 3.15, 4.1, 4.2, 4.3, 4.8, 5.1, 5.2, 5.3, 5.4, 5.6, 7.3, 7.4_
-    - [ ] 6.2 `SealPage.real.test.tsx` across every step and Seal_State pair
+    - [x] 6.2 `SealPage.real.test.tsx` across every step and Seal_State pair
       - `data-live-stepper` present and no `data-card="live-write"`; exactly one `h1` per pair as in the design's table, `REAL_COPY.stillSealed` the only `h1` on Keep; zero `href="/demo"`, `data-demo-label`, `data-live-rehearsal`, `backupChoiceSkipHelp` and Test_Notice text; visible text matches no Requirement 4.11 pattern; on `seal`, `REAL_COPY.intro` once and before the picker, the Backup_Choice and the press; on `write`, no `real-opens-on` input; with no date the press is blocked and the status line is `REAL_COPY.pressNeedsDate`; `onBack` reaches `SealLinks` only while the tag is `write`; Back keeps the draft and the opening date.
       - _Requirements: 3.3, 3.5, 3.8, 3.10, 3.14, 4.1, 4.3, 4.5, 4.11, 8.4_
-    - [ ] 6.3 Request recording and failure screens in Real_Mode
+    - [x] 6.3 Request recording and failure screens in Real_Mode
       - The `useSealFlow` spy received `deps.api === realLetterSealApi`; the recorded requests from load to Keep include `/api/letters/prepare` and `/api/letters/seal` and no Demo_Route; Try again and the backup-key fallback also use the Real_Routes; each of `cannot_lock`, `cancelled`, `failed` and `fallback_key` replaces the step content with no forbidden text and keeps "Press the seal" current.
       - _Requirements: 3.7, 3.11, 8.5_
-    - [ ] 6.4 Page, boundary and Test_Notice tests
+    - [x] 6.4 Page, boundary and Test_Notice tests
       - `src/app/seal/page.test.tsx`: `SceneShell` gets `variant="plain"`, `demo={false}`, `backdrop` and no `sound`; the off and empty-`RP_ID` branches render as before with no Live_Stepper. `seal-page-imports.test.ts`: no static value import (including `export … from` and relative paths) into the three modules. `test-notice-scan.test.ts`: no non-test file under `src/` holds the Test_Notice text, and `REAL_COPY` has no `testNotice` key.
       - _Requirements: 3.13, 3.15, 4.8, 4.9, 7.6_
   - Earlier-spec tests changed or retired: expected `SealPage.test.tsx` "renders the /seal form outside the demo scope the two-column rule needs" and the Real_Mode case of "shows the PRF_Hint on the Write step", and `src/app/seal/page.test.tsx` "renders SealPage in real mode when REAL_SEALING is on" if it pins `SceneShell` props. Name each by file and title, with the Requirement 5.7 reason.
@@ -215,10 +215,10 @@ New copy is final as written in the design's new-copy table.
     2. `LandingHero` gains `realSealing` (default false). While true, render `<p className={styles.realSeal} data-real-seal=""><Link href="/seal" className={styles.realSealLink}>…</Link></p>` after `data-block="actions"` and before `data-block="seal"`, with no `data-cta` and no `cta`, `accent` or `outlined` class. `LandingHero` stays a server component.
     3. Add `.realSeal`, `.realSealLink`, `.realSealLink:focus-visible` and the phone rule as in the design. No class name contains "accent".
   - Acceptance:
-    - [ ] 7.1 Link, copy and CSS
+    - [x] 7.1 Link, copy and CSS
       - `landing/copy-tone.test.ts` passes with the new string; a CSS test checks `min-height` and `min-width` of `2.75rem`, `color: var(--text)`, no fill or border, the `3px solid var(--accent)` focus outline with an offset, the phone `order: 1`, and `#f5f3ff` on `#0b0912` above 4.5:1.
       - _Requirements: 6.2, 6.5, 6.6, 6.7, 6.8_
-    - [ ] 7.2 Write property test for the landing hero
+    - [x] 7.2 Write property test for the landing hero
       - **Property 7: The landing hero keeps two CTAs and shows the real link only while on**
       - **Validates: Requirements 6.2, 6.3, 6.4, 6.5, 8.6**
   - Earlier-spec tests changed or retired: none expected; name any.
@@ -233,7 +233,7 @@ New copy is final as written in the design's new-copy table.
   - Steps:
     1. In the server page, call `realSealingOn()` inside the request render (the page stays `force-dynamic`) and pass `realSealing` to `LandingHero`. No `"use client"` is added.
   - Acceptance:
-    - [ ] 8.1 Landing_Page wiring and tests
+    - [x] 8.1 Landing_Page wiring and tests
       - `page.test.tsx` renders `/` with `REAL_SEALING` set to `on` and then `off` in the same file with no module reload: one Real_Seal_Link between the actions and seal blocks with no `data-cta` in the first case, none and no `LANDING_COPY.realSealLink` text in the second, at most two `data-cta` links in both. The scan test finds no `"use client"` module that imports `@/lib/feature-flags`.
       - _Requirements: 6.1, 6.3, 6.4, 6.9, 8.6_
   - Earlier-spec tests changed or retired: none expected; name any.
@@ -253,10 +253,10 @@ New copy is final as written in the design's new-copy table.
     6. Check the boundaries: `git diff --name-only 3bee3055 HEAD -- src/app/api src/lib/crypto src/lib/seal-format src/lib/letter-store src/lib/db drizzle deploy/helm .env.example package-lock.json` is empty, and `git diff 3bee3055 HEAD -- package.json` shows no `dependencies` or `devDependencies` change.
     7. In a commit message body, list every shot file under `qa-shots/real-walk/`, pair each `/seal` Write_Step and Seal_Step shot with the `/demo/live` shot of the same step and size, list the Keep_Step shots on their own, and under each pair list every visible difference other than those Requirement 4 allows, or "none".
   - Acceptance:
-    - [ ] 9.1 Real walk and landing check
+    - [x] 9.1 Real walk and landing check
       - `WALK=1` run passes; record the run in a commit message body.
       - _Requirements: 3.4, 3.9, 3.10, 3.11, 6.6_
-    - [ ] 9.2 Test run, check, boundaries, QA_Shots and the comparison
+    - [ ] 9.2 Test run, check, boundaries, QA_Shots and the comparison **Not done:** In #675 `bash scripts/check.sh` exited 1, which fails Requirement 8.8, and the two Seal_Step-with-date shots were not compared with their `/demo/live` pair as Requirement 8.10 asks.
       - _Requirements: 7.1, 7.2, 7.5, 8.7, 8.8, 8.9, 8.10_
   - Earlier-spec tests changed or retired: none expected; name any.
   - Validation: `bash scripts/check.sh`.
@@ -272,7 +272,7 @@ New copy is final as written in the design's new-copy table.
     4. Read task 9's commit message body on `main` (`git log`) and confirm it lists the 12 QA_Shots, pairs each `/seal` Write_Step and Seal_Step shot with its `/demo/live` shot, and states the differences or "none" under each pair.
     5. The commit body states the full `main` SHA and every result. If a check fails, state the failure: the check, the command, the expected and the found result. Make no fix in this task.
   - Acceptance:
-    - [ ] 10.1 Suite, check, goldens, boundaries and the QA_Shots comparison on one commit
+    - [x] 10.1 Suite, check, goldens, boundaries and the QA_Shots comparison on one commit
       - _Requirements: 5.1, 5.3, 7.1, 7.2, 7.5, 8.7, 8.8, 8.9, 8.10_
 
 ## Notes
