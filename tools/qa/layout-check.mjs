@@ -2021,7 +2021,8 @@ async function driveWaitSimulated(page) {
 }
 
 async function walkWaitPath(browser, ctx, path) {
-  ctx.rep.log(`UQ1, CT1 and SF1 on the Wait step at ${ctx.size} through ${path.label}`);
+  const header = `UQ1, CT1 and SF1 on the Wait step at ${ctx.size}`;
+  ctx.rep.log(path.passkey && path.label === WAIT_PATHS[0].label ? header : `${header} through ${path.label}`);
   const context = await browser.newContext({ viewport: { width: ctx.w, height: ctx.h }, reducedMotion: "reduce" });
   try {
     const page = await newPage(context);
