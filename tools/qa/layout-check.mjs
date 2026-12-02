@@ -417,7 +417,9 @@ const SPEC09_CHECKS = ["BO1", "BC1", "RS1", "GZ1", "FV1", "CTA1", "DX1", "HW1", 
 const SPEC10_CHECKS = ["TK1", "SI1", "GT1", "FC1", "ET1", "SG1", "AL1", "CF1", "FP1"];
 const REQUIRABLE_CHECKS = [...SPEC09_CHECKS, ...SPEC10_CHECKS];
 const TK1_AXIS_TOL_PX = 0.5;
-const TK1_LABEL_GAP_MAX_PX = 8;
+// The label gap TK1 measures: the tick-to-label distance and the minimum gap between
+// two labels in the same band. Same 12 px as RF1_LABEL_GAP_PX (defined later in this file).
+const TK1_LABEL_GAP_MAX_PX = 12;
 const SI1_ITEMS = 4;
 const SI1_LINES_PHONE_MAX = 2;
 const SG1_GAP_MAX_PX = 24;
@@ -741,8 +743,9 @@ const B1_READ = () => {
   return { missing: false, entries: entries.length, measured, outside };
 };
 
-// L1 (R5.3, R27.5): pairwise overlap of Number_Line labels, per entry.
-const L1_READ = () => {
+// L1 (R5.3, R27.5): pairwise overlap of Number_Line labels, per entry, and the
+// horizontal gap between labels in the same band (minGap px, RF1 12 px).
+const L1_READ = (minGap) => {
   const labels = [...document.querySelectorAll("[data-line-label]")];
   if (!labels.length) return { missing: true };
   const groups = new Map();
@@ -764,6 +767,11 @@ const L1_READ = () => {
         const area = Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
         worst = Math.max(worst, area);
         if (area > 0) overlaps.push(`entry ${g}: ${na} and ${nb} overlap ${area.toFixed(1)} px²`);
+        else {
+          const sameBand = a.top < b.bottom && b.top < a.bottom;
+          const hGap = Math.max(b.left - a.right, a.left - b.right);
+          if (sameBand && hGap < minGap) overlaps.push(`entry ${g}: ${na} and ${nb} are ${hGap.toFixed(1)} px apart, want ${minGap} px`);
+        }
       }
     }
   }
@@ -1100,10 +1108,9 @@ const RC1_READ = () => {
 // the element it measures is not on this build, so the runner prints a note.
 // ---------------------------------------------------------------------------
 // TK1 (X1): every Number_Line tick hangs from its axis and reaches its label.
-const TK1_READ = () => {
+const TK1_READ = (minGap) => {
   const axes = [...document.querySelectorAll("[data-line-axis]")];
   if (!axes.length) return { missing: true };
-  const meets = (a, b) => a.right - b.left > 0.5 && b.right - a.left > 0.5 && a.bottom - b.top > 0.5 && b.bottom - a.top > 0.5;
   const ticks = [];
   const overlaps = [];
   for (const axis of axes) {
@@ -1127,7 +1134,11 @@ const TK1_READ = () => {
     }
     for (let i = 0; i < labels.length; i += 1) {
       for (let j = i + 1; j < labels.length; j += 1) {
-        if (meets(labels[i].r, labels[j].r)) overlaps.push(`${labels[i].el.textContent.trim().slice(0, 20)} / ${labels[j].el.textContent.trim().slice(0, 20)}`);
+        const a = labels[i].r;
+        const b = labels[j].r;
+        const sameBand = a.top < b.bottom && b.top < a.bottom;
+        const hGap = Math.max(b.left - a.right, a.left - b.right);
+        if (sameBand && hGap < minGap) overlaps.push(`${labels[i].el.textContent.trim().slice(0, 20)} / ${labels[j].el.textContent.trim().slice(0, 20)} ${hGap.toFixed(1)} px apart`);
       }
     }
   }
@@ -2189,12 +2200,12 @@ async function checkFigureBoxes(page, ctx) {
 
 async function checkLineLabels(page, ctx) {
   await page.evaluate(() => document.fonts.ready.then(() => true));
-  const r = await page.evaluate(L1_READ);
+  const r = await page.evaluate(L1_READ, RF1_LABEL_GAP_PX);
   if (r.missing) {
     ctx.rep.add("note", "L1", "not on this build: no [data-line-label] elements", "line-labels");
     return;
   }
-  const detail = `labels=${r.labels} worst=${r.worst.toFixed(1)}px²${r.overlaps.length ? ` (${r.overlaps.slice(0, 3).join("; ")})` : ""} threshold=0px²`;
+  const detail = `labels=${r.labels} worst=${r.worst.toFixed(1)}px²${r.overlaps.length ? ` (${r.overlaps.slice(0, 3).join("; ")})` : ""} threshold=0px² overlap and ${RF1_LABEL_GAP_PX}px gap between labels in one band`;
   ctx.rep.add(r.overlaps.length ? "blocker" : "ok", "L1", detail, "line-labels");
 }
 
@@ -2762,7 +2773,7 @@ async function checkReceiptsInView(page, ctx) {
 // element is not on this build prints a note.
 // ---------------------------------------------------------------------------
 async function checkTickOnAxis(page, ctx) {
-  const r = await page.evaluate(TK1_READ);
+  const r = await page.evaluate(TK1_READ, TK1_LABEL_GAP_MAX_PX);
   if (r.missing) {
     report(ctx, result("TK1", "tick-on-axis", "missing", "not on this build: no [data-line-axis] with [data-line-tick]"));
     return;
@@ -2773,7 +2784,7 @@ async function checkTickOnAxis(page, ctx) {
   const worstGap = Math.max(...r.ticks.map((t) => (t.gap === null ? Infinity : t.gap)));
   const list = (ts) => ts.slice(0, 4).map((t) => `${t.kind} dTop=${t.dTop.toFixed(1)} gap=${t.gap === null ? "no label" : t.gap.toFixed(1)}`).join("; ");
   const bad = off.length || far.length || r.overlaps.length;
-  report(ctx, result("TK1", "tick-on-axis", bad ? "fail" : "pass", `axes=${r.axes} ticks=${r.ticks.length} worstTopOffset=${worstTop.toFixed(1)}px worstLabelGap=${Number.isFinite(worstGap) ? worstGap.toFixed(1) : "no label"}px labelOverlaps=${r.overlaps.length}${bad ? ` (${[list([...off, ...far]), ...r.overlaps.slice(0, 2)].filter(Boolean).join("; ")})` : ""} threshold=top offset 0±${TK1_AXIS_TOL_PX}px, label gap<=${TK1_LABEL_GAP_MAX_PX}px, no label overlap`));
+  report(ctx, result("TK1", "tick-on-axis", bad ? "fail" : "pass", `axes=${r.axes} ticks=${r.ticks.length} worstTopOffset=${worstTop.toFixed(1)}px worstLabelGap=${Number.isFinite(worstGap) ? worstGap.toFixed(1) : "no label"}px labelOverlaps=${r.overlaps.length}${bad ? ` (${[list([...off, ...far]), ...r.overlaps.slice(0, 2)].filter(Boolean).join("; ")})` : ""} threshold=top offset 0±${TK1_AXIS_TOL_PX}px, label gap<=${TK1_LABEL_GAP_MAX_PX}px, labels in one band at least ${TK1_LABEL_GAP_MAX_PX}px apart`));
 }
 // SI1 reads the indicator with the page at the top, where it is drawn, then restores the scroll.
 async function checkStepFit(page, ctx) {
