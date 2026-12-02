@@ -77,7 +77,7 @@ import type { EnvelopePersona } from "@/components/ceremony/envelope/Envelope";
 import { Envelope } from "@/components/ceremony/envelope/Envelope";
 import heldStyles from "@/components/ceremony/scene/scene.module.css";
 import { useSealBreak, type SealController } from "@/components/ceremony/seal/useSealBreak";
-import { DemoLabel } from "@/components/demo/DemoLabel";
+import { DemoChipReportContext } from "@/components/ceremony/scene/DemoChipContext";
 import { browserTimeZone } from "@/components/ui/letter-date";
 import { useOpeningFlow } from "./useOpeningFlow";
 import { onceOnly, type AuthenticatorPort } from "@/components/live/unlock";
@@ -288,6 +288,15 @@ export function OpeningFlow({
   // An embedded flow is the Live_Reveal inside the stepper (spec X2).
   const isEmbedded = embedded !== undefined;
 
+  // A live demo letter turns the Top_Bar's Demo chip on once its header says so
+  // (spec 15, A3). An embedded flow never reports: the stepper card shows the
+  // demo label. A real letter never reports, so its page shows no chip.
+  const reportDemoChip = useContext(DemoChipReportContext);
+  const showsDemoChip = flow.live?.demo === true && !isEmbedded;
+  useEffect(() => {
+    if (showsDemoChip) reportDemoChip?.(true);
+  }, [showsDemoChip, reportDemoChip]);
+
   // Reports each phase to the embedding stepper. The latest callback is read
   // through a ref, so the effect runs only when the phase changes.
   const onPhaseRef = useRef(embedded?.onPhase);
@@ -366,7 +375,6 @@ export function OpeningFlow({
           }
           controls={isEmbedded || mode === "live" ? "host" : "topbar"}
         >
-          {flow.live?.demo === true && embedded === undefined ? <DemoLabel /> : null}
           {mode === "persona" ? (
             <SceneBackdrop
               dimmed={state.tag === "reveal" && state.stage >= 2}

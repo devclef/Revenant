@@ -21,6 +21,7 @@ import { SoundEnabledContext } from "../sound/SoundEnabledContext";
 import { soundCues } from "../sound/cues";
 import { useCallback, useState, type ReactNode } from "react";
 import { SoundSlotContext } from "./SoundSlotContext";
+import { DemoChipContext, DemoChipReportContext } from "./DemoChipContext";
 
 import styles from "./scene.module.css";
 import "./tokens.css";
@@ -105,6 +106,10 @@ function SceneFrame(props: SceneShellProps) {
         ? { enabled: soundOn, onChange: onSoundChange, reserved: !soundSlotReady }
         : undefined;
 
+  // Set by a child (the live Opening_Flow of a demo letter) to show the Demo
+  // chip in the Top_Bar. Off until a child reports it.
+  const [demoChipOn, setDemoChipOn] = useState(false);
+
   // The current Stage of the persona page's Ceremony region, reported up by
   // CeremonyRegion through StageReportContext. The Top_Bar reads it to show the
   // persona notice after `recall`. Undefined until the region has reported.
@@ -133,6 +138,8 @@ function SceneFrame(props: SceneShellProps) {
   return (
     <SoundSlotContext.Provider value={reportSoundSlot}>
     <SoundEnabledContext.Provider value={soundOn}>
+    <DemoChipReportContext.Provider value={setDemoChipOn}>
+    <DemoChipContext.Provider value={demoChipOn}>
     <StageReportContext.Provider
       value={props.variant === "persona" ? setTopBarStage : null}
     >
@@ -180,6 +187,8 @@ function SceneFrame(props: SceneShellProps) {
     </div>
     </PersonaStageContext.Provider>
     </StageReportContext.Provider>
+    </DemoChipContext.Provider>
+    </DemoChipReportContext.Provider>
     </SoundEnabledContext.Provider>
     </SoundSlotContext.Provider>
   );
