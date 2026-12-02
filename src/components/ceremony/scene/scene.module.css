@@ -307,6 +307,8 @@
   }
 
   .controls {
+    order: 2;
+    margin-left: auto;
     flex-wrap: nowrap;
     gap: 0.35rem;
   }
