@@ -3,12 +3,49 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { CEREMONY_COPY } from "@/components/ceremony/copy";
+import { DemoChipReportContext } from "@/components/ceremony/scene/DemoChipContext";
 import { LIVE_COPY } from "@/components/live/copy";
 import { OpeningFlow } from "@/components/reveal/OpeningFlow";
 import { REVEAL_COPY } from "@/components/reveal/copy";
 import { RETIRED_LETTER_IDS } from "@/lib/personas";
+
+// The effect toggle and the flow override are off unless a test turns them on.
+// With both off, the real React effect and the real opening hook run, so the
+// other tests in this file see the same behaviour as before.
+const flow = vi.hoisted(() => ({
+  effects: false,
+  override: undefined as Record<string, unknown> | undefined,
+}));
+
+vi.mock("react", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("react")>();
+  return {
+    ...actual,
+    useEffect: (effect: () => void | (() => void), deps?: unknown[]) => {
+      if (flow.effects) {
+        // Runs the effect during this static render, so the demo chip report
+        // is observable without a browser.
+        effect();
+        return;
+      }
+      actual.useEffect(effect, deps);
+    },
+  };
+});
+
+vi.mock("@/components/reveal/useOpeningFlow", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/components/reveal/useOpeningFlow")>();
+  return {
+    ...actual,
+    useOpeningFlow: (...args: Parameters<typeof actual.useOpeningFlow>) =>
+      (flow.override ?? actual.useOpeningFlow(...args)) as ReturnType<
+        typeof actual.useOpeningFlow
+      >,
+  };
+});
 
 /**
  * Tests for the Letter_Page server component at `/l/[id]` (spec 06 task 8,
@@ -85,11 +122,107 @@ describe("/l/[id] page", () => {
     expect(markup).not.toContain("Sealed for the demo on");
   });
 
+  it("puts Motion_Control inside the Top_Bar on the letter page", async () => {
+    const element = await LetterPage({
+      params: Promise.resolve({ id: VALID_ID }),
+    });
+    const markup = renderToStaticMarkup(element);
+    const header = markup.match(/<header[\s\S]*?<\/header>/)?.[0] ?? "";
+    expect(header).toContain("data-topbar");
+    expect(header).toMatch(/data-topbar-slot="calm"/);
+    expect(header).toContain(CEREMONY_COPY.calmOn);
+  });
+
+  it("renders no Calm control inside the live region (controls=host)", () => {
+    const markup = renderToStaticMarkup(
+      createElement(OpeningFlow, {
+        letterId: VALID_ID,
+        personaName: LIVE_COPY.regionLabel,
+        mode: "live",
+      }),
+    );
+    expect(markup).toContain('data-ceremony="');
+    expect(markup).not.toContain(CEREMONY_COPY.calmOn);
+    expect(markup).not.toContain(CEREMONY_COPY.calmOff);
+  });
+
+  it("shows no Demo chip in the Top_Bar for a real letter's page", async () => {
+    const element = await LetterPage({
+      params: Promise.resolve({ id: VALID_ID }),
+    });
+    const markup = renderToStaticMarkup(element);
+    const header = markup.match(/<header[\s\S]*?<\/header>/)?.[0] ?? "";
+    expect(header).not.toMatch(/data-topbar-slot="chip"/);
+    expect(markup).not.toContain("data-demo-label");
+  });
+
+  it("shows exactly one Step_Track named Unlock, Remember and Receipts", () => {
+    const markup = renderToStaticMarkup(
+      createElement(OpeningFlow, {
+        letterId: VALID_ID,
+        personaName: LIVE_COPY.regionLabel,
+        mode: "live",
+      }),
+    );
+    expect(markup.match(/data-step-track/g)?.length ?? 0).toBe(1);
+    for (const name of ["Unlock", "Remember", "Receipts"]) {
+      expect(markup).toContain(name);
+    }
+    expect(REVEAL_COPY.letterTrackSteps).toEqual(["Unlock", "Remember", "Receipts"]);
+  });
+
   it("imports no crypto module and no database module (R17.1)", () => {
     const source = readFileSync(resolve(here, "page.tsx"), "utf8");
     expect(source).not.toMatch(/@\/lib\/crypto/);
     expect(source).not.toMatch(/letter-store/);
     expect(source).not.toMatch(/@\/lib\/db/);
+  });
+});
+
+describe("/l/[id] live flow reports the Demo chip", () => {
+  beforeEach(() => {
+    flow.effects = true;
+  });
+  afterEach(() => {
+    flow.effects = false;
+    flow.override = undefined;
+  });
+
+  it("a live demo letter's flow sets the Demo chip once and draws no data-demo-label", () => {
+    flow.override = { state: { tag: "loading" }, live: { demo: true } };
+    const report = vi.fn();
+    const markup = renderToStaticMarkup(
+      createElement(
+        DemoChipReportContext.Provider,
+        { value: report },
+        createElement(OpeningFlow, {
+          letterId: VALID_ID,
+          personaName: LIVE_COPY.regionLabel,
+          mode: "live",
+        }),
+      ),
+    );
+    expect(report).toHaveBeenCalledWith(true);
+    expect(report).toHaveBeenCalledTimes(1);
+    expect(markup).not.toContain("data-demo-label");
+  });
+
+  it("a real letter's flow sets nothing", () => {
+    flow.override = { state: { tag: "loading" }, live: { demo: false } };
+    const report = vi.fn();
+    const markup = renderToStaticMarkup(
+      createElement(
+        DemoChipReportContext.Provider,
+        { value: report },
+        createElement(OpeningFlow, {
+          letterId: VALID_ID,
+          personaName: LIVE_COPY.regionLabel,
+          mode: "live",
+        }),
+      ),
+    );
+    expect(report).not.toHaveBeenCalled();
+    expect(markup).not.toContain("data-demo-label");
   });
 });
 

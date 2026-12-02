@@ -18,7 +18,7 @@ import { RETIRED_LETTER_IDS } from "@/lib/personas";
  * R17.4, R17.11, R17.13). The hook is mocked, so each `FlowState` is rendered
  * without effects or network. The fetch guard fails any call during render.
  *
- * Covered: the Demo label first for a demo letter, the key step only in
+ * Covered: no Demo label drawn by the flow for a demo letter, the key step only in
  * `awaiting_key`, the verifying scene in `unlocking`, the still-sealed view for
  * a live letter with the precise countdown, and that a persona route shows no
  * passkey control.
@@ -122,15 +122,11 @@ describe("OpeningFlow live mode: options to the hook", () => {
 });
 
 describe("OpeningFlow live mode: the Demo label", () => {
-  it("shows the Demo label first for a demo letter (R17.11)", () => {
+  it("draws no Demo label of its own for a demo letter; the Top_Bar chip carries it (spec 15 A3)", () => {
+    // The chip is reported to the Scene by OpeningFlow.demo-chip.test.tsx.
     const markup = renderLive({ tag: "loading" }, { demo: true });
-    const label = markup.indexOf(esc(DEMO_COPY.demoLabel));
-    // The emerging line now also sits in the Stage's live region, which renders
-    // before the view. The view's own statement is the last occurrence.
-    const firstView = markup.lastIndexOf(esc(REVEAL_COPY.loading));
-    expect(label).toBeGreaterThan(-1);
-    expect(firstView).toBeGreaterThan(-1);
-    expect(label).toBeLessThan(firstView);
+    expect(markup).not.toContain("data-demo-label");
+    expect(markup).toContain(esc(REVEAL_COPY.loading));
   });
 
   it("shows no Demo label for a real letter", () => {
