@@ -745,7 +745,7 @@ const B1_READ = () => {
 
 // L1 (R5.3, R27.5): pairwise overlap of Number_Line labels, per entry, and the
 // horizontal gap between labels in the same band (minGap px, RF1 12 px).
-const L1_READ = (minGap) => {
+export const L1_READ = (minGap) => {
   const labels = [...document.querySelectorAll("[data-line-label]")];
   if (!labels.length) return { missing: true };
   const groups = new Map();
@@ -1108,7 +1108,7 @@ const RC1_READ = () => {
 // the element it measures is not on this build, so the runner prints a note.
 // ---------------------------------------------------------------------------
 // TK1 (X1): every Number_Line tick hangs from its axis and reaches its label.
-const TK1_READ = (minGap) => {
+export const TK1_READ = (minGap) => {
   const axes = [...document.querySelectorAll("[data-line-axis]")];
   if (!axes.length) return { missing: true };
   const ticks = [];
