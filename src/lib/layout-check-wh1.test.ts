@@ -1,5 +1,9 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { wh1Failures } from "../../tools/qa/layout-rules-17.mjs";
+
+const source = readFileSync(resolve(__dirname, "../../tools/qa/layout-check.mjs"), "utf8");
 
 // WH1 on the Wait step (GitHub issue #712). The fixtures call wh1Failures, the pure check the walk
 // uses on the reading from readWh1Reading. An empty failure list is recorded as PASS and any
@@ -42,5 +46,24 @@ describe("WH1 on the Wait step", () => {
       h2Before: null,
     };
     expect(verdictOf(wh1Failures(reading))).toBe("PASS");
+  });
+
+  it("runs WH1 on the three Wait paths at 1440x900 and 390x844", () => {
+    const sizes = /export const WAIT_RULE_SIZES = (\[[^\]]*\]);/.exec(source);
+    expect(sizes?.[1]).toBe('["1440x900", "390x844"]');
+
+    const paths = /const WAIT_PATHS = \[([\s\S]*?)\n\];/.exec(source);
+    expect(paths).not.toBeNull();
+    const entries = paths![1].split("\n").filter((line) => line.includes("drive:"));
+    expect(entries).toHaveLength(3);
+
+    const walk = /async function walkWaitPath\([\s\S]*?\n}\n/.exec(source);
+    expect(walk).not.toBeNull();
+    expect(walk![0]).toContain("readWh1Reading(page)");
+    expect(walk![0]).toContain("wh1Failures(");
+    expect(walk![0]).toContain('ctx.rep.add("blocker", "WH1"');
+
+    const run = /async function checkWaitRules\([\s\S]*?\n}\n/.exec(source);
+    expect(run![0]).toContain("for (const path of WAIT_PATHS) await walkWaitPath(browser, ctx, path);");
   });
 });
