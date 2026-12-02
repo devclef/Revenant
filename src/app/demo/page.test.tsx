@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DEMO_COPY } from "@/components/demo/copy";
 import { SCENE_COPY } from "@/components/ceremony/scene/copy";
-import { SceneShell } from "@/components/ceremony/scene/SceneShell";
+import { SceneShell, type SceneShellProps } from "@/components/ceremony/scene/SceneShell";
 
 // Each card is a next/link, which reads the app router. The router is
 // stubbed here.
@@ -87,12 +87,12 @@ describe("Demo_Index page markup", () => {
   });
 
   it("has no Demo chip on a page that opts out (demo={false}), such as /seal and /l/[id]", () => {
-    const html = renderToStaticMarkup(
-      createElement(
-        SceneShell,
-        { variant: "plain", demo: false, children: createElement("p", null, "content") },
-      ),
-    );
+    const props: SceneShellProps = {
+      variant: "plain",
+      demo: false,
+      children: createElement("p", null, "content"),
+    };
+    const html = renderToStaticMarkup(createElement(SceneShell, props));
     expect(html).not.toContain('data-topbar-slot="chip"');
     expect(html).not.toContain(`>${SCENE_COPY.demoChip}<`);
   });
