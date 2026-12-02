@@ -10,6 +10,7 @@ const hashArb = fc
   })
   .map((chars) => chars.join(""));
 
+// Feature: 08-judge-polish, Property 4: Fingerprint round trip
 describe("parseFingerprint(formatFingerprint(h)) round trip", () => {
   // Property 4: for every valid hash, parsing the formatted fingerprint gives
   // back the original hash.

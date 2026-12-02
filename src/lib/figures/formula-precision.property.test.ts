@@ -107,6 +107,7 @@ function absolute(d: Decimal): Decimal {
   return d.int < 0n ? { int: -d.int, scale: d.scale } : d;
 }
 
+// Feature: 16-remember-first, Property 5: Formula inputs keep the published decimals
 describe("Property 5: formulaInput keeps the stored value at full precision", () => {
   it("keeps the published decimals and every stored digit", () => {
     fc.assert(
@@ -143,6 +144,7 @@ describe("Property 5: formulaInput keeps the stored value at full precision", ()
   });
 });
 
+// Feature: 16-remember-first, Property 6: Display precision never changes a result
 describe("Property 6: display rounding never changes the change calculation", () => {
   it("computes the same difference and direction whatever the display decimals", () => {
     fc.assert(

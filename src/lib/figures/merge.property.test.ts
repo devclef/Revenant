@@ -105,6 +105,7 @@ function totalFigures(set: LoadedFigures): number {
 
 // --- Property 8 --------------------------------------------------------------
 
+// Feature: 04-real-figures, Property 8: The merged set keeps every figure and every lookup
 describe("Property 8: merged set keeps every figure and lookup from both inputs", () => {
   it("keeps every lookup ID from both inputs, with the same series objects", () => {
     fc.assert(

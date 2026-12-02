@@ -36,6 +36,7 @@ describe("uqFailures (UQ1: one Demo label and one wax seal)", () => {
   });
 });
 
+// Feature: 17-screen-layout-fixes, Property 1: Bug Condition - Screens render without the seven layout defects
 describe("property: UQ1 passes exactly when both counts are 1", () => {
   const count = fc.integer({ min: 0, max: 6 });
 

@@ -140,6 +140,7 @@ describe("Sweden and SEK guard on the file-mode body (R23.1)", () => {
   });
 });
 
+// Feature: 08-judge-polish, Property 23: The Figures_API lists every series with its latest figure and Last_Success_Time
 describe("Property 23 (file-mode part): the Figures_API lists every series with its latest figure", () => {
   const metricIds = CATALOGUE.map((c) => c.metric.id);
 

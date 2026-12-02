@@ -59,6 +59,7 @@ const positiveIntArb = fc.bigInt({
   max: BigInt(10) ** BigInt(12),
 });
 
+// Feature: 10-own-questions, Property 14: The Spread_Rule classifier is exact
 describe("classifyCandidate (Property 14)", () => {
   it("matches the rational reference for any candidate and positive Then_Value", () => {
     fc.assert(

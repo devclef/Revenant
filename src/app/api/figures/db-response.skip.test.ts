@@ -174,6 +174,7 @@ const figureArb: fc.Arbitrary<FigureV1> = fc.record({
   source_url: fc.constant(FAKE_SOURCE_URL),
 }) as fc.Arbitrary<FigureV1>;
 
+// Feature: 11-any-letter, Property 3: Invalid stored rows are skipped, not fatal
 describe("Property 3: invalid stored rows are skipped and logged once per metric", () => {
   let errorSpy: MockInstance<(...data: unknown[]) => void>;
 
@@ -218,6 +219,7 @@ describe("Property 3: invalid stored rows are skipped and logged once per metric
     );
   });
 
+  // Feature: 11-any-letter, Property 1: The Fallback_Response copies bundled figures and invents nothing
   it("chooseFigure returns the stored figure first, then the bundled one, then null", () => {
     fc.assert(
       fc.property(

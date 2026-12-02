@@ -275,6 +275,7 @@ const mutationArb = fc.integer({ min: 0, max: mutations.length - 1 });
 
 // --- Property 13 -------------------------------------------------------------
 
+// Feature: 03-persona-demo, Property 13: Persona_List validation names the persona and the field
 describe("Property 13: Persona_List validation names the persona and the field", () => {
   it("the unmutated generated list always passes", () => {
     fc.assert(

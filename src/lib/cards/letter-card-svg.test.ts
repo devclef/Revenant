@@ -84,6 +84,7 @@ describe("escapeXml", () => {
 // card SVG and the opening Fingerprint block format the hash through the one
 // `formatFingerprint` module, so for any valid hash the groups the card draws
 // equal the groups the Reveal shows.
+// Feature: 08-judge-polish, Property 16: The card and the Reveal show the same Fingerprint
 describe("Property 16: the card Fingerprint equals the Reveal Fingerprint", () => {
   it("draws the same 16 groups the Reveal shows for the same hash", () => {
     fc.assert(

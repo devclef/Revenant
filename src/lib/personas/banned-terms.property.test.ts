@@ -121,6 +121,7 @@ function newlinesIn(text: string): number {
   return text.split("\n").length;
 }
 
+// Feature: 18-persona-dates, Property 6: Banned terms match by their rule
 describe("Property 6: banned terms match by their rule", () => {
   it("finds every entry at a word start, as written, with its line", () => {
     fc.assert(

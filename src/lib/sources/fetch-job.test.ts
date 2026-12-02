@@ -405,6 +405,7 @@ const pointsArb: fc.Arbitrary<Point[]> = fc
 const seriesSetArb = fc.array(pointsArb, { minLength: IDS.length, maxLength: IDS.length });
 const minuteArb = fc.integer({ min: 0, max: 59 }).map((m) => `2026-11-02T10:${String(m).padStart(2, "0")}:00Z`);
 
+// Feature: 08-judge-polish, Property 20: The Fetch_Job stores what the source published, with full provenance
 describe("Property 20: the Fetch_Job stores what the source published, with full provenance", () => {
   it("every stored row equals the source value, provenance and download time", async () => {
     await fc.assert(
@@ -446,6 +447,7 @@ describe("Property 20: the Fetch_Job stores what the source published, with full
 
 // --- Property 21 -------------------------------------------------------------
 
+// Feature: 08-judge-polish, Property 21: Re-running the Fetch_Job adds zero rows, and a changed value adds one Revision_Row
 describe("Property 21: re-running adds zero rows; a changed value adds one Revision_Row", () => {
   it("same results add nothing, a changed value adds one revision, and earlier rows never change", async () => {
     await fc.assert(
@@ -526,6 +528,7 @@ const KINDS: Kind[] = ["ok", "no_new_period", "network", "timeout", "http", "par
 const FAILING: Kind[] = ["network", "timeout", "http", "parse", "empty", "malformed", "db_write"];
 const NEW_PERIOD = "2026-11-02";
 
+// Feature: 08-judge-polish, Property 22: Exit status and isolation per series
 describe("Property 22: exit status and isolation per series", () => {
   it("attempts every series once, stores only successful results, and exits 1 exactly when a series failed", async () => {
     await fc.assert(

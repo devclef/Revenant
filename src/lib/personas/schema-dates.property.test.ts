@@ -168,6 +168,7 @@ function issuesFor(raw: unknown): z.core.$ZodIssue[] {
 
 // --- Property 10 -------------------------------------------------------------
 
+// Feature: 18-persona-dates, Property 10: Invalid persona dates are rejected with the key and field
 describe("Property 10: invalid persona dates are rejected with the persona key and field", () => {
   it("the unmutated generated list always passes", () => {
     fc.assert(

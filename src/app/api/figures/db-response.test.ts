@@ -231,6 +231,7 @@ function buildRuns(specs: readonly RunSpec[]): RunFixture[] {
 
 // --- Property 23 (database part) ---------------------------------------------
 
+// Feature: 08-judge-polish, Property 23: The Figures_API lists every series with its latest figure and Last_Success_Time
 describe("Property 23 (database part): the Figures_API lists every series with its latest figure and Last_Success_Time", () => {
   it("holds for any stored rows, revision rows and run rows", async () => {
     await fc.assert(

@@ -90,6 +90,7 @@ const serverSecretArb = fc
   .uint8Array({ minLength: 32, maxLength: 32 })
   .map((bytes) => new Uint8Array(bytes));
 
+// Feature: 02-sealed-letters, Property 19: Store rejects mismatched hashes before touching the database
 describe("storePersonaLetter — hash mismatch (Property 19)", () => {
   beforeEach(() => {
     transactionSpy.mockClear();

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import fc from "fast-check";
 import { CW1_INSET_PX, CW1_SIZES, cwFailures } from "../../tools/qa/layout-rules-17.mjs";
 
+// Feature: 17-screen-layout-fixes, Property 1: Bug Condition - Screens render without the seven layout defects
 describe("CW1 minimum content width", () => {
   it("fails a 390 px viewport with a 179.4 px content column (minimum 342)", () => {
     const failures = cwFailures({ width: 179.4, viewport: 390 });

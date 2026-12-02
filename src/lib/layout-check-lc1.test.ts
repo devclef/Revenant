@@ -26,6 +26,7 @@ const SEAL_FAILING = sealAt(134);
 // Passing reading: the Seal group starts 48 px right, with its top inside the column span.
 const SEAL_PASSING = sealAt(48, 200);
 
+// Feature: 17-screen-layout-fixes, Property 1: Bug Condition - Screens render without the seven layout defects
 describe("LC1 Seal group sits near the figures column", () => {
   it("fails a 134 px gap", () => {
     const failures = lcFailures({ figures: FIGURES, sealGroup: SEAL_FAILING });
@@ -113,6 +114,7 @@ describe("GO1 text clear of the Soil strip", () => {
 // Tightening after spec 17 (Maya at 1440x900 on main). The Soil strip's box was
 // 40..488 x 419..545 on Break the seal, and the D7 fix moved lines off it but left
 // them touching it. A line that only touches the box sits on the drawn crest.
+// Feature: 17-screen-layout-fixes, Property 1: Bug Condition - Screens render without the seven layout defects
 describe("GO1 Soil clearance", () => {
   const line = (top: number, bottom: number): Rect => ({ left: 60, top, right: 226, bottom });
   const read = (rect: Rect) =>
@@ -165,6 +167,7 @@ describe("LC1 on Break the seal reads the marks card", () => {
   });
 });
 
+// Feature: 17-screen-layout-fixes, Property 1: Bug Condition - Screens render without the seven layout defects
 describe("LC1 step track gap", () => {
   // Measured on main at 1440x900, Maya's Remember: the step track 60..564 x 186..221 and
   // "A letter from Maya" starting at y 221, so the labels touch the line under them.

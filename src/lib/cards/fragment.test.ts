@@ -21,6 +21,7 @@ const search = fc.option(
   { nil: "" },
 );
 
+// Feature: 06-lock-and-unlock, Property 22: The key fragment is read and removed without loss
 describe("readKeyFragment", () => {
   it("reads back a freshly generated backup key from its card fragment (Property 22)", () => {
     const card = formatBackupKey(generateBackupKey());
@@ -63,6 +64,7 @@ describe("readKeyFragment", () => {
   });
 });
 
+// Feature: 06-lock-and-unlock, Property 22: The key fragment is read and removed without loss
 describe("stripFragment", () => {
   it("keeps the pathname and search and drops the fragment", () => {
     fc.assert(

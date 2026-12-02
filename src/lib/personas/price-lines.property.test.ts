@@ -45,6 +45,7 @@ const dayArb = fc.integer({
   max: Date.UTC(2100, 11, 31),
 });
 
+// Feature: 18-persona-dates, Property 8: Week-of-month words follow the day ranges
 describe("Property 8: week-of-month words follow the day ranges", () => {
   it("names the month and the week ordinal of any real date", () => {
     fc.assert(
