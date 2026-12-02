@@ -144,7 +144,7 @@ Each task is one GitHub issue and one pull request for one role, inside that rol
   - Earlier-spec tests changed or retired: `topbar-phone-placement.test.ts` (controls first below 600 px), `src/app/demo/page.test.tsx` (no chip on `/demo`). Name any other.
   - Validation: `npx vitest run src/components/ceremony src/app/demo`, then the done check.
 
-- [ ] 5. Top_Bar on `/l/[id]`: Motion_Control and Demo_Chip in the bar (A3)
+- [x] 5. Top_Bar on `/l/[id]`: Motion_Control and Demo_Chip in the bar (A3)
   - Agent: `frontend-dev` · Depends on: 4 · Estimated size: M, ~400 changed lines
   - Follow 'Rules for every task' in tasks.md.
   - Scope: `src/app/l/[id]/page.tsx`, `src/components/reveal/OpeningFlow.tsx`, `src/components/ceremony/CeremonyRoot.tsx` (only the controls mode), `src/components/ceremony/scene/SceneShell.tsx`, `src/components/ceremony/scene/TopBar.tsx` (only reading the new chip context), and the tests named below.
@@ -154,10 +154,10 @@ Each task is one GitHub issue and one pull request for one role, inside that rol
     1. `/l/[id]` passes `controls="calm"`, so the Motion_Control and Skip render in the Top_Bar. The non-embedded live flow passes `controls="host"` to `CeremonyRoot` (not `topbar`, which would add the persona Step_Track).
     2. Add a Demo_Chip context in `SceneShell` (same pattern as `StageReportContext`). `OpeningFlow` sets it once the letter header says the letter is a live demo letter, and stops drawing its own `DemoLabel`. A real letter never sets it.
   - Acceptance:
-    - [ ] 5.1 Controls and chip in the bar on `/l/[id]`
+    - [x] 5.1 Controls and chip in the bar on `/l/[id]`
       - Render tests: `/l/[id]` markup has the Motion_Control inside `[data-topbar]`; no Calm desk button in the region; exactly one Step_Track, with the names Unlock · Remember · Receipts; a live demo letter's flow sets the chip and renders no `[data-demo-label]` of its own; a real letter's flow sets nothing. `CeremonyRoot` and `OpeningFlow` tests updated for the new mode.
       - _Requirements: 5.1, 5.3, 5.4, 5.6_
-    - [ ] 5.2 Walk
+    - [x] 5.2 Walk
       - `WALK=1` Live_Walk runs that open `/l/<id>` (`live-walk.test.ts` and `backup-only-walk.test.ts`) pass; list their result lines in a commit message body.
       - _Requirements: 2.4, 5.6_
   - Earlier-spec tests changed or retired: the `CeremonyRoot` and `OpeningFlow` tests that pin `region` mode on `/l/[id]`, `src/app/l/[id]/page.test.tsx`. Name each.
