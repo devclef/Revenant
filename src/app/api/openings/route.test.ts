@@ -595,3 +595,101 @@ describe("Property 18 — invalid opening bodies name the field and never echo i
     );
   });
 });
+
+// Budgets (spec 21, Part B; requirements 11.1 to 11.3). Each test resets the
+// openings limiter in beforeEach, so counts never leak between tests.
+describe("openings budgets", () => {
+  /** Headers that give the request its own Client_Key. */
+  function fromClient(n: number): Record<string, string> {
+    return { "X-Forwarded-For": `203.0.113.${n}` };
+  }
+
+  it("limits the 31st post in 10 minutes from one key and inserts nothing for it", async () => {
+    findLetterSpy.mockResolvedValue(openableRow({ kind: "persona" }));
+    insertOpeningSpy.mockResolvedValue(insertResult());
+    const headers = { "X-Forwarded-For": "198.51.100.7" };
+
+    for (let i = 0; i < 30; i++) {
+      const res = await POST(postJson(validBody(), headers));
+      expect(res.status).toBe(201);
+    }
+    insertOpeningSpy.mockClear();
+
+    const limited = await POST(postJson(validBody(), headers));
+    expect(limited.status).toBe(429);
+    expect(await bodyOf(limited)).toEqual({ error: "busy" });
+    expect(limited.headers.get("Retry-After")).toBe("600");
+    expect(insertOpeningSpy).not.toHaveBeenCalled();
+  });
+
+  it("limits the 11th record in an hour for one live letter", async () => {
+    findLetterSpy.mockResolvedValue(openableRow({ kind: "live" }));
+    insertOpeningSpy.mockResolvedValue(insertResult());
+
+    // Ten posts from ten different clients, so only the per-letter budget counts.
+    for (let i = 0; i < 10; i++) {
+      const res = await POST(postJson(validBody(), fromClient(10 + i)));
+      expect(res.status).toBe(201);
+    }
+    insertOpeningSpy.mockClear();
+
+    const limited = await POST(postJson(validBody(), fromClient(50)));
+    expect(limited.status).toBe(429);
+    expect(await bodyOf(limited)).toEqual({ error: "busy" });
+    expect(insertOpeningSpy).not.toHaveBeenCalled();
+  });
+
+  it("limits a persona letter once 8 MiB of ciphertext is recorded in 24 hours", async () => {
+    findLetterSpy.mockResolvedValue(openableRow({ kind: "persona" }));
+    insertOpeningSpy.mockResolvedValue(insertResult());
+    // 65,536 bytes per post. 128 posts make exactly 8 MiB.
+    const full = encodeBase64url(new Uint8Array(65_536).fill(1));
+
+    for (let i = 0; i < 128; i++) {
+      const res = await POST(
+        postJson(validBody({ ciphertext: full }), fromClient(i)),
+      );
+      expect(res.status).toBe(201);
+    }
+    insertOpeningSpy.mockClear();
+
+    const limited = await POST(
+      postJson(validBody({ ciphertext: full }), fromClient(200)),
+    );
+    expect(limited.status).toBe(429);
+    expect(await bodyOf(limited)).toEqual({ error: "busy" });
+    expect(insertOpeningSpy).not.toHaveBeenCalled();
+  });
+
+  it("does not count 404, 403 or 413 responses against any budget", async () => {
+    const headers = { "X-Forwarded-For": "198.51.100.9" };
+
+    // 40 unknown letters, 40 sealed letters and 40 oversized bodies. Together
+    // they exceed the 30-per-10-minutes client limit, so any one of them
+    // counted would limit the successful posts below.
+    findLetterSpy.mockResolvedValue(null);
+    for (let i = 0; i < 40; i++) {
+      expect((await POST(postJson(validBody(), headers))).status).toBe(404);
+    }
+
+    findLetterSpy.mockResolvedValue(sealedRow({ kind: "persona" }));
+    for (let i = 0; i < 40; i++) {
+      expect((await POST(postJson(validBody(), headers))).status).toBe(403);
+    }
+
+    for (let i = 0; i < 40; i++) {
+      const res = await POST(postJson("x".repeat(100_001), headers));
+      expect(res.status).toBe(413);
+    }
+
+    // The 30 successful posts that follow are all accepted.
+    findLetterSpy.mockResolvedValue(openableRow({ kind: "persona" }));
+    insertOpeningSpy.mockResolvedValue(insertResult());
+    for (let i = 0; i < 30; i++) {
+      expect((await POST(postJson(validBody(), headers))).status).toBe(201);
+    }
+
+    // Only those 30 counted, so the 31st is the first limited one.
+    expect((await POST(postJson(validBody(), headers))).status).toBe(429);
+  });
+});
