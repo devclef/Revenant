@@ -19,6 +19,12 @@
 import { createDraft } from "@/lib/letter-store/drafts";
 import { readRpId } from "@/lib/letter-store/config";
 import { BUSY, INTERNAL, NOT_CONFIGURED, json } from "@/lib/letter-store/http";
+import {
+  LIMITED_RESPONSE,
+  PREPARE_BUCKET,
+  clientKey,
+  limiter,
+} from "@/lib/letter-store/rate-limit";
 import { LetterStoreError } from "@/lib/letter-store/store";
 import { encodeBase64url } from "@/lib/seal-format";
 
@@ -33,15 +39,22 @@ export const runtime = "nodejs";
  * @param _request The incoming request. Its body is ignored and never read.
  * @returns A JSON response per the design Routes table.
  */
-// The request is accepted to match the route signature, and is never read.
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-export async function POST(_request: Request): Promise<Response> {
+// Only the headers are used, for the Client_Key. The body is never read.
+export async function POST(request: Request): Promise<Response> {
   if (readRpId() === null) {
     return json(503, NOT_CONFIGURED);
   }
 
+  // Client_Limit: a request with no proxy address skips the limit entirely.
+  const key = clientKey(request.headers);
+  if (key !== null && !limiter.allows(PREPARE_BUCKET, key, Date.now())) {
+    return json(429, LIMITED_RESPONSE.body, LIMITED_RESPONSE.headers);
+  }
+
   try {
     const draft = await createDraft();
+    // Only a successful draft counts against the limit.
+    if (key !== null) limiter.record(PREPARE_BUCKET, key, Date.now());
     return json(201, {
       letterId: draft.letterId,
       serverSecret: encodeBase64url(draft.serverSecret),
