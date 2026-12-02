@@ -1,4 +1,4 @@
-// Feature: 02-sealed-letters, Property 3: Header strictness.
+// Feature: 02-sealed-letters, Property 3: Header strictness
 //
 // Property 3: for any valid v1 header, every single mutation from the
 // design.md generator set is rejected by parseEnvelope, and the rejection

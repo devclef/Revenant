@@ -16,7 +16,7 @@ import {
   type Reading,
 } from "./recall-field";
 
-// Feature: 16-remember-first, Property 9: The number message waits for a check.
+// Feature: 16-remember-first, Property 9: The number message waits for a check
 // Validates: Requirements 11.1, 11.2, 11.3, 11.4, 11.5, 11.6
 //
 // The unreadable message shows only after a check (blur or Next attempt) has

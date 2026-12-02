@@ -1,4 +1,4 @@
-// Feature: 07-judge-journey, Property 2: Nothing depends on the distance between an answer and a figure
+// Feature: 07-judge-journey, Property 2: Nothing depends on the distance between an answer and a figure (fast-check)
 //
 // Two properties over random figure pairs, rendered with renderToStaticMarkup:
 //

@@ -452,7 +452,7 @@ const nonLetterId = fc
   .string()
   .filter((s) => !/^[A-Za-z0-9_-]{21}[AQgw]$/.test(s));
 
-// Feature: 02-sealed-letters, Property 16: the server clock alone decides
+// Feature: 02-sealed-letters, Property 16: The server clock decides the letter and secret responses
 // whether an opening is recorded; a client-supplied time is irrelevant, and
 // insertOpening runs only when dbNow>=opensAt.
 describe("Property 16 — the server clock decides POST /api/openings", () => {
@@ -501,7 +501,7 @@ describe("Property 16 — the server clock decides POST /api/openings", () => {
   });
 });
 
-// Feature: 02-sealed-letters, Property 17: malformed and unknown IDs are
+// Feature: 02-sealed-letters, Property 17: 404s are indistinguishable
 // indistinguishable — byte-identical 404 body and headers — and nothing is ever
 // stored.
 describe("Property 17 — 404s are indistinguishable on POST /api/openings", () => {
@@ -534,7 +534,7 @@ describe("Property 17 — 404s are indistinguishable on POST /api/openings", () 
   });
 });
 
-// Feature: 02-sealed-letters, Property 18: an invalid opening body is a 400
+// Feature: 02-sealed-letters, Property 18: Invalid opening bodies are rejected without echo
 // naming only the failing field, and the submitted value (a random marker)
 // never appears in the response. The letter is never looked up and nothing is
 // stored.

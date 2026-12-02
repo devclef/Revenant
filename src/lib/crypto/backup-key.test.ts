@@ -61,7 +61,7 @@ describe("generateBackupKey / formatBackupKey", () => {
   });
 });
 
-// Feature: 02-sealed-letters, Property 7: parse is the inverse of format, and
+// Feature: 02-sealed-letters, Property 7: Backup key round trip and normalisation
 // normalisation (case, hyphen/space handling, I/L->1, O->0) does not change the
 // parsed bytes.
 describe("Property 7: round trip and normalisation", () => {
@@ -149,7 +149,7 @@ describe("Property 7: round trip and normalisation", () => {
   });
 });
 
-// Feature: 02-sealed-letters, Property 8: the GF(32) checksum catches a single
+// Feature: 02-sealed-letters, Property 8: Checksum catches typos
 // substitution, an adjacent swap of two distinct characters, a wrong length and
 // an out-of-alphabet character. Every corruption returns mistyped_key.
 describe("Property 8: checksum and length detection", () => {
