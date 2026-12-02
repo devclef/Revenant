@@ -2022,7 +2022,8 @@ async function driveWaitSimulated(page) {
 }
 
 // WH1 (GitHub issue #712): reads the Wait step's heading structure and focus after arrival. Sends no
-// input. Returns the reading that wh1Failures judges. The step content is [data-card="live-sealed"].
+// input. Returns the reading that wh1Failures judges. The step content is [data-card="live-sealed"]
+// in Real_Mode and the SealPage root [data-live-step] in Demo_Mode.
 const READ_WH1 = () => {
   const visible = (el) => {
     if (getComputedStyle(el).visibility === "hidden") return false;
@@ -2033,7 +2034,9 @@ const READ_WH1 = () => {
   const round = (n) => Math.round(n * 10) / 10;
   const h1s = [...document.querySelectorAll("h1")].filter(visible);
   const h1 = h1s.length === 1 ? h1s[0] : null;
-  const content = document.querySelector('[data-card="live-sealed"]');
+  // The sealed card is only rendered in Real_Mode. Demo_Mode's Wait step renders LiveWaitStep inside
+  // the SealPage root, so the root's [data-live-step] is the step content in both modes.
+  const content = document.querySelector('[data-card="live-sealed"]') ?? document.querySelector("[data-live-step]");
   const contentTop = content ? round(content.getBoundingClientRect().top) : null;
   const h2 = [...document.querySelectorAll("h2")].filter(visible).find((el) => {
     return contentTop === null || el.getBoundingClientRect().top < contentTop;
@@ -2080,7 +2083,11 @@ async function walkWaitPath(browser, ctx, path) {
         await path.drive(page);
       } catch (error) {
         const where = await page.locator("[data-live-step]").first().getAttribute("data-live-step", { timeout: 1000 }).catch(() => null);
-        const why = `${String(error?.message ?? error).split("\n")[0]} (data-live-step=${where ?? "none"})`;
+        // Playwright's call log says why an action failed (for example "intercepts pointer events"
+        // or "not visible"). Keep those lines, not only the first line of the error.
+        const lines = String(error?.message ?? error).split("\n").map((l) => l.trim());
+        const cause = lines.filter((l) => /intercepts|not visible|outside of the viewport|not stable|not enabled/.test(l)).slice(0, 2);
+        const why = `${lines[0]}${cause.length ? ` [${cause.join("; ")}]` : ""} (data-live-step=${where ?? "none"})`;
         for (const [id, check] of [["UQ1", "unique-demo-label-and-seal"], ["CT1", "text-contrast"], ["SF1", "panel-fills-surface"], ["WH1", "wait-heading-focus"]]) {
           ctx.rep.add("blocker", id, `${id} the Wait step was not reached at ${ctx.size}, so nothing was measured: ${why}. Want: the virtual-passkey walk reaches [data-live-step="sealed"].`, check);
         }
