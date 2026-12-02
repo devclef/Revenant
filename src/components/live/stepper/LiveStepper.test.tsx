@@ -100,12 +100,10 @@ describe("Step_Indicator", () => {
 });
 
 describe("LiveStepper", () => {
-  it("renders the Wait heading with focus support", () => {
+  it("draws no step-name heading on Wait; the page holds its one h1", () => {
     const html = render("wait");
-    expect(html).toContain('tabindex="-1"');
-    expect(html).toMatch(
-      /<h2[^>]*data-step-heading=""[^>]*tabindex="-1"[^>]*>Wait<\/h2>/,
-    );
+    expect(html).not.toContain("<h2");
+    expect(html).not.toContain("data-step-heading");
   });
 
   it("draws the Seal step bare, with no Primary_Card hooks", () => {
@@ -126,7 +124,7 @@ describe("LiveStepper", () => {
       createElement("button", { type: "button" }, "Next"),
     );
     expect(html).not.toContain("data-primary-control");
-    expect(html).toMatch(/<h2[^>]*>Wait<\/h2>/);
+    expect(html).not.toContain("<h2");
     expect(html).toContain(">Next<");
   });
 
@@ -224,17 +222,10 @@ describe("LiveStepper Reveal_Host and Primary_Card (X1)", () => {
     }
   });
 
-  it("keeps the heading only on the card steps", () => {
-    expect(render("wait")).toMatch(/<h2[^>]*>Wait<\/h2>/);
-    expect(render("testify")).not.toMatch(/<h2/);
-  });
-
-  it("draws no h2 on Write, Seal, Testify or Receipts, and one h2 on Wait (spec 14, S7; issue #588)", () => {
-    expect(render("write")).not.toContain("<h2");
-    expect(render("seal")).not.toContain("<h2");
-    expect(render("testify")).not.toContain("<h2");
-    expect(render("receipts")).not.toContain("<h2");
-    expect(render("wait").match(/<h2/g)).toHaveLength(1);
+  it("draws no h2 on any step; each step's heading comes from the page (issue #710, A5)", () => {
+    for (const step of LIVE_STEPS) {
+      expect(render(step), step).not.toContain("<h2");
+    }
   });
 
   it("gives the content no host before the host has mounted", () => {

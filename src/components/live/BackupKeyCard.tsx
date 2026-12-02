@@ -3,6 +3,7 @@
 import { useId, useMemo } from "react";
 
 import { DemoLabel } from "@/components/demo/DemoLabel";
+import paper from "@/components/ui/paper.module.css";
 import { encodeQr, qrPath } from "@/lib/cards";
 
 import { keyGroups } from "./BackupFallback";
@@ -53,7 +54,13 @@ export function BackupKeyCard({
   );
 
   return (
-    <section className={styles.card} aria-labelledby={headingId} data-live-backup-card>
+    <section
+      className={`${paper.paper} ${styles.card}`}
+      aria-labelledby={headingId}
+      data-live-backup-card
+      data-surface="paper"
+      data-paper=""
+    >
       {showDemoLabel ? <DemoLabel /> : null}
       <h2 id={headingId} className={styles.cardTitle}>
         {LIVE_COPY.backupCardTitle}

@@ -188,16 +188,15 @@ describe("movesFocus", () => {
   });
 });
 
-// Task 6 (issue #468): the stepper draws the step-name h2 for Wait only. Write
-// and Seal get their heading from the page, and Testify, the break and Receipts
-// draw none.
+// Issue #710 (A5): the stepper draws no step-name heading. Every step's heading
+// comes from the page, so Wait has one h1 and no h2.
 describe("stepperDrawsHeading", () => {
-  it("draws the h2 for wait only, across all six steps", () => {
+  it("draws no heading on any of the six steps, Wait included", () => {
     const drawn = LIVE_STEPS.map((step) => [step, stepperDrawsHeading(step)]);
     expect(drawn).toEqual([
       ["write", false],
       ["seal", false],
-      ["wait", true],
+      ["wait", false],
       ["testify", false],
       ["break", false],
       ["receipts", false],

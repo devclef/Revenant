@@ -96,6 +96,57 @@ describe("BackupKeyCard — showDemoLabel", () => {
   });
 });
 
+describe("BackupKeyCard — paper surface", () => {
+  // The card takes no mode prop: passkey, backup-only and Simulated_Mode
+  // letters all render this same component. Each variant below is checked
+  // with the props that mode passes.
+  // CSS modules hash class names in tests (`_paper_<hash>`), so match the
+  // local name inside the class attribute.
+  const PAPER_CLASS = /class="[^"]*_paper_[^"]*"/;
+  function rootTag(html: string): string {
+    return html.match(/<section[^>]*data-live-backup-card[^>]*>/)?.[0] ?? "";
+  }
+
+  it("the root carries the paper class and data-surface on a passkey render", () => {
+    const tag = rootTag(renderCard());
+    expect(tag).toMatch(PAPER_CLASS);
+    expect(tag).toContain('data-surface="paper"');
+    expect(tag).toContain('data-paper=""');
+  });
+
+  it("the root carries the paper class and data-surface on a backup-only render", () => {
+    const tag = rootTag(
+      renderToStaticMarkup(
+        createElement(BackupKeyCard, {
+          letterId: LETTER_ID,
+          appOrigin: APP_ORIGIN,
+          keyText: KEY,
+          showDemoLabel: false,
+        }),
+      ),
+    );
+    expect(tag).toMatch(PAPER_CLASS);
+    expect(tag).toContain('data-surface="paper"');
+    expect(tag).toContain('data-paper=""');
+  });
+
+  it("the root carries the paper class and data-surface on a Simulated_Mode render", () => {
+    const tag = rootTag(
+      renderToStaticMarkup(
+        createElement(BackupKeyCard, {
+          letterId: LETTER_ID,
+          appOrigin: APP_ORIGIN,
+          keyText: KEY,
+          showDemoLabel: true,
+        }),
+      ),
+    );
+    expect(tag).toMatch(PAPER_CLASS);
+    expect(tag).toContain('data-surface="paper"');
+    expect(tag).toContain('data-paper=""');
+  });
+});
+
 describe("BackupKeyCard — no network, storage or logging (R21.3–R21.5)", () => {
   it("its source makes no request, writes no storage, and logs nothing", () => {
     const source = readFileSync(new URL("./BackupKeyCard.tsx", import.meta.url), "utf8");
