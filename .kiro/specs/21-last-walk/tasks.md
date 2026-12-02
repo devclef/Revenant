@@ -83,7 +83,7 @@ Each task is one GitHub issue and one pull request for one role, inside that rol
   - Earlier-spec tests changed or retired: `SealPage.test.tsx` ("holds the page heading, not the step name, on Wait"), `live-steps.test.ts` (`stepperDrawsHeading` true for wait), `LiveStepper.test.tsx` (the `<h2>Wait`). Name any other.
   - Validation: `npx vitest run src/components/live`, the two golden tests, the layout run with `--stages live`, then the done check.
 
-- [ ] 2. Page titles and each simulated warning once (A2, A7)
+- [x] 2. Page titles and each simulated warning once (A2, A7)
   - Agent: `frontend-dev` · Depends on: none · Estimated size: S, ~120 changed lines
   - Follow 'Rules for every task' in tasks.md.
   - Scope: `src/components/ui/copy.ts` (only `pageMeta.seal`), `src/app/seal/page.tsx` (only the metadata line), `src/components/how/copy.ts` (only `HOW_COPY.heading`), `src/components/live/copy.ts` (only `simulatedBackupRequired` and `simulatedNotice`), and the tests named below.
@@ -94,10 +94,10 @@ Each task is one GitHub issue and one pull request for one role, inside that rol
     2. Set `HOW_COPY.heading` to "How a letter is sealed".
     3. Set `LIVE_COPY.simulatedBackupRequired` and `LIVE_COPY.simulatedNotice` to the text of Requirement 9.2.
   - Acceptance:
-    - [ ] 2.1 `/seal` and `/how-it-is-sealed` titles
+    - [x] 2.1 `/seal` and `/how-it-is-sealed` titles
       - `route-metadata.test.tsx` imports the `/seal` page, asserts its title and description, and still fails when two routes share a title. `how-it-is-sealed/page.test.tsx` asserts the new h1. The footer link test is unchanged.
       - _Requirements: 4.1, 4.2, 4.3, 4.4_
-    - [ ] 2.2 Each simulated fact once on Press the seal
+    - [x] 2.2 Each simulated fact once on Press the seal
       - A new test renders the Seal_Step with Simulated_Mode on in every seal-form state and counts once each: "The backup key is required with a simulated passkey.", "The passkey is simulated in this tab.", "After you leave or reload this tab", "A lost key means a lost letter." and "Revenant cannot recover it." `seal-copy-tone.test.ts` drops the two keys from its lost-key and "leave or reload" lists, keeps them in the Tone_Check list, and asserts `warningSimulated`, `fallbackWarning` and `simulatedKeyReminder` byte-equal to `main`.
       - _Requirements: 9.1, 9.2, 9.3, 9.4_
   - Earlier-spec tests changed or retired: `seal-copy-tone.test.ts` (spec 20 R12.9 and R16.5 for these two keys), `SealPage.simulated.test.tsx` if it pins either string, `how-it-is-sealed/page.test.tsx` (the h1). Name each.
