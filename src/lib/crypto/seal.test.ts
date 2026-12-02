@@ -70,7 +70,6 @@ afterEach(() => {
 
 // --- Property 9: seal -> open round trip ------------------------------------
 
-// Feature: 02-sealed-letters, Property 9
 // Feature: 02-sealed-letters, Property 9: Seal and open round trip
 describe("Property 9: seal -> open round trip", () => {
   it("round-trips a payload with empty figure lists for arbitrary letter text", async () => {
@@ -149,7 +148,6 @@ describe("Property 9: seal -> open round trip", () => {
 
 // --- Property 10: fresh nonces ----------------------------------------------
 
-// Feature: 02-sealed-letters, Property 10
 // Feature: 02-sealed-letters, Property 10: Fresh nonces
 describe("Property 10: every seal uses fresh nonces and differs", () => {
   it("two identical seals differ in payloadNonce, wrap nonce and ciphertext", async () => {
@@ -205,7 +203,6 @@ describe("Property 10: every seal uses fresh nonces and differs", () => {
 
 // --- Property 20: written_as_of later than the seal date --------------------
 
-// Feature: 02-sealed-letters, Property 20
 // Feature: 02-sealed-letters, Property 20: `written_as_of` cannot be later than the seal date
 describe("Property 20: written_as_of later than sealedAt is rejected", () => {
   it("rejects with invalid_input/written_as_of and derives nothing", async () => {

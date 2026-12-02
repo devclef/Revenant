@@ -168,7 +168,6 @@ afterEach(() => {
 
 // --- Property 11: wrong key fails closed ------------------------------------
 
-// Feature: 02-sealed-letters, Property 11
 // Feature: 02-sealed-letters, Property 11: Wrong key or wrong secret fails closed
 describe("Property 11: wrong backup key or wrong server secret -> wrong_key", () => {
   it("a different backup key yields wrong_key with no payload", async () => {
@@ -238,7 +237,6 @@ describe("Property 11: wrong backup key or wrong server secret -> wrong_key", ()
 
 // --- Property 12: any single-byte change is detected ------------------------
 
-// Feature: 02-sealed-letters, Property 12
 // Feature: 02-sealed-letters, Property 12: Any single-byte change is detected
 describe("Property 12: a single-byte change is always detected", () => {
   it("with the ORIGINAL hash -> verification_failed and zero subtle.decrypt calls", async () => {
@@ -364,7 +362,6 @@ describe("Property 12: a single-byte change is always detected", () => {
 
 // --- Property 13: opening records round trip and are letter-bound -----------
 
-// Feature: 02-sealed-letters, Property 13
 // Feature: 02-sealed-letters, Property 13: Opening records round trip
 describe("Property 13: opening records round trip, bound to the letter", () => {
   it("encrypt then decrypt returns the same value", async () => {
@@ -424,7 +421,6 @@ describe("Property 13: opening records round trip, bound to the letter", () => {
 
 // --- Property 14: bad input lengths -> invalid_input, derive nothing --------
 
-// Feature: 02-sealed-letters, Property 14
 // Feature: 02-sealed-letters, Property 14: Bad input lengths are rejected before key derivation
 describe("Property 14: bad input lengths reject before derivation", () => {
   it("a wrong-length server secret -> invalid_input/serverSecret, zero deriveKey/deriveBits", async () => {
@@ -473,7 +469,6 @@ describe("Property 14: bad input lengths reject before derivation", () => {
 
 // --- Property 15: no secret leaks into console output or errors -------------
 
-// Feature: 02-sealed-letters, Property 15
 // Feature: 02-sealed-letters, Property 15: No secret leaks during seal and open
 describe("Property 15: no secret leaks in output or error messages", () => {
   it("no DEK/backupKey/serverSecret/letter-text appears anywhere observable", async () => {

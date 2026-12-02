@@ -64,7 +64,6 @@ describe("readKeyFragment", () => {
   });
 });
 
-// Feature: 06-lock-and-unlock, Property 22: The key fragment is read and removed without loss
 describe("stripFragment", () => {
   it("keeps the pathname and search and drops the fragment", () => {
     fc.assert(
