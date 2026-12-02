@@ -5,14 +5,19 @@
 // name each page. The two not-found pages are the exception: both use
 // "Not found". The Open Graph image must be 1200 x 630.
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { Metadata } from "next";
 
 import { PERSONAS } from "@/lib/personas";
 
+// The /seal page imports the feature flags, which import `server-only`. The
+// metadata is plain data, so the test only needs that import to load.
+vi.mock("server-only", () => ({}));
+
 import { size as ogSize } from "./opengraph-image";
 import { metadata as demoMetadata } from "./demo/page";
 import { metadata as liveMetadata } from "./demo/live/page";
+import { metadata as sealMetadata } from "./seal/page";
 import { metadata as howMetadata } from "./how-it-is-sealed/page";
 import { generateMetadata as letterMetadata } from "./l/[id]/page";
 import { metadata as letterNotFoundMetadata } from "./l/[id]/not-found";
@@ -34,6 +39,7 @@ describe("route titles", () => {
     const titles = [
       titleOf(demoMetadata),
       titleOf(liveMetadata),
+      titleOf(sealMetadata),
       titleOf(howMetadata),
       titleOf(await letterMetadata({ params: Promise.resolve({ id: "x" }) })),
       titleOf(
@@ -45,10 +51,18 @@ describe("route titles", () => {
     expect(titles).toEqual([
       "Demo letters",
       "Seal a demo letter",
+      "Seal a letter",
       "How a letter is sealed",
       "Your letter",
       `${persona.display_name}'s letter`,
     ]);
+  });
+
+  it("gives /seal its own title and description", () => {
+    expect(titleOf(sealMetadata)).toBe("Seal a letter");
+    expect(sealMetadata.description).toBe(
+      "Write a letter to your future self, seal it, and open it on the date you choose.",
+    );
   });
 
   it("gives both not-found pages the shared 'Not found' title", () => {
