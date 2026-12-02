@@ -120,3 +120,27 @@ describe("fixed error bodies are frozen (byte-identical on reuse)", () => {
     expect(Object.isFrozen(LOCK_OUT_OF_RANGE)).toBe(true);
   });
 });
+
+describe("json optional headers argument", () => {
+  it("with no headers argument, the output is unchanged: no extra headers and no-store only", async () => {
+    const res = json(429, BUSY);
+    expect(res.status).toBe(429);
+    expect(res.headers.get("Retry-After")).toBeNull();
+    expect(res.headers.get("Content-Type")).toBe("application/json");
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
+    await expect(res.text()).resolves.toBe('{"error":"busy"}');
+  });
+
+  it("merges a supplied Retry-After header into the response", () => {
+    const res = json(429, BUSY, { "Retry-After": "600" });
+    expect(res.status).toBe(429);
+    expect(res.headers.get("Retry-After")).toBe("600");
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
+    expect(res.headers.get("Content-Type")).toBe("application/json");
+  });
+
+  it("keeps Cache-Control no-store even when a caller supplies one", () => {
+    const res = json(200, {}, { "Cache-Control": "public" });
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
+  });
+});

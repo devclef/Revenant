@@ -33,14 +33,22 @@ import { NextResponse } from "next/server";
  * This is the only way the letter routes emit a response, so the no-store
  * header is applied uniformly and cannot be forgotten on an error path.
  *
+ * Extra headers (for example `Retry-After` on a 429) are merged in. `Cache-Control`
+ * is set last, so a caller cannot override `no-store`.
+ *
  * @param status HTTP status code.
  * @param body JSON-serialisable response body.
+ * @param headers Optional extra response headers to merge in.
  * @returns A `NextResponse` with the body as JSON and `Cache-Control: no-store`.
  */
-export function json(status: number, body: unknown): NextResponse {
+export function json(
+  status: number,
+  body: unknown,
+  headers?: Record<string, string>,
+): NextResponse {
   return NextResponse.json(body, {
     status,
-    headers: { "Cache-Control": "no-store" },
+    headers: { ...headers, "Cache-Control": "no-store" },
   });
 }
 
