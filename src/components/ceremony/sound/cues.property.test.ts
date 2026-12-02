@@ -1,4 +1,4 @@
-// Feature: 05-reveal-ceremony, Task 10 (R14.1, R14.2, R14.4, R14.5; Property 24)
+// Feature: 05-reveal-ceremony, Property 24: Sound and vibration are off until asked, and the same both ways
 //
 // Property 24: sound and vibration are optional. They are off by default,
 // `sound.ts` is not loaded before the toggle is turned on, `navigator.vibrate`

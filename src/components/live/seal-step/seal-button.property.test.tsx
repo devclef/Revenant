@@ -1,4 +1,4 @@
-// Feature: 20-easier-sealing-and-receipts (Part C), Property 3.
+// Feature: 20-easier-sealing-and-receipts, Property 3: The Seal_Button and the wax agree, and the label follows the Seal_State
 //
 // For any label, blocked state and status-line id, the Seal_Button is a native
 // button that is never disabled, points at the status line, reports its

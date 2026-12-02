@@ -1,4 +1,4 @@
-// Feature: 09-demo-polish, task 16 (issue #263): ReceiptCard, Property 4.
+// Feature: 09-demo-polish, Property 4: "Your answer" appears once in every card
 //
 // "Your answer" appears exactly once in every card, for any figure pair, any
 // answer (or none) and every ReceiptCard branch: Comparable, Comparable with a

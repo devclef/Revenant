@@ -1,4 +1,4 @@
-// Feature: 14-write-desk, Property 6 (design.md "Correctness Properties").
+// Feature: 14-write-desk, Property 6: The date formatters name the calendar day of the instant
 //
 // The date text on the Write step names the calendar day of the instant in the
 // visitor's zone, never the UTC day. `formatSheetDate` and `formatDatedDay` are

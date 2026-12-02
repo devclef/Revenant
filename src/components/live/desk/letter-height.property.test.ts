@@ -1,4 +1,4 @@
-// Feature: 14-write-desk, Property 5 (design.md "Correctness Properties").
+// Feature: 14-write-desk, Property 5: The letter field height stays between its floor and its cap
 //
 // The Write step's letter field height stays between its floor (296 px) and
 // the phone cap for the visual viewport. Inside those bounds it is the content

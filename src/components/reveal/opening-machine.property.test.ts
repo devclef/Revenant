@@ -1,4 +1,4 @@
-// Feature: 03-persona-demo, Property 17
+// Feature: 03-persona-demo, Property 17: Nothing is revealed before the answers are stored
 //
 // Property: nothing from inside the letter is revealed before the encrypted
 // recall record is stored. This holds the Opening_Flow to its non-negotiable

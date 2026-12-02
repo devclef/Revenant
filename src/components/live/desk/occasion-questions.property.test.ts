@@ -1,4 +1,4 @@
-// Feature: 14-write-desk, Property 3 (design.md "Correctness Properties").
+// Feature: 14-write-desk, Property 3: Occasion picks never change the letter or an edited row
 //
 // Occasion picks on /demo/live never change the letter text or a row the
 // author typed. `applyOccasionQuestions` returns no text at all, so the desk

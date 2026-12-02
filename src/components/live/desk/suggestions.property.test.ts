@@ -1,4 +1,4 @@
-// Feature: 14-write-desk, Property 4 (design.md "Correctness Properties").
+// Feature: 14-write-desk, Property 4: Suggestions skip existing rows and keep list order
 //
 // suggestionsFor skips every suggestion already present as a row and keeps the
 // list order: the Occasion's own suggestions first, then SHARED_SUGGESTIONS.

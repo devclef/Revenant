@@ -1,4 +1,4 @@
-// Feature: 20-easier-sealing-and-receipts, Part B, Property 14: while Simulated_Mode
+// Feature: 20-easier-sealing-and-receipts, Property 14: Simulated_Mode keeps the backup key card chosen
 // is on, the Backup_Choice stays "card" and the card is ticked
 // (Requirements 12.1, 12.3, 12.4).
 //

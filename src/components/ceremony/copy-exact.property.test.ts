@@ -1,5 +1,5 @@
-// Feature: 07-judge-journey, Property 23: Copy is exact and scoring words stay
-// out of copy strings (design.md "Correctness Properties", R24.3 to R24.8).
+// Feature: 07-judge-journey, Property 23: Copy is exact and scoring words stay out of copy strings
+// (design.md "Correctness Properties", R24.3 to R24.8).
 //
 // Three layers:
 //   1. Example checks: every string of the R24.3 table matches character for

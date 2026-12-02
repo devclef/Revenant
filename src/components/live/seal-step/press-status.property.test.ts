@@ -89,7 +89,7 @@ describe("envelopeCaption (spec 14, S6.2)", () => {
   });
 });
 
-// Feature: 20-easier-sealing-and-receipts (Part C), Property 4: fieldProblem.
+// Feature: 20-easier-sealing-and-receipts, Property 4: The Press_Status_Line is total and follows its precedence
 // The write line says to fix the fields only when a choice is made, the date
 // is not missing, and a field has a problem. Otherwise the table is unchanged.
 describe("pressStatusLine fieldProblem (spec 20, Property 4)", () => {
@@ -153,7 +153,7 @@ describe("pressStatusLine fieldProblem (spec 20, Property 4)", () => {
   });
 });
 
-// Feature: 20-easier-sealing-and-receipts (Part B), Property 4 with the simulated flag.
+// Feature: 20-easier-sealing-and-receipts, Property 4: The Press_Status_Line is total and follows its precedence
 // For any Seal_State, Backup_Choice, motion and simulated flag, the line is
 // never empty. With simulated true the creating, created and confirming lines
 // are the Simulated_Mode strings (Requirement 11.7). The write line and the

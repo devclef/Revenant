@@ -1,4 +1,4 @@
-// Feature: 03-persona-demo, Property 20
+// Feature: 03-persona-demo, Property 20: A rise and a fall render the same markup
 //
 // Property: a figure that ROSE and one that FELL render structurally identical
 // ChangeLine markup. The only differences allowed are the numeric magnitude,

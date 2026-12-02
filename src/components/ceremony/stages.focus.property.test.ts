@@ -1,4 +1,4 @@
-// Feature: 10-own-questions, task 10 (issue #306): Property 8 (extended).
+// Feature: 10-own-questions, Property 8: Focus follows the entry and the letter's shape
 //
 // For any previous Stage, next Stage and shape (authorQuestions, figures),
 // focusTargetFor returns the target the "Focus: Load_Entry and Gesture_Entry"

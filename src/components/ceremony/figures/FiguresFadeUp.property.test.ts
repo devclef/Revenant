@@ -1,4 +1,4 @@
-// Feature: 07-judge-journey, Property 4
+// Feature: 07-judge-journey, Property 4: The figures sequence takes the same time for 1 to 6 figures
 //
 // Property 4: the figures sequence takes the same time for 1 to 6 figures.
 // For any figure count from 1 to 6, the FiguresFadeUp plan's total equals the

@@ -1,4 +1,4 @@
-// Feature: 07-judge-journey, spec 07 task 6, Property 12
+// Feature: 07-judge-journey, Property 12: Demo_2_On false means no `/demo/live` link
 //
 // Demo_2_On false means no /demo/live link. For any RP_ID value that is
 // unset, empty or whitespace only, demo2On is false and the close has no

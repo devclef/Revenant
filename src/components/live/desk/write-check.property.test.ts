@@ -237,7 +237,7 @@ describe("Property 9: a failed fold targets the first failing field in page orde
   });
 });
 
-// Feature: 15-write-answers, Property 4: the fold names the first blank answer
+// Feature: 15-the-flow, Property 4: The fold check names the first unanswered question
 //
 // Rows whose questions have text and whose answers may be blank. The letter and
 // the other fields pass, so only the answer rows can fail. The fold must name

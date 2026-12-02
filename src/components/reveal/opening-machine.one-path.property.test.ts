@@ -1,4 +1,4 @@
-// Feature: 10-own-questions, Property 7
+// Feature: 10-own-questions, Property 7: Opening goes straight to Testify on one path
 //
 // Property: opening goes straight to Testify on one path. For any opened
 // payload, OPENED from `verifying` (persona) and OPENED from `unlocking` (live)

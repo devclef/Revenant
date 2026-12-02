@@ -1,4 +1,4 @@
-// Feature: 06-lock-and-unlock, Property 18 (design.md "Correctness Properties").
+// Feature: 06-lock-and-unlock, Property 18: Any formatting of a valid backup key is accepted before any request
 //
 // Any formatting of a valid backup key is accepted before any request is made:
 // `readBackupKeyField` accepts the key in grouped, ungrouped, lower-case,

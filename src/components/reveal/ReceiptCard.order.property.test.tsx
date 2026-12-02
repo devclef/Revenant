@@ -1,4 +1,4 @@
-// Feature: 09-demo-polish, task 16 (issue #263): ReceiptCard, Property 9.
+// Feature: 09-demo-polish, Property 9: The Receipt_Card keeps order, weight and the mirror
 //
 // For any Comparable pair and answer, the card's rows come in the C3.1 order,
 // the Then and Now values share one type style, and a rise and its

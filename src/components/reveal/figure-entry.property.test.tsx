@@ -1,4 +1,4 @@
-// Feature: 09-demo-polish, task 16 (issue #263): FigureEntry, as Receipt_Card.
+// Feature: 07-judge-journey, Property 2: Nothing depends on the distance between an answer and a figure
 //
 // Two properties over random figure pairs, rendered with renderToStaticMarkup:
 //

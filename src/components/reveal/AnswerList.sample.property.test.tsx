@@ -1,4 +1,4 @@
-// Feature: 10-own-questions, task 10 (issue #306): Property 17 (extended) for
+// Feature: 10-own-questions, Property 17: The Sample_Label marks only Kept_Samples
 // the Answer_List.
 //
 // For any Answer_List items, the rendered list shows the Sample_Label
