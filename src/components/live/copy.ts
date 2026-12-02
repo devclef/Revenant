@@ -102,9 +102,8 @@ export const LIVE_COPY = {
   /** Simulated_Mode strings (spec 20, Part B, design 1.5 and 4.3, Requirements 11.7, 16.2). */
   simulateLabel: "This computer can't use passkeys. Simulate the passkey in this tab.",
   simulatedNotice:
-    "The passkey is simulated in this tab. No passkey is made on this device or saved in a passkey manager. After you leave or reload this tab, only the backup key opens the letter.",
-  simulatedBackupRequired:
-    "The backup key is required with a simulated passkey. After you leave or reload this tab, only the backup key opens the letter. A lost key means a lost letter. Revenant cannot recover it.",
+    "The passkey is simulated in this tab. No passkey is made on this device or saved in a passkey manager.",
+  simulatedBackupRequired: "The backup key is required with a simulated passkey.",
   simulatedKeyReminder:
     "After you leave or reload this tab, only your backup key opens this letter. A lost key means a lost letter. Revenant cannot recover it.",
   simulatedUnavailable:

@@ -6,7 +6,7 @@ import { UI_COPY } from "@/components/ui/copy";
 import { realSealingOn } from "@/lib/feature-flags";
 import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata = pageMetadata(UI_COPY.pageMeta.live, "/seal");
+export const metadata = pageMetadata(UI_COPY.pageMeta.seal, "/seal");
 
 /**
  * The Real_Seal_Page at `/seal` (spec 08, task 22, R25.5). A server component.

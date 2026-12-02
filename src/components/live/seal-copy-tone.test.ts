@@ -120,8 +120,7 @@ describe("Simulated_Mode copy (spec 20, Part B, Requirements 11.7, 16.2 to 16.6)
     expect(toneProblems(value)).toEqual([]);
   });
 
-  it("says leave or reload in simulatedNotice and simulatedKeyReminder", () => {
-    expect(LIVE_COPY.simulatedNotice).toContain("leave or reload");
+  it("says leave or reload in simulatedKeyReminder", () => {
     expect(LIVE_COPY.simulatedKeyReminder).toContain("leave or reload");
   });
 
@@ -129,7 +128,6 @@ describe("Simulated_Mode copy (spec 20, Part B, Requirements 11.7, 16.2 to 16.6)
     const warnings = [
       LIVE_COPY.fallbackWarning,
       LIVE_COPY.warningSimulated,
-      LIVE_COPY.simulatedBackupRequired,
       LIVE_COPY.simulatedKeyReminder,
     ];
     for (const text of warnings) {
