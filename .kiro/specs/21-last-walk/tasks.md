@@ -305,7 +305,7 @@ Each task is one GitHub issue and one pull request for one role, inside that rol
   - Earlier-spec tests changed or retired: none expected; route tests gain only the reset. Name any other.
   - Validation: `npx vitest run src/lib/letter-store src/app/api/letters`, `LAYOUT_CHECK=1 bash scripts/check.sh` and `npm run live-walk` against a local build, with the count of 429 responses seen (0 expected) in a commit message body; then the done check.
 
-- [ ] 12. Openings bounded per client and per letter (B2)
+- [x] 12. Openings bounded per client and per letter (B2)
   - Agent: `crypto-dev` · Depends on: 11 · Estimated size: S, ~250 changed lines
   - Follow 'Rules for every task' in tasks.md.
   - Scope: `src/app/api/openings/route.ts`, `src/lib/letter-store/rate-limit.ts` (the openings buckets), `src/lib/letter-store/queries.ts` (only `findLetter` returning the letter kind), and the tests named below.
@@ -315,10 +315,10 @@ Each task is one GitHub issue and one pull request for one role, inside that rol
     1. Check `openingsClient` before reading the body. After the ciphertext is decoded and the letter is found and openable, check the byte buckets for the client and the letter (persona or other) and `openingsLetter` for live and real letters. Answer the Limited_Response when any is reached.
     2. After a successful insert, `record` every checked bucket, with the ciphertext byte count for byte buckets.
   - Acceptance:
-    - [ ] 12.1 The route and its limits
+    - [x] 12.1 The route and its limits
       - Route tests: 31 posts in 10 minutes from one key, the 11th record in an hour for one live letter, and a persona letter over 8 MiB in 24 hours each get the Limited_Response and insert nothing; a 404, 403 or 413 does not count; `route.test.ts` and `leak.test.ts` pass with the reset added.
       - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.5_
-    - [ ] 12.2 Write property test for the openings budgets
+    - [x] 12.2 Write property test for the openings budgets
       - File: `src/lib/letter-store/openings-limit.property.test.ts`.
       - **Property 8: Opening records stay inside their budgets**
       - **Validates: Requirements 11.1, 11.2, 11.3**
