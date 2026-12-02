@@ -395,6 +395,7 @@ import {
   sfFailures,
   ttFailures,
   uqFailures,
+  wh1Failures,
 } from "./layout-rules-17.mjs";
 
 // SF1 and TT1 (GitHub issue #587) run on Press the seal at these sizes. Each failure is a BLOCKER.
@@ -2020,6 +2021,43 @@ async function driveWaitSimulated(page) {
   await openBackupCard(page);
 }
 
+// WH1 (GitHub issue #712): reads the Wait step's heading structure and focus after arrival. Sends no
+// input. Returns the reading that wh1Failures judges. The step content is [data-card="live-sealed"].
+const READ_WH1 = () => {
+  const visible = (el) => {
+    if (getComputedStyle(el).visibility === "hidden") return false;
+    if (el.getClientRects().length === 0) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  };
+  const round = (n) => Math.round(n * 10) / 10;
+  const h1s = [...document.querySelectorAll("h1")].filter(visible);
+  const h1 = h1s.length === 1 ? h1s[0] : null;
+  const content = document.querySelector('[data-card="live-sealed"]');
+  const contentTop = content ? round(content.getBoundingClientRect().top) : null;
+  const h2 = [...document.querySelectorAll("h2")].filter(visible).find((el) => {
+    return contentTop === null || el.getBoundingClientRect().top < contentTop;
+  });
+  const active = document.activeElement;
+  const hasActive = active && active !== document.body && active !== document.documentElement;
+  return {
+    h1Count: h1s.length,
+    h1Top: h1 ? round(h1.getBoundingClientRect().top) : null,
+    activeIsH1: h1 !== null && active === h1,
+    activeTag: hasActive ? active.tagName.toLowerCase() : null,
+    activeId: hasActive && active.id ? active.id : null,
+    activeTop: hasActive ? round(active.getBoundingClientRect().top) : null,
+    contentTop,
+    h2Before: h2
+      ? { text: (h2.textContent || "").trim().slice(0, 60), top: round(h2.getBoundingClientRect().top) }
+      : null,
+  };
+};
+
+async function readWh1Reading(page) {
+  return page.evaluate(READ_WH1);
+}
+
 async function walkWaitPath(browser, ctx, path) {
   const header = `UQ1, CT1 and SF1 on the Wait step at ${ctx.size}`;
   ctx.rep.log(path.passkey && path.label === WAIT_PATHS[0].label ? header : `${header} through ${path.label}`);
@@ -2043,7 +2081,7 @@ async function walkWaitPath(browser, ctx, path) {
       } catch (error) {
         const where = await page.locator("[data-live-step]").first().getAttribute("data-live-step", { timeout: 1000 }).catch(() => null);
         const why = `${String(error?.message ?? error).split("\n")[0]} (data-live-step=${where ?? "none"})`;
-        for (const [id, check] of [["UQ1", "unique-demo-label-and-seal"], ["CT1", "text-contrast"], ["SF1", "panel-fills-surface"]]) {
+        for (const [id, check] of [["UQ1", "unique-demo-label-and-seal"], ["CT1", "text-contrast"], ["SF1", "panel-fills-surface"], ["WH1", "wait-heading-focus"]]) {
           ctx.rep.add("blocker", id, `${id} the Wait step was not reached at ${ctx.size}, so nothing was measured: ${why}. Want: the virtual-passkey walk reaches [data-live-step="sealed"].`, check);
         }
         return;
@@ -2061,6 +2099,10 @@ async function walkWaitPath(browser, ctx, path) {
       const sf = sfFailures(await readSf1Reading(page));
       for (const f of sf) ctx.rep.add("blocker", "SF1", f.message, f.check);
       if (sf.length === 0) ctx.rep.add("ok", "SF1", `Seal panel fills its surface on the Wait step at ${ctx.size}`);
+
+      const wh = wh1Failures(await readWh1Reading(page));
+      for (const f of wh) ctx.rep.add("blocker", "WH1", f.message, f.check);
+      if (wh.length === 0) ctx.rep.add("ok", "WH1", `one h1 holds focus and no h2 sits above the step on the Wait step at ${ctx.size}`);
     } finally {
       await page.close();
     }
