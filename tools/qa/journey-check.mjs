@@ -57,7 +57,8 @@
 // Options:
 //   --url <origin>      Required. Production origin.
 //   --chromium <path>   Browser binary. Default $CHROMIUM_PATH, then /usr/bin/chromium.
-//   --require <ids>     Checks to run. Default all: J1 to J10 and Q1.2.
+//   --require <ids>     Checks to run. Default all: J1 to J11 and Q1.2. On-demand checks
+//                       (J12) run only when named here.
 //   --reveal            Run J2 whatever the hour (the workflow sets it on manual runs
 //                       through GITHUB_EVENT_NAME=workflow_dispatch).
 //   --no-issue          Print results only; do not touch GitHub.
@@ -69,7 +70,9 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { runFontCheck, runPhoneChecks } from "./layout-check.mjs";
 
-export const ALL_CHECKS = ["J1", "J2", "J3", "J4", "J5", "J6", "J7", "J8", "J9", "J10", "Q1.2"];
+export const ALL_CHECKS = ["J1", "J2", "J3", "J4", "J5", "J6", "J7", "J8", "J9", "J10", "J11", "Q1.2"];
+// Checks that never run by default. They run only when named in --require.
+export const ON_DEMAND_CHECKS = ["J12"];
 export const LANDING_SEAL_THRESHOLD = "HTTP 200 and [data-landing-seal] in the server-rendered HTML of /";
 export const PERSONAS_PATH = new URL("../../content/personas/personas.json", import.meta.url);
 export const ENVELOPE_HASH_THRESHOLD = "HTTP 200, status openable, envelopeHash equal to envelope_hash in personas.json";
@@ -207,7 +210,7 @@ export function planJourneyIssue(results, openIssue, runAtIso) {
   return { action: "comment", issue: openIssue.number, body };
 }
 
-function parseArgs(argv) {
+export function parseArgs(argv) {
   const opts = { url: null, chromium: null, require: [...ALL_CHECKS], reveal: false, issue: true };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
