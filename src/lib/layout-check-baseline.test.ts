@@ -86,7 +86,9 @@ describe("planSections", () => {
     expect(names).toContain("eu-tomas rows 360x640");
     expect(names.at(-3)).toBe("Soil strips 1440x900");
     expect(names.slice(-2)).toEqual(["spec 16 rows 1440x900", "spec 16 rows 390x844"]);
-    expect(names).toHaveLength(5 + 2 + 4 + 2 + 2 + 6 + 1 + 2);
+    expect(names).toContain("TB1 1440x900");
+    expect(names).toContain("TB1 390x844");
+    expect(names).toHaveLength(5 + 2 + 4 + 2 + 2 + 2 + 6 + 1 + 2);
   });
 
   it("keeps one desktop and one phone size for the dev run", () => {
@@ -96,7 +98,7 @@ describe("planSections", () => {
 
   it("keeps only the sections of the chosen stage groups", () => {
     const names = planSections(parseArgs([...URL_ARGS, "--stages", "demo", "--only-sizes", "1440x900,390x844"])).map((s: { name: string }) => s.name);
-    expect(names).toEqual(["walk 390x844", "U9 1440x900", "U9 390x844", "demo rows 1440x900", "demo rows 390x844", "Soil strips 1440x900"]);
+    expect(names).toEqual(["walk 390x844", "U9 1440x900", "U9 390x844", "TB1 1440x900", "TB1 390x844", "demo rows 1440x900", "demo rows 390x844", "Soil strips 1440x900"]);
   });
 });
 
