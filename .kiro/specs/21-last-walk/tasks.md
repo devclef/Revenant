@@ -323,7 +323,7 @@ Each task is one GitHub issue and one pull request for one role, inside that rol
   - Earlier-spec tests changed or retired: none expected. Name any other.
   - Validation: `npx vitest run src/lib/letter-store src/app/api/openings`, then the done check.
 
-- [ ] 13. Journey_Check J11 and J12 (B3)
+- [x] 13. Journey_Check J11 and J12 (B3)
   - Agent: `platform-dev` · Depends on: none · Estimated size: M, ~400 changed lines
   - Follow 'Rules for every task' in tasks.md.
   - Scope: `tools/qa/journey-check.mjs`, `src/lib/qa-journey-check*.test.ts`, `src/test/journey-check.test.ts`.
@@ -333,10 +333,10 @@ Each task is one GitHub issue and one pull request for one role, inside that rol
     1. Add J11 to `ALL_CHECKS` (the default list). Add J12 to a new `ON_DEMAND_CHECKS` list that `--require` accepts but the default does not include.
     2. Implement both walks as in the design, copying the selectors from the Live_Walk with a comment naming their source.
   - Acceptance:
-    - [ ] 13.1 J11 and J12
+    - [x] 13.1 J11 and J12
       - Pure tests: argument parsing (J12 only with `--require`), the result line format, and a scan that no output, screenshot name or issue text built by J11 or J12 contains the key variable.
       - _Requirements: 12.1, 12.2, 12.3, 12.5_
-    - [ ] 13.2 Run against a local build and Production
+    - [x] 13.2 Run against a local build and Production
       - Run `node tools/qa/journey-check.mjs --url http://localhost:<port> --no-issue --require J11,J12` against a local build with `RP_ID=localhost`, then `--url https://revenant.devclef.se --no-issue --require J11` once. List both result lines and the request count per run in a commit message body.
       - _Requirements: 12.1, 12.4_
   - Validation: `npx vitest run src/lib`, then the done check.
