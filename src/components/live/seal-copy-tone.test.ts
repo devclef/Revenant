@@ -174,3 +174,28 @@ describe("Simulated_Mode copy (spec 20, Part B, Requirements 11.7, 16.2 to 16.6)
     expect(off.warning).toBe(LIVE_COPY.warning);
   });
 });
+
+// Feature: 21-last-walk (spec 21, A2 and A7). The three warning lines this spec
+// keeps are byte-equal to origin/main. The two keys it retires (simulatedNotice
+// and simulatedBackupRequired) are no longer in the lost-key or leave-or-reload
+// lines above.
+
+describe("Simulated_Mode warning lines kept from origin/main (spec 21, A2 and A7)", () => {
+  it("keeps fallbackWarning byte-equal to origin/main", () => {
+    expect(LIVE_COPY.fallbackWarning).toBe(
+      "A lost key means a lost letter. Revenant cannot recover it.",
+    );
+  });
+
+  it("keeps warningSimulated byte-equal to origin/main", () => {
+    expect(LIVE_COPY.warningSimulated).toBe(
+      "After you leave or reload this tab, the backup key is the only way into this letter. A lost key means a lost letter. Revenant cannot recover it.",
+    );
+  });
+
+  it("keeps simulatedKeyReminder byte-equal to origin/main", () => {
+    expect(LIVE_COPY.simulatedKeyReminder).toBe(
+      "After you leave or reload this tab, only your backup key opens this letter. A lost key means a lost letter. Revenant cannot recover it.",
+    );
+  });
+});
