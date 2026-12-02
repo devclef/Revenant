@@ -90,9 +90,15 @@ function checkFile(
   file: string,
   specs: DesignProperties,
 ): { valid: number; problems: TagProblem[] } {
+  return checkLines(readFileSync(file, "utf8").split("\n"), specs);
+}
+
+function checkLines(
+  lines: string[],
+  specs: DesignProperties,
+): { valid: number; problems: TagProblem[] } {
   let valid = 0;
   const problems: TagProblem[] = [];
-  const lines = readFileSync(file, "utf8").split("\n");
   lines.forEach((text, index) => {
     const feature = text.match(/Feature:\s*(.+?)\s*$/);
     if (!feature) return;
@@ -161,5 +167,50 @@ describe("Property_Tags on property tests", () => {
       expect(existsSync(join(ROOT, rel)), rel).toBe(true);
       expect(reason.trim().length, rel).toBeGreaterThan(0);
     }
+  });
+});
+
+describe("the guard rejects tags that name something design.md does not have", () => {
+  const specs: DesignProperties = new Map([
+    ["01-skeleton", new Map([[1, new Set(["Health route answers"])]])],
+  ]);
+
+  it("accepts a tag that names an existing spec, number and title", () => {
+    const result = checkLines(
+      ["// Feature: 01-skeleton, Property 1: Health route answers"],
+      specs,
+    );
+    expect(result.valid).toBe(1);
+    expect(result.problems).toEqual([]);
+  });
+
+  it("fails a tag that names a spec folder that does not exist", () => {
+    const result = checkLines(
+      ["// Feature: 99-missing, Property 1: Health route answers"],
+      specs,
+    );
+    expect(result.valid).toBe(0);
+    expect(result.problems).toHaveLength(1);
+    expect(result.problems[0].reason).toMatch(/no spec folder '99-missing'/);
+  });
+
+  it("fails a tag that names a property number the spec does not have", () => {
+    const result = checkLines(
+      ["// Feature: 01-skeleton, Property 9: Health route answers"],
+      specs,
+    );
+    expect(result.valid).toBe(0);
+    expect(result.problems).toHaveLength(1);
+    expect(result.problems[0].reason).toMatch(/has no Property 9/);
+  });
+
+  it("fails a tag whose title does not match the design.md property", () => {
+    const result = checkLines(
+      ["// Feature: 01-skeleton, Property 1: Some other title"],
+      specs,
+    );
+    expect(result.valid).toBe(0);
+    expect(result.problems).toHaveLength(1);
+    expect(result.problems[0].reason).toMatch(/title does not match Property 1/);
   });
 });
