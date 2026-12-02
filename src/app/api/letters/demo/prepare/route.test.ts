@@ -14,6 +14,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { encodeBase64url, isLetterId } from "@/lib/seal-format";
 import { LetterStoreError } from "@/lib/letter-store/store";
 import type { Draft } from "@/lib/letter-store/drafts";
+import { resetLimiterForTests } from "@/lib/letter-store/rate-limit";
 
 const createDraftSpy = vi.fn<() => Promise<Draft>>();
 
@@ -45,6 +46,7 @@ let logSpies: ReturnType<typeof vi.spyOn>[];
 beforeEach(() => {
   previousRpId = process.env.RP_ID;
   process.env.RP_ID = "localhost";
+  resetLimiterForTests();
   createDraftSpy.mockReset();
   logSpies = [
     vi.spyOn(console, "log").mockImplementation(() => undefined),
@@ -150,5 +152,63 @@ describe("POST /api/letters/demo/prepare", () => {
     for (const spy of logSpies) {
       expect(spy).not.toHaveBeenCalled();
     }
+  });
+});
+
+describe("POST /api/letters/demo/prepare: Client_Limit", () => {
+  /** A request that carries the proxy's forwarded address. */
+  function fromClient(address: string): Request {
+    return new Request(URL_UNDER_TEST, {
+      method: "POST",
+      headers: { "x-forwarded-for": address },
+    });
+  }
+
+  beforeEach(() => {
+    createDraftSpy.mockResolvedValue(draftFixture());
+  });
+
+  it("the 21st prepare from one key in 10 minutes gets 429 with Retry-After and writes no draft", async () => {
+    for (let i = 0; i < 20; i++) {
+      expect((await POST(fromClient("203.0.113.7"))).status).toBe(201);
+    }
+    createDraftSpy.mockClear();
+
+    const res = await POST(fromClient("203.0.113.7"));
+    expect(res.status).toBe(429);
+    expect(res.headers.get("Retry-After")).toBe("600");
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
+    expect(await res.json()).toEqual({ error: "busy" });
+    expect(createDraftSpy).not.toHaveBeenCalled();
+  });
+
+  it("a request without the forwarding header is never limited", async () => {
+    for (let i = 0; i < 25; i++) {
+      expect((await POST(new Request(URL_UNDER_TEST, { method: "POST" }))).status).toBe(201);
+    }
+  });
+
+  it("a different key still prepares after one key is limited", async () => {
+    for (let i = 0; i < 20; i++) {
+      await POST(fromClient("203.0.113.7"));
+    }
+    expect((await POST(fromClient("203.0.113.7"))).status).toBe(429);
+    expect((await POST(fromClient("198.51.100.9"))).status).toBe(201);
+  });
+
+  it("rejected requests do not count against the limit", async () => {
+    for (let i = 0; i < 25; i++) {
+      createDraftSpy.mockRejectedValueOnce(new Error("driver failure"));
+      expect((await POST(fromClient("203.0.113.7"))).status).toBe(500);
+    }
+    expect((await POST(fromClient("203.0.113.7"))).status).toBe(201);
+  });
+
+  it("the global draft cap still answers 429 busy without Retry-After", async () => {
+    createDraftSpy.mockRejectedValueOnce(new LetterStoreError("busy"));
+    const res = await POST(fromClient("203.0.113.7"));
+    expect(res.status).toBe(429);
+    expect(res.headers.get("Retry-After")).toBeNull();
+    expect(await res.json()).toEqual({ error: "busy" });
   });
 });

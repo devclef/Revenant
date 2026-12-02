@@ -22,6 +22,7 @@ import {
 } from "@/lib/letter-store/store";
 import { encodeBase64url, envelopeHash } from "@/lib/seal-format";
 import { LOCK_DURATION_MS } from "@/lib/seal-format/live-constants";
+import { resetLimiterForTests } from "@/lib/letter-store/rate-limit";
 
 const storeLiveLetterSpy = vi.fn<
   (args: StoreLiveLetterArgs) => Promise<StoreLiveLetterResult>
@@ -106,6 +107,7 @@ let previousRpId: string | undefined;
 beforeEach(() => {
   previousRpId = process.env.RP_ID;
   process.env.RP_ID = "localhost";
+  resetLimiterForTests();
   storeLiveLetterSpy.mockReset();
   storeLiveLetterSpy.mockResolvedValue({
     letterId: ID,
@@ -315,5 +317,53 @@ describe("POST /api/letters/demo/seal: headers and source", () => {
     const source = readFileSync(resolve(here, "route.ts"), "utf8");
     expect(source).not.toMatch(/from\s+["']@\/lib\/crypto/);
     expect(source).not.toMatch(/\bsql`|\bSELECT\b|\bINSERT\b|\bDELETE\b/);
+  });
+});
+
+describe("POST /api/letters/demo/seal: Client_Limit", () => {
+  const FROM_CLIENT = "203.0.113.7";
+
+  /** A valid live seal, with the proxy address set when one is given. */
+  async function sealFrom(address?: string): Promise<Request> {
+    return postRequest(
+      await validBody(),
+      address === undefined ? {} : { "x-forwarded-for": address },
+    );
+  }
+
+  it("the 11th live seal from one key in 10 minutes gets 429 with Retry-After and stores nothing", async () => {
+    for (let i = 0; i < 10; i++) {
+      expect((await POST(await sealFrom(FROM_CLIENT))).status).toBe(201);
+    }
+    storeLiveLetterSpy.mockClear();
+
+    const res = await POST(await sealFrom(FROM_CLIENT));
+    expect(res.status).toBe(429);
+    expect(res.headers.get("Retry-After")).toBe("600");
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
+    expect(await res.json()).toEqual({ error: "busy" });
+    expectNoRowWritten();
+  });
+
+  it("a request without the forwarding header is never limited", async () => {
+    for (let i = 0; i < 12; i++) {
+      expect((await POST(await sealFrom())).status).toBe(201);
+    }
+  });
+
+  it("a different key still seals after one key is limited", async () => {
+    for (let i = 0; i < 10; i++) {
+      await POST(await sealFrom(FROM_CLIENT));
+    }
+    expect((await POST(await sealFrom(FROM_CLIENT))).status).toBe(429);
+    expect((await POST(await sealFrom("198.51.100.9"))).status).toBe(201);
+  });
+
+  it("rejected requests do not count against the limit", async () => {
+    for (let i = 0; i < 12; i++) {
+      const bad = postRequest("not json", { "x-forwarded-for": FROM_CLIENT });
+      expect((await POST(bad)).status).toBe(400);
+    }
+    expect((await POST(await sealFrom(FROM_CLIENT))).status).toBe(201);
   });
 });
