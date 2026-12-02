@@ -1969,29 +1969,76 @@ export async function checkSf1Tt1(page, ctx) {
 // WAIT_RULE_SIZES. Each failure is a BLOCKER.
 export const WAIT_RULE_SIZES = ["1440x900", "390x844"];
 
-async function checkWaitRules(browser, ctx) {
-  if (!WAIT_RULE_SIZES.includes(ctx.size)) return;
-  ctx.rep.log(`UQ1, CT1 and SF1 on the Wait step at ${ctx.size}`);
+// The Wait_Step paths. Each one walks /demo/live to the sealed step, optionally brings the
+// Backup_Key_Card into view from the Wait step, and then reads CT1, UQ1 and SF1 on that step.
+//   passkey    the virtual passkey, backup card skipped (no card to view)
+//   virtual    the virtual passkey, backup card chosen, then [data-live-backup-offer] pressed
+//   simulated  Simulated_Mode: Simulate_Control ticked, backup card chosen (required with a simulated
+//              passkey), Seal_Button pressed twice, then [data-live-backup-offer] pressed
+const WAIT_PATHS = [
+  { label: "the virtual passkey walk", passkey: true, drive: driveWaitPasskey },
+  { label: "the virtual passkey walk with the backup card", passkey: true, drive: driveWaitVirtualCard },
+  { label: "Simulated_Mode", passkey: false, drive: driveWaitSimulated },
+];
+
+// Presses the passkey seal and the passkey setting press, then waits for the sealed step.
+async function pressPasskeySeal(page) {
+  await page.getByRole("button", { name: "Press the seal", exact: true }).click({ timeout: WAIT_MS });
+  await page.locator('[data-press-mode="setting"]').waitFor({ state: "visible", timeout: S16_STEP_MS });
+  await page.locator('[data-press-mode="setting"]').click({ timeout: WAIT_MS });
+  await page.locator('[data-live-step="sealed"]').waitFor({ state: "visible", timeout: S16_STEP_MS });
+}
+
+// Presses [data-live-backup-offer] on the Wait step, so the Backup_Key_Card is in view.
+async function openBackupCard(page) {
+  const offer = page.locator("[data-live-backup-offer]");
+  await offer.click({ timeout: WAIT_MS });
+  await offer.waitFor({ state: "hidden", timeout: WAIT_MS });
+}
+
+async function driveWaitPasskey(page) {
+  await page.locator('[data-backup-card="skip"]').first().click({ timeout: WAIT_MS });
+  await sleep(300);
+  await pressPasskeySeal(page);
+}
+
+async function driveWaitVirtualCard(page) {
+  await page.locator('[data-backup-card="card"]').first().click({ timeout: WAIT_MS });
+  await sleep(300);
+  await pressPasskeySeal(page);
+  await openBackupCard(page);
+}
+
+async function driveWaitSimulated(page) {
+  await page.locator("[data-simulate-control] input").check({ timeout: WAIT_MS });
+  await page.locator('[data-backup-card="card"]').first().click({ timeout: WAIT_MS });
+  await sleep(300);
+  await page.locator("[data-seal-button]").click({ timeout: WAIT_MS });
+  await sleep(300);
+  await page.locator("[data-seal-button]").click({ timeout: WAIT_MS });
+  await page.locator('[data-live-step="sealed"]').waitFor({ state: "visible", timeout: S16_STEP_MS });
+  await openBackupCard(page);
+}
+
+async function walkWaitPath(browser, ctx, path) {
+  ctx.rep.log(`UQ1, CT1 and SF1 on the Wait step at ${ctx.size} through ${path.label}`);
   const context = await browser.newContext({ viewport: { width: ctx.w, height: ctx.h }, reducedMotion: "reduce" });
   try {
     const page = await newPage(context);
     try {
-      const cdp = await context.newCDPSession(page);
-      await cdp.send("WebAuthn.enable");
-      await cdp.send("WebAuthn.addVirtualAuthenticator", {
-        options: { protocol: "ctap2", transport: "internal", hasResidentKey: true, hasUserVerification: true, isUserVerified: true, hasPrf: true, automaticPresenceSimulation: true },
-      });
+      if (path.passkey) {
+        const cdp = await context.newCDPSession(page);
+        await cdp.send("WebAuthn.enable");
+        await cdp.send("WebAuthn.addVirtualAuthenticator", {
+          options: { protocol: "ctap2", transport: "internal", hasResidentKey: true, hasUserVerification: true, isUserVerified: true, hasPrf: true, automaticPresenceSimulation: true },
+        });
+      }
       // A walk that does not reach Wait fails all three rules. As a guard() note it hid the
       // D2 regression: the gate's server had no RP_ID, /demo/live showed its unavailable state,
       // and CT1, UQ1 and SF1 on Wait never measured anything.
       try {
         await s16LiveToSeal(page, ctx.base, { figure: false });
-        await page.locator('[data-backup-card="skip"]').first().click({ timeout: WAIT_MS });
-        await sleep(300);
-        await page.getByRole("button", { name: "Press the seal", exact: true }).click({ timeout: WAIT_MS });
-        await page.locator('[data-press-mode="setting"]').waitFor({ state: "visible", timeout: S16_STEP_MS });
-        await page.locator('[data-press-mode="setting"]').click({ timeout: WAIT_MS });
-        await page.locator('[data-live-step="sealed"]').waitFor({ state: "visible", timeout: S16_STEP_MS });
+        await path.drive(page);
       } catch (error) {
         const where = await page.locator("[data-live-step]").first().getAttribute("data-live-step", { timeout: 1000 }).catch(() => null);
         const why = `${String(error?.message ?? error).split("\n")[0]} (data-live-step=${where ?? "none"})`;
@@ -2019,6 +2066,11 @@ async function checkWaitRules(browser, ctx) {
   } finally {
     await context.close();
   }
+}
+
+async function checkWaitRules(browser, ctx) {
+  if (!WAIT_RULE_SIZES.includes(ctx.size)) return;
+  for (const path of WAIT_PATHS) await walkWaitPath(browser, ctx, path);
 }
 
 function checkSoil(page, ctx) {
