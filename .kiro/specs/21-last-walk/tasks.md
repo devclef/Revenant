@@ -163,7 +163,7 @@ Each task is one GitHub issue and one pull request for one role, inside that rol
   - Earlier-spec tests changed or retired: the `CeremonyRoot` and `OpeningFlow` tests that pin `region` mode on `/l/[id]`, `src/app/l/[id]/page.test.tsx`. Name each.
   - Validation: `npx vitest run src/components/reveal src/components/ceremony src/app/l`, the layout run with `--stages letter-page,live`, then the done check.
 
-- [ ] 6. Layout_Check: TB1
+- [x] 6. Layout_Check: TB1
   - Agent: `platform-dev` · Depends on: 4, 5 · Estimated size: M, ~400 changed lines
   - Follow 'Rules for every task' in tasks.md.
   - Scope: `tools/qa/layout-check.mjs`, `tools/qa/layout-rules-17.mjs`, `src/lib/layout-check-tb1.property.test.ts` (new).
@@ -172,13 +172,13 @@ Each task is one GitHub issue and one pull request for one role, inside that rol
   - Steps:
     1. Add `tb1Failures(readings)` and its reader. The reader opens each route and state of Requirement 5.1 at each Checked_Size (for `/l/<id>`, a live demo letter sealed by the existing virtual-passkey walk, at unlock and at Remember) and reads the boxes of `[data-topbar]`, the Wordmark, the Demo_Chip, the Controls_Group, the Motion_Control and any Demo label outside the bar.
   - Acceptance:
-    - [ ] 6.1 TB1 verdict and reader
+    - [x] 6.1 TB1 verdict and reader
       - _Requirements: 2.2, 5.5_
-    - [ ] 6.2 Write property test for TB1
+    - [x] 6.2 Write property test for TB1
       - File: `src/lib/layout-check-tb1.property.test.ts`, with the unfixed readings of `design.md` A3 as a failing fixture.
       - **Property 9: TB1 fails exactly on a moved Top_Bar**
       - **Validates: Requirements 5.2, 5.3, 5.4, 5.5**
-    - [ ] 6.3 TB1 passes on this build
+    - [x] 6.3 TB1 passes on this build
       - Run the Layout_Check on a local build at the four Checked_Sizes and list the TB1 lines. None is a blocker.
       - _Requirements: 2.3, 5.5_
   - Validation: `npx vitest run src/lib`, `LAYOUT_CHECK=1 bash scripts/check.sh`.
