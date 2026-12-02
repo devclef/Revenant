@@ -176,11 +176,16 @@ describe("Simulated_Mode copy (spec 20, Part B, Requirements 11.7, 16.2 to 16.6)
 });
 
 // Feature: 21-last-walk (spec 21, A2 and A7). The three warning lines this spec
-// keeps are byte-equal to origin/main. The two keys it retires (simulatedNotice
-// and simulatedBackupRequired) are no longer in the lost-key or leave-or-reload
-// lines above.
+// keeps are byte-equal to origin/main. simulatedNotice and simulatedBackupRequired
+// were taken out of the lost-key and leave-or-reload checks above (commit
+// 6395e43d); the last test below keeps them out.
 
 describe("Simulated_Mode warning lines kept from origin/main (spec 21, A2 and A7)", () => {
+  it("keeps the two retired keys out of the lost-key and leave-or-reload lines", () => {
+    expect(LIVE_COPY.simulatedBackupRequired).not.toContain("lost key means a lost letter");
+    expect(LIVE_COPY.simulatedNotice).not.toContain("leave or reload");
+  });
+
   it("keeps fallbackWarning byte-equal to origin/main", () => {
     expect(LIVE_COPY.fallbackWarning).toBe(
       "A lost key means a lost letter. Revenant cannot recover it.",
