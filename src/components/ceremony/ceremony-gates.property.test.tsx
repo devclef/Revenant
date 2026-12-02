@@ -407,7 +407,6 @@ describe("Property 20: Calm_Mode starts no animation (R11.2, R11.3)", () => {
   });
 });
 
-// Feature: 07-judge-journey, Property 20: No Ghost on `/` and `/l/[id]`, a Ghost on the persona page (example test)
 describe("Property 20: the /l/[id] live flow has no Ghost and no Soil (spec 07 task 2)", () => {
   it("renders no Ghost, no Soil strip and no canvas in any live Stage", () => {
     const states: FlowState[] = [
