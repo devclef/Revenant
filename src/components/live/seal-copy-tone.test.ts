@@ -120,8 +120,7 @@ describe("Simulated_Mode copy (spec 20, Part B, Requirements 11.7, 16.2 to 16.6)
     expect(toneProblems(value)).toEqual([]);
   });
 
-  it("says leave or reload in simulatedNotice and simulatedKeyReminder", () => {
-    expect(LIVE_COPY.simulatedNotice).toContain("leave or reload");
+  it("says leave or reload in simulatedKeyReminder", () => {
     expect(LIVE_COPY.simulatedKeyReminder).toContain("leave or reload");
   });
 
@@ -129,7 +128,6 @@ describe("Simulated_Mode copy (spec 20, Part B, Requirements 11.7, 16.2 to 16.6)
     const warnings = [
       LIVE_COPY.fallbackWarning,
       LIVE_COPY.warningSimulated,
-      LIVE_COPY.simulatedBackupRequired,
       LIVE_COPY.simulatedKeyReminder,
     ];
     for (const text of warnings) {
@@ -174,5 +172,35 @@ describe("Simulated_Mode copy (spec 20, Part B, Requirements 11.7, 16.2 to 16.6)
     expect(on.sealButtonCreate).toBe(PRESS_COPY.sealButtonCreateSimulated);
     expect(off.sealButtonCreate).toBe(PRESS_COPY.sealButtonCreate);
     expect(off.warning).toBe(LIVE_COPY.warning);
+  });
+});
+
+// Feature: 21-last-walk (spec 21, A2 and A7). The three warning lines this spec
+// keeps are byte-equal to origin/main. simulatedNotice and simulatedBackupRequired
+// were taken out of the lost-key and leave-or-reload checks above (commit
+// 6395e43d); the last test below keeps them out.
+
+describe("Simulated_Mode warning lines kept from origin/main (spec 21, A2 and A7)", () => {
+  it("keeps the two retired keys out of the lost-key and leave-or-reload lines", () => {
+    expect(LIVE_COPY.simulatedBackupRequired).not.toContain("lost key means a lost letter");
+    expect(LIVE_COPY.simulatedNotice).not.toContain("leave or reload");
+  });
+
+  it("keeps fallbackWarning byte-equal to origin/main", () => {
+    expect(LIVE_COPY.fallbackWarning).toBe(
+      "A lost key means a lost letter. Revenant cannot recover it.",
+    );
+  });
+
+  it("keeps warningSimulated byte-equal to origin/main", () => {
+    expect(LIVE_COPY.warningSimulated).toBe(
+      "After you leave or reload this tab, the backup key is the only way into this letter. A lost key means a lost letter. Revenant cannot recover it.",
+    );
+  });
+
+  it("keeps simulatedKeyReminder byte-equal to origin/main", () => {
+    expect(LIVE_COPY.simulatedKeyReminder).toBe(
+      "After you leave or reload this tab, only your backup key opens this letter. A lost key means a lost letter. Revenant cannot recover it.",
+    );
   });
 });

@@ -35,7 +35,7 @@ describe("How_Page headings", () => {
   });
 
   it("opens with the seal heading and the Seal_Mapping table before any section", () => {
-    expect(HOW_COPY.heading).toBe("How the seal works");
+    expect(HOW_COPY.heading).toBe("How a letter is sealed");
     const h1At = html.indexOf(`>${HOW_COPY.heading}</h1>`);
     const tableAt = html.indexOf("<table");
     const firstSectionAt = html.indexOf("<h2");

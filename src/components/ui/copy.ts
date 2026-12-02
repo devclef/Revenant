@@ -55,6 +55,11 @@ export const UI_COPY = {
       description:
         "A demo letter from a fictional person, written as of its date. Open it and break the seal.",
     },
+    seal: {
+      title: "Seal a letter",
+      description:
+        "Write a letter to your future self, seal it, and open it on the date you choose.",
+    },
     live: {
       title: "Seal a demo letter",
       description:
