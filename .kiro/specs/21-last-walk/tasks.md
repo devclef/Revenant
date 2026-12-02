@@ -282,7 +282,7 @@ Each task is one GitHub issue and one pull request for one role, inside that rol
 
 ### Part B: availability through judging
 
-- [ ] 11. Client_Limits on prepare and seal (B1)
+- [x] 11. Client_Limits on prepare and seal (B1)
   - Agent: `crypto-dev` · Depends on: none · Estimated size: M, ~350 changed lines
   - Follow 'Rules for every task' in tasks.md.
   - Scope: `src/lib/letter-store/rate-limit.ts` (new), `src/lib/letter-store/http.ts` (only an optional headers argument on `json()`), `src/app/api/letters/demo/prepare/route.ts`, `src/app/api/letters/demo/seal/route.ts`, `src/app/api/letters/prepare/route.ts`, `src/app/api/letters/seal/route.ts`, and the tests named below.
@@ -292,10 +292,10 @@ Each task is one GitHub issue and one pull request for one role, inside that rol
     1. Write `rate-limit.ts` as in the design, with a server-only guard like `clock.ts`, the buckets `prepare`, `demoSeal` and `realSeal`, `LIMITED_RESPONSE`, `clientKey` and `resetLimiterForTests`.
     2. Each route reads `clientKey(request.headers)`, checks `allows` first, answers the Limited_Response when it is false, and calls `record` only on its success response.
   - Acceptance:
-    - [ ] 11.1 The limiter and the four routes
+    - [x] 11.1 The limiter and the four routes
       - Route tests (with `X-Forwarded-For` set): the 21st prepare from one key in 10 minutes gets the Limited_Response with `Retry-After` and writes no draft; a request with no forwarding header is never limited; a different key still prepares; a rejected request (400, 409, 429 from a cap) does not count; the global caps still answer as before. Existing route tests call `resetLimiterForTests()` and pass unchanged. `no-console.test.ts` covers `rate-limit.ts` and the four routes.
       - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.6, 10.7_
-    - [ ] 11.2 Write property tests for the limiter and the key
+    - [x] 11.2 Write property tests for the limiter and the key
       - File: `src/lib/letter-store/rate-limit.property.test.ts`, two `it` blocks.
       - **Property 6: The limiter never admits more than its windows allow**
       - **Property 7: The Client_Key is the address the nearest proxy wrote**
