@@ -117,26 +117,14 @@ const SURFACE: Record<string, Surface> = {
   stageControls: "desk",
   unit: "desk",
   valueLine: "desk",
-  // Fingerprint and the seal verdict sit on the desk, below the paper.
+  // The fingerprint disclosure (SealLine) and the seal row sit on the desk.
   sealRow: "desk",
-  fingerprint: "desk",
-  fingerprintTitle: "desk",
-  fingerprintGrid: "desk",
-  fingerprintGroup: "desk",
   fingerprintGroups: "desk",
   fingerprintLine: "desk",
   fingerprintStatement: "desk",
   fingerprintLink: "desk",
   fingerprintDisclosure: "desk",
-  sealVerdict: "desk",
   fixtureLabel: "paper",
-  // Testimony: the heading, questions and answers sit on the desk.
-  authorTestimony: "desk",
-  authorTestimonyHeading: "desk",
-  authorTestimonyItem: "desk",
-  authorTestimonyQuestion: "desk",
-  authorTestimonyLabel: "desk",
-  authorTestimonyAnswer: "desk",
   yourAnswer: "desk",
   yourAnswerLabel: "desk",
   yourAnswerValue: "desk",
@@ -203,12 +191,10 @@ function resolveColour(value: string, tokens: Map<string, string[]>): string[] {
 /** Ancestors that put their children on the desk (--bg), not on paper. */
 const DESK_SCOPES = [
   ".figuresThenNow",
-  ".fingerprint",
   ".sealRow",
   ".marksOnDesk",
   ".figuresCol",
   ".caption",
-  ".authorTestimony",
 ];
 
 type Context = "base" | "desk" | "stagePanel";
