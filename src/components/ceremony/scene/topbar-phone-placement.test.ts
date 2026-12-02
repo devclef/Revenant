@@ -55,12 +55,9 @@ describe("phone Top_Bar: brand first, controls last at the inline end", () => {
     expect(block).not.toBe("");
   });
 
-  it("puts the brand first and the controls last below 600 px", () => {
+  it("puts the brand first and the controls last, at the inline end, below 600 px", () => {
     expect(ruleIn(block, ".brand")).toMatch(/order:\s*1;/);
     expect(ruleIn(block, ".controls")).toMatch(/order:\s*2;/);
-  });
-
-  it("keeps margin-left auto so the controls sit at the inline end", () => {
     expect(ruleIn(block, ".controls")).toMatch(/margin-left:\s*auto;/);
   });
 
@@ -68,11 +65,6 @@ describe("phone Top_Bar: brand first, controls last at the inline end", () => {
     const control = ruleIn(block, ".control");
     expect(control).toMatch(/width:\s*44px;/);
     expect(control).toMatch(/height:\s*44px;/);
-  });
-
-  it("declares the controls order in the phone block, so the brand stays first", () => {
-    expect(ruleIn(block, ".controls")).toMatch(/order:\s*2;/);
-    expect(ruleIn(block, ".brand")).toMatch(/order:\s*1;/);
   });
 });
 
