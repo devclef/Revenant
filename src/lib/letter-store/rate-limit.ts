@@ -158,21 +158,39 @@ export const OPENINGS_CLIENT_BUCKET: Bucket = {
 };
 
 /**
- * Openings on one live demo letter: 10 records per hour. Keyed by the letter
+ * Openings ciphertext bytes from one Client_Key: 2 MiB per 24 hours. Cost is
+ * the ciphertext byte count of the record.
+ */
+export const OPENINGS_CLIENT_BYTES_BUCKET: Bucket = {
+  name: "openingsClientBytes",
+  windows: [{ limit: 2 * MIB, windowMs: ONE_DAY }],
+};
+
+/**
+ * Openings ciphertext bytes on one persona letter: 8 MiB per 24 hours. Keyed by
+ * the letter ID. Cost is the ciphertext byte count of the record.
+ */
+export const OPENINGS_PERSONA_BYTES_BUCKET: Bucket = {
+  name: "openingsPersonaBytes",
+  windows: [{ limit: 8 * MIB, windowMs: ONE_DAY }],
+};
+
+/**
+ * Openings on one live or real letter: 10 records per hour. Keyed by the letter
  * ID. Cost is one unit per record.
  */
-export const OPENINGS_LIVE_BUCKET: Bucket = {
-  name: "openingsLive",
+export const OPENINGS_LETTER_BUCKET: Bucket = {
+  name: "openingsLetter",
   windows: [{ limit: 10, windowMs: ONE_HOUR }],
 };
 
 /**
- * Openings bytes on one letter (persona, live or real): 8 MiB per 24 hours.
+ * Openings ciphertext bytes on one live or real letter: 1 MiB per 24 hours.
  * Keyed by the letter ID. Cost is the ciphertext byte count of the record.
  */
-export const OPENINGS_BYTES_BUCKET: Bucket = {
-  name: "openingsBytes",
-  windows: [{ limit: 8 * MIB, windowMs: ONE_DAY }],
+export const OPENINGS_LETTER_BYTES_BUCKET: Bucket = {
+  name: "openingsLetterBytes",
+  windows: [{ limit: 1 * MIB, windowMs: ONE_DAY }],
 };
 
 /**

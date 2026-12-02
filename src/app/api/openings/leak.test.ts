@@ -41,6 +41,7 @@ vi.mock("@/lib/letter-store/queries", () => ({
 }));
 
 import { POST } from "./route";
+import { resetOpeningsLimitsForTests } from "@/lib/letter-store/rate-limit";
 
 // ── Known secrets ────────────────────────────────────────────────────────────
 // Raw bytes, then their base64url and hex renderings. The route must never emit
@@ -138,6 +139,7 @@ function stringifyArg(arg: unknown): string {
 beforeEach(() => {
   findLetterSpy.mockReset();
   insertOpeningSpy.mockReset();
+  resetOpeningsLimitsForTests();
   captured = [];
   for (const method of CONSOLE_METHODS) {
     const spy = vi

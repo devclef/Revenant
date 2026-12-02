@@ -49,6 +49,7 @@ vi.mock("@/lib/letter-store/queries", () => ({
 }));
 
 import { POST } from "./route";
+import { resetOpeningsLimitsForTests } from "@/lib/letter-store/rate-limit";
 
 // A canonical 22-char letter ID (16 bytes, base64url, final char in [AQgw]).
 const VALID_ID = "AAECAwQFBgcICQoLDA0ODw";
@@ -126,6 +127,7 @@ async function bodyOf(res: Response): Promise<unknown> {
 beforeEach(() => {
   findLetterSpy.mockReset();
   insertOpeningSpy.mockReset();
+  resetOpeningsLimitsForTests();
 });
 
 describe("POST /api/openings — 201 on success", () => {
@@ -467,6 +469,7 @@ describe("Property 16 — the server clock decides POST /api/openings", () => {
         async (opensMs, nowMs, demo, headerDate) => {
           findLetterSpy.mockReset();
           insertOpeningSpy.mockReset();
+          resetOpeningsLimitsForTests();
           const opensAt = new Date(opensMs);
           const dbNow = new Date(nowMs);
           findLetterSpy.mockResolvedValueOnce(

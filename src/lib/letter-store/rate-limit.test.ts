@@ -2,9 +2,11 @@ import { beforeEach, describe, expect, it } from "vitest";
 import {
   DEMO_SEAL_BUCKET,
   LIMITED_RESPONSE,
-  OPENINGS_BYTES_BUCKET,
   OPENINGS_CLIENT_BUCKET,
-  OPENINGS_LIVE_BUCKET,
+  OPENINGS_CLIENT_BYTES_BUCKET,
+  OPENINGS_LETTER_BUCKET,
+  OPENINGS_LETTER_BYTES_BUCKET,
+  OPENINGS_PERSONA_BYTES_BUCKET,
   PREPARE_BUCKET,
   REAL_SEAL_BUCKET,
   clientKey,
@@ -258,44 +260,52 @@ describe("openings buckets", () => {
     expect(attempt(l, OPENINGS_CLIENT_BUCKET, "k", 10 * MIN)).toBe(true);
   });
 
-  it("live bucket admits 10 records per hour per letter and refuses the 11th", () => {
+  it("letter bucket admits 10 records per hour per letter and refuses the 11th", () => {
     const l = createLimiter();
     for (let i = 0; i < 10; i++)
-      expect(attempt(l, OPENINGS_LIVE_BUCKET, "letter-a", i * MIN)).toBe(true);
-    expect(attempt(l, OPENINGS_LIVE_BUCKET, "letter-a", 11 * MIN)).toBe(false);
-    expect(attempt(l, OPENINGS_LIVE_BUCKET, "letter-a", HOUR)).toBe(true);
+      expect(attempt(l, OPENINGS_LETTER_BUCKET, "letter-a", i * MIN)).toBe(true);
+    expect(attempt(l, OPENINGS_LETTER_BUCKET, "letter-a", 11 * MIN)).toBe(false);
+    expect(attempt(l, OPENINGS_LETTER_BUCKET, "letter-a", HOUR)).toBe(true);
   });
 
-  it("live bucket keeps each letter apart", () => {
+  it("letter bucket keeps each letter apart", () => {
     const l = createLimiter();
     for (let i = 0; i < 10; i++)
-      attempt(l, OPENINGS_LIVE_BUCKET, "letter-a", i);
-    expect(attempt(l, OPENINGS_LIVE_BUCKET, "letter-a", 11)).toBe(false);
-    expect(attempt(l, OPENINGS_LIVE_BUCKET, "letter-b", 11)).toBe(true);
+      attempt(l, OPENINGS_LETTER_BUCKET, "letter-a", i);
+    expect(attempt(l, OPENINGS_LETTER_BUCKET, "letter-a", 11)).toBe(false);
+    expect(attempt(l, OPENINGS_LETTER_BUCKET, "letter-b", 11)).toBe(true);
   });
 
-  it("bytes bucket is 8 MiB per 24 hours and counts ciphertext bytes", () => {
+  it("persona bytes bucket is 8 MiB per 24 hours and counts ciphertext bytes", () => {
     const l = createLimiter();
-    expect(l.allows(OPENINGS_BYTES_BUCKET, "letter-a", 0, 8 * MIB)).toBe(true);
-    expect(l.allows(OPENINGS_BYTES_BUCKET, "letter-a", 0, 8 * MIB + 1)).toBe(
-      false,
-    );
-    l.record(OPENINGS_BYTES_BUCKET, "letter-a", 0, 8 * MIB - 100);
-    expect(l.allows(OPENINGS_BYTES_BUCKET, "letter-a", 1, 101)).toBe(false);
-    expect(l.allows(OPENINGS_BYTES_BUCKET, "letter-a", 1, 100)).toBe(true);
-    expect(l.allows(OPENINGS_BYTES_BUCKET, "letter-a", DAY - 1, 101)).toBe(
-      false,
-    );
-    expect(l.allows(OPENINGS_BYTES_BUCKET, "letter-a", DAY, 8 * MIB)).toBe(
-      true,
-    );
+    const b = OPENINGS_PERSONA_BYTES_BUCKET;
+    expect(l.allows(b, "letter-a", 0, 8 * MIB)).toBe(true);
+    expect(l.allows(b, "letter-a", 0, 8 * MIB + 1)).toBe(false);
+    l.record(b, "letter-a", 0, 8 * MIB - 100);
+    expect(l.allows(b, "letter-a", 1, 101)).toBe(false);
+    expect(l.allows(b, "letter-a", 1, 100)).toBe(true);
+    expect(l.allows(b, "letter-a", DAY - 1, 101)).toBe(false);
+    expect(l.allows(b, "letter-a", DAY, 8 * MIB)).toBe(true);
   });
 
-  it("bytes bucket keeps each letter apart", () => {
+  it("letter bytes bucket is 1 MiB per 24 hours per letter", () => {
     const l = createLimiter();
-    l.record(OPENINGS_BYTES_BUCKET, "letter-a", 0, 8 * MIB);
-    expect(l.allows(OPENINGS_BYTES_BUCKET, "letter-a", 1, 1)).toBe(false);
-    expect(l.allows(OPENINGS_BYTES_BUCKET, "letter-b", 1, 8 * MIB)).toBe(true);
+    const b = OPENINGS_LETTER_BYTES_BUCKET;
+    expect(l.allows(b, "letter-a", 0, 1 * MIB)).toBe(true);
+    expect(l.allows(b, "letter-a", 0, 1 * MIB + 1)).toBe(false);
+    l.record(b, "letter-a", 0, 1 * MIB);
+    expect(l.allows(b, "letter-a", 1, 1)).toBe(false);
+    expect(l.allows(b, "letter-b", 1, 1 * MIB)).toBe(true);
+    expect(l.allows(b, "letter-a", DAY, 1 * MIB)).toBe(true);
+  });
+
+  it("client bytes bucket is 2 MiB per 24 hours per client", () => {
+    const l = createLimiter();
+    const b = OPENINGS_CLIENT_BYTES_BUCKET;
+    l.record(b, "k", 0, 2 * MIB);
+    expect(l.allows(b, "k", 1, 1)).toBe(false);
+    expect(l.allows(b, "other", 1, 2 * MIB)).toBe(true);
+    expect(l.allows(b, "k", DAY, 2 * MIB)).toBe(true);
   });
 
   it("uses a separate limiter, so openings counts stay apart from prepare", () => {
