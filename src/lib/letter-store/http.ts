@@ -46,10 +46,11 @@ export function json(
   body: unknown,
   headers?: Record<string, string>,
 ): NextResponse {
-  return NextResponse.json(body, {
-    status,
-    headers: { ...headers, "Cache-Control": "no-store" },
-  });
+  // Headers names are case-insensitive, and set() replaces any existing value
+  // under any spelling, so a caller's `cache-control` cannot survive alongside it.
+  const responseHeaders = new Headers(headers);
+  responseHeaders.set("Cache-Control", "no-store");
+  return NextResponse.json(body, { status, headers: responseHeaders });
 }
 
 /**

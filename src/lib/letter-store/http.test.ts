@@ -143,4 +143,9 @@ describe("json optional headers argument", () => {
     const res = json(200, {}, { "Cache-Control": "public" });
     expect(res.headers.get("Cache-Control")).toBe("no-store");
   });
+
+  it("keeps Cache-Control no-store for a differently cased caller key", () => {
+    const res = json(200, {}, { "cache-control": "public" });
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
+  });
 });
