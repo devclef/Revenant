@@ -46,7 +46,7 @@ export default async function LetterPage({
   }
 
   return (
-    <SceneShell variant="plain" demo={false} controls="none" sound>
+    <SceneShell variant="plain" demo={false} controls="calm" sound>
       <LiveLetter letterId={id} />
     </SceneShell>
   );

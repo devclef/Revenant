@@ -193,12 +193,24 @@ vi.mock("./skip", () => ({
 
 // Imported after the mocks (vi.mock is hoisted).
 import { OpeningFlow } from "../reveal/OpeningFlow";
+import { CeremonyRoot, type CeremonyRootProps } from "./CeremonyRoot";
 
+// `"region"` renders CeremonyRoot with `controls="region"`, the only way the
+// region's own Calm and Skip render. A Live_Letter uses `controls="host"`.
 function render(
   state: FlowState,
-  mode: "persona" | "live" = "persona",
+  mode: "persona" | "live" | "region" = "persona",
 ): string {
   currentState = state;
+  if (mode === "region") {
+    const props: CeremonyRootProps = {
+      state,
+      personaName: "Maya",
+      controls: "region",
+      children: null,
+    };
+    return renderToStaticMarkup(createElement(CeremonyRoot, props));
+  }
   return renderToStaticMarkup(
     createElement(OpeningFlow, { letterId: "letter-1", personaName: "Maya", mode }),
   );
@@ -311,9 +323,10 @@ describe("Property 19: every running sequence has a visible Skip (R6.3)", () => 
         (state, mode, running) => {
           currentMode = mode;
           sequenceRunning = running;
-          // Live mode keeps Skip inside the region; persona mode moves it to the
-          // Top_Bar (spec 07, R8.3), which this file does not render.
-          const html = render(state, "live");
+          // The region keeps Skip inside itself with controls="region". Live mode
+          // (controls="host") and persona mode move Skip to the Top_Bar (spec 07,
+          // R8.3), which this file does not render.
+          const html = render(state, "region");
           expect(
             countButtons(html, CEREMONY_COPY.skip),
             `${state.tag} in ${mode} with ${running ? "a" : "no"} running sequence`,

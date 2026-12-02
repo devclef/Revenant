@@ -343,8 +343,9 @@ export function OpeningFlow({
   // the -1 tab stop, owns the focus effect (the Stage heading), and derives
   // `data-ceremony` / `data-ceremony-motion` plus the live-region announcement
   // from the current flow state. An embedded flow (the Live_Reveal inside the
-  // stepper, spec X1) carries `flowLive` and `controls="host"`, so the page's
-  // one motion control is the only Calm and Skip on it (spec X2).
+  // stepper, spec X1) and a Live_Letter (`mode="live"`) carry `controls="host"`,
+  // so the page's one Top_Bar holds the only Calm and Skip (spec X2). A persona
+  // page uses `controls="topbar"`.
   // `MotionProvider` and `SkipProvider` wrap it so
   // `useMotion` and `useSequence` resolve for the root and the views; both
   // resolve `full` motion and no active sequence on the server and first
@@ -363,7 +364,7 @@ export function OpeningFlow({
                 ? `${styles.flow} ${styles.flowPersona}`
                 : styles.flow
           }
-          controls={isEmbedded ? "host" : mode === "persona" ? "topbar" : "region"}
+          controls={isEmbedded || mode === "live" ? "host" : "topbar"}
         >
           {flow.live?.demo === true && embedded === undefined ? <DemoLabel /> : null}
           {mode === "persona" ? (

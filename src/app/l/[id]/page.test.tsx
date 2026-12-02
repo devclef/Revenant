@@ -5,6 +5,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { CEREMONY_COPY } from "@/components/ceremony/copy";
 import { LIVE_COPY } from "@/components/live/copy";
 import { OpeningFlow } from "@/components/reveal/OpeningFlow";
 import { REVEAL_COPY } from "@/components/reveal/copy";
@@ -83,6 +84,30 @@ describe("/l/[id] page", () => {
     expect(markup).not.toContain("Written as of");
     expect(markup).not.toContain("Prepared later as a demo");
     expect(markup).not.toContain("Sealed for the demo on");
+  });
+
+  it("puts Motion_Control inside the Top_Bar on the letter page", async () => {
+    const element = await LetterPage({
+      params: Promise.resolve({ id: VALID_ID }),
+    });
+    const markup = renderToStaticMarkup(element);
+    const header = markup.match(/<header[\s\S]*?<\/header>/)?.[0] ?? "";
+    expect(header).toContain("data-topbar");
+    expect(header).toMatch(/data-topbar-slot="calm"/);
+    expect(header).toContain(CEREMONY_COPY.calmOn);
+  });
+
+  it("renders no Calm control inside the live region (controls=host)", () => {
+    const markup = renderToStaticMarkup(
+      createElement(OpeningFlow, {
+        letterId: VALID_ID,
+        personaName: LIVE_COPY.regionLabel,
+        mode: "live",
+      }),
+    );
+    expect(markup).toContain('data-ceremony="');
+    expect(markup).not.toContain(CEREMONY_COPY.calmOn);
+    expect(markup).not.toContain(CEREMONY_COPY.calmOff);
   });
 
   it("imports no crypto module and no database module (R17.1)", () => {
