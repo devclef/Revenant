@@ -417,7 +417,9 @@ const SPEC09_CHECKS = ["BO1", "BC1", "RS1", "GZ1", "FV1", "CTA1", "DX1", "HW1", 
 const SPEC10_CHECKS = ["TK1", "SI1", "GT1", "FC1", "ET1", "SG1", "AL1", "CF1", "FP1"];
 const REQUIRABLE_CHECKS = [...SPEC09_CHECKS, ...SPEC10_CHECKS];
 const TK1_AXIS_TOL_PX = 0.5;
-const TK1_LABEL_GAP_MAX_PX = 8;
+// The label gap TK1 measures: the tick-to-label distance and the minimum gap between
+// two labels in the same band. Same 12 px as RF1_LABEL_GAP_PX (defined later in this file).
+const TK1_LABEL_GAP_MAX_PX = 12;
 const SI1_ITEMS = 4;
 const SI1_LINES_PHONE_MAX = 2;
 const SG1_GAP_MAX_PX = 24;
@@ -741,8 +743,9 @@ const B1_READ = () => {
   return { missing: false, entries: entries.length, measured, outside };
 };
 
-// L1 (R5.3, R27.5): pairwise overlap of Number_Line labels, per entry.
-const L1_READ = () => {
+// L1 (R5.3, R27.5): pairwise overlap of Number_Line labels, per entry, and the
+// horizontal gap between labels in the same band (minGap px, RF1 12 px).
+export const L1_READ = (minGap) => {
   const labels = [...document.querySelectorAll("[data-line-label]")];
   if (!labels.length) return { missing: true };
   const groups = new Map();
@@ -764,6 +767,11 @@ const L1_READ = () => {
         const area = Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
         worst = Math.max(worst, area);
         if (area > 0) overlaps.push(`entry ${g}: ${na} and ${nb} overlap ${area.toFixed(1)} px²`);
+        else {
+          const sameBand = a.top < b.bottom && b.top < a.bottom;
+          const hGap = Math.max(b.left - a.right, a.left - b.right);
+          if (sameBand && hGap < minGap) overlaps.push(`entry ${g}: ${na} and ${nb} are ${hGap.toFixed(1)} px apart, want ${minGap} px`);
+        }
       }
     }
   }
@@ -1100,10 +1108,9 @@ const RC1_READ = () => {
 // the element it measures is not on this build, so the runner prints a note.
 // ---------------------------------------------------------------------------
 // TK1 (X1): every Number_Line tick hangs from its axis and reaches its label.
-const TK1_READ = () => {
+export const TK1_READ = (minGap) => {
   const axes = [...document.querySelectorAll("[data-line-axis]")];
   if (!axes.length) return { missing: true };
-  const meets = (a, b) => a.right - b.left > 0.5 && b.right - a.left > 0.5 && a.bottom - b.top > 0.5 && b.bottom - a.top > 0.5;
   const ticks = [];
   const overlaps = [];
   for (const axis of axes) {
@@ -1127,7 +1134,11 @@ const TK1_READ = () => {
     }
     for (let i = 0; i < labels.length; i += 1) {
       for (let j = i + 1; j < labels.length; j += 1) {
-        if (meets(labels[i].r, labels[j].r)) overlaps.push(`${labels[i].el.textContent.trim().slice(0, 20)} / ${labels[j].el.textContent.trim().slice(0, 20)}`);
+        const a = labels[i].r;
+        const b = labels[j].r;
+        const sameBand = a.top < b.bottom && b.top < a.bottom;
+        const hGap = Math.max(b.left - a.right, a.left - b.right);
+        if (sameBand && hGap < minGap) overlaps.push(`${labels[i].el.textContent.trim().slice(0, 20)} / ${labels[j].el.textContent.trim().slice(0, 20)} ${hGap.toFixed(1)} px apart`);
       }
     }
   }
@@ -2189,12 +2200,12 @@ async function checkFigureBoxes(page, ctx) {
 
 async function checkLineLabels(page, ctx) {
   await page.evaluate(() => document.fonts.ready.then(() => true));
-  const r = await page.evaluate(L1_READ);
+  const r = await page.evaluate(L1_READ, RF1_LABEL_GAP_PX);
   if (r.missing) {
     ctx.rep.add("note", "L1", "not on this build: no [data-line-label] elements", "line-labels");
     return;
   }
-  const detail = `labels=${r.labels} worst=${r.worst.toFixed(1)}px²${r.overlaps.length ? ` (${r.overlaps.slice(0, 3).join("; ")})` : ""} threshold=0px²`;
+  const detail = `labels=${r.labels} worst=${r.worst.toFixed(1)}px²${r.overlaps.length ? ` (${r.overlaps.slice(0, 3).join("; ")})` : ""} threshold=0px² overlap and ${RF1_LABEL_GAP_PX}px gap between labels in one band`;
   ctx.rep.add(r.overlaps.length ? "blocker" : "ok", "L1", detail, "line-labels");
 }
 
@@ -2295,6 +2306,58 @@ export function dl1Failures({ count }) {
 export function pv1Failures({ button, w, h }) {
   if (!button) return ["PV1 no [data-primary-control] to measure"];
   return rectInViewport(button, w, h) ? [] : [`PV1 primary control spans ${num(button.top, 0)}px to ${num(button.bottom, 0)}px, outside the ${h}px viewport`];
+}
+
+// RF1 (spec 21 A6, requirement 8.7): the receipts read cleanly. Pure, so tests call it with
+// fixture readings. One card reading per Receipt_Card (persona and live, at 1440x900 and
+// 390x844):
+//   name              label used in messages
+//   lineWidth         the Number_Line's current width, px
+//   labelColumnWidth  the width its Scale_Labels were placed against, px (a stale width fails)
+//   figureLines       the text of each visual Figure_Line
+//   labels            { text, left, right, top, bottom, tickX } per Scale_Label, px
+//   formulaTop        top of the formula line, px; sourceTop is the top of the Source details
+//   lowestLabelBottom bottom of the lowest Scale_Label; lineBottom is the Number_Line's bottom, px
+export const RF1_LABEL_GAP_PX = 12;
+export const RF1_BELOW_LABEL_PX = 16;
+const RF1_EPS_PX = 0.5;
+
+export function rf1Failures({ cards }) {
+  const out = [];
+  for (const c of cards) {
+    const tag = `RF1 ${c.name}`;
+    if (Math.abs(c.labelColumnWidth - c.lineWidth) > RF1_EPS_PX) {
+      out.push(`${tag} labels placed in a ${num(c.labelColumnWidth, 0)} px column on a ${num(c.lineWidth, 0)} px line, want the same width`);
+    }
+    for (const line of c.figureLines) {
+      if (/·\s*$/.test(line)) out.push(`${tag} Figure_Line ends with " · ": "${line}"`);
+    }
+    for (const l of c.labels) {
+      if (l.tickX < l.left - RF1_EPS_PX || l.tickX > l.right + RF1_EPS_PX) {
+        out.push(`${tag} label "${l.text}" does not contain its tick at ${num(l.tickX, 1)} px`);
+      }
+    }
+    // Two labels closer than the gap count only when their boxes share a row band.
+    for (let i = 0; i < c.labels.length; i += 1) {
+      for (let j = i + 1; j < c.labels.length; j += 1) {
+        const a = c.labels[i];
+        const b = c.labels[j];
+        const sameBand = a.top < b.bottom && b.top < a.bottom;
+        const gap = Math.max(b.left - a.right, a.left - b.right);
+        if (sameBand && gap < RF1_LABEL_GAP_PX) {
+          out.push(`${tag} labels "${a.text}" and "${b.text}" are ${num(gap, 1)} px apart, want ${RF1_LABEL_GAP_PX} px or more`);
+        }
+      }
+    }
+    if (!(c.formulaTop < c.sourceTop)) {
+      out.push(`${tag} formula sits at ${num(c.formulaTop, 0)} px, below the Source line at ${num(c.sourceTop, 0)} px`);
+    }
+    const below = c.lineBottom - c.lowestLabelBottom;
+    if (!(below < RF1_BELOW_LABEL_PX)) {
+      out.push(`${tag} ${num(below, 1)} px below the lowest label, want under ${RF1_BELOW_LABEL_PX} px`);
+    }
+  }
+  return out;
 }
 
 // One evaluate reads every spec 15 input, so the rows see the same page state.
@@ -2710,7 +2773,7 @@ async function checkReceiptsInView(page, ctx) {
 // element is not on this build prints a note.
 // ---------------------------------------------------------------------------
 async function checkTickOnAxis(page, ctx) {
-  const r = await page.evaluate(TK1_READ);
+  const r = await page.evaluate(TK1_READ, TK1_LABEL_GAP_MAX_PX);
   if (r.missing) {
     report(ctx, result("TK1", "tick-on-axis", "missing", "not on this build: no [data-line-axis] with [data-line-tick]"));
     return;
@@ -2721,7 +2784,7 @@ async function checkTickOnAxis(page, ctx) {
   const worstGap = Math.max(...r.ticks.map((t) => (t.gap === null ? Infinity : t.gap)));
   const list = (ts) => ts.slice(0, 4).map((t) => `${t.kind} dTop=${t.dTop.toFixed(1)} gap=${t.gap === null ? "no label" : t.gap.toFixed(1)}`).join("; ");
   const bad = off.length || far.length || r.overlaps.length;
-  report(ctx, result("TK1", "tick-on-axis", bad ? "fail" : "pass", `axes=${r.axes} ticks=${r.ticks.length} worstTopOffset=${worstTop.toFixed(1)}px worstLabelGap=${Number.isFinite(worstGap) ? worstGap.toFixed(1) : "no label"}px labelOverlaps=${r.overlaps.length}${bad ? ` (${[list([...off, ...far]), ...r.overlaps.slice(0, 2)].filter(Boolean).join("; ")})` : ""} threshold=top offset 0±${TK1_AXIS_TOL_PX}px, label gap<=${TK1_LABEL_GAP_MAX_PX}px, no label overlap`));
+  report(ctx, result("TK1", "tick-on-axis", bad ? "fail" : "pass", `axes=${r.axes} ticks=${r.ticks.length} worstTopOffset=${worstTop.toFixed(1)}px worstLabelGap=${Number.isFinite(worstGap) ? worstGap.toFixed(1) : "no label"}px labelOverlaps=${r.overlaps.length}${bad ? ` (${[list([...off, ...far]), ...r.overlaps.slice(0, 2)].filter(Boolean).join("; ")})` : ""} threshold=top offset 0±${TK1_AXIS_TOL_PX}px, label gap<=${TK1_LABEL_GAP_MAX_PX}px, labels in one band at least ${TK1_LABEL_GAP_MAX_PX}px apart`));
 }
 // SI1 reads the indicator with the page at the top, where it is drawn, then restores the scroll.
 async function checkStepFit(page, ctx) {
@@ -5508,8 +5571,8 @@ export function r3Failures({ controls }) {
   return out;
 }
 
-// R6.1: no two line labels intersect, and two labels in one row keep LINE_LABEL_GAP_PX apart.
-export const LINE_LABEL_GAP_PX_QA = 6; // mirrors LINE_LABEL_GAP_PX in src/components/ceremony/constants.ts
+// R6.1: no two line labels intersect, and two labels in one row keep LINE_LABEL_GAP_PX apart (12 px, spec 21 A6).
+export const LINE_LABEL_GAP_PX_QA = 12; // mirrors LINE_LABEL_GAP_PX in src/components/ceremony/constants.ts
 export function r61Failures({ labels }) {
   const out = [];
   for (let i = 0; i < labels.length; i += 1) {
@@ -6320,10 +6383,82 @@ function s16Order(ctx, where, r) {
   report(ctx, verdictRow("R10.1", "receipts-order", failures, `on=${where} order=${order} viewport=${ctx.size}`, want));
 }
 
-// Maya: Remember, Break the seal with the button, then See the receipts. Returns the
+// RF1 readings (spec 21 A6): one entry per Figure_Entry that holds a Number_Line. Runs in the
+// page and reads only the DOM, so it stays self-contained. x is the viewport position and y the
+// document position, in CSS px. The component does not expose the width its labels were placed
+// against, so this reads data-label-column-width when a build sets it and otherwise the line's width.
+const RF1_READ = () => {
+  const box = (el) => {
+    const r = el.getBoundingClientRect();
+    return { left: r.left, right: r.right, top: r.top + window.scrollY, bottom: r.bottom + window.scrollY };
+  };
+  const tickOf = { then: "then", now: "now", answer: "mark" };
+  const cards = [];
+  for (const entry of document.querySelectorAll("[data-figure-entry]")) {
+    const axis = entry.querySelector("[data-line-axis]");
+    if (!axis) continue;
+    const line = axis.parentElement;
+    const lineBox = box(line);
+    const labels = [...line.querySelectorAll("[data-line-label]")].map((el) => {
+      const tick = line.querySelector(`[data-line-tick="${tickOf[el.getAttribute("data-line-label")]}"]`);
+      const t = tick ? tick.getBoundingClientRect() : null;
+      return { text: (el.textContent ?? "").trim(), ...box(el), tickX: t ? t.left + t.width / 2 : null };
+    });
+    const formula = entry.querySelector("[data-formula]");
+    const source = entry.querySelector("details");
+    const declared = Number(line.getAttribute("data-label-column-width"));
+    cards.push({
+      lineWidth: lineBox.right - lineBox.left,
+      labelColumnWidth: declared > 0 ? declared : lineBox.right - lineBox.left,
+      figureLines: [...entry.querySelectorAll("[data-receipt-row]")].map((el) => (el.textContent ?? "").trim()),
+      labels,
+      formulaTop: formula ? box(formula).top : null,
+      sourceTop: source ? box(source).top : null,
+      lowestLabelBottom: labels.length ? Math.max(...labels.map((l) => l.bottom)) : null,
+      lineBottom: lineBox.bottom,
+    });
+  }
+  return cards;
+};
+
+// RF1 (spec 21 A6, requirement 8.7) on every Number_Line card of the page, which must be on its
+// receipts. A card missing its formula, Source or Scale_Label is a failure of its own, and a label
+// with no tick is dropped from the checks; the rest of each card is still checked by rf1Failures.
+// Turns RF1_READ output for one page into RF1 failure messages. Pure, so tests can call it with
+// constructed readings. A card that lacks a formula, Source or Scale_Label is reported here.
+export function rf1CardFailures(read, label, size) {
+  const cards = [];
+  const problems = [];
+  read.forEach((c, i) => {
+    const name = read.length > 1 ? `${label} ${size} card ${i + 1}` : `${label} ${size}`;
+    const missing = [c.formulaTop === null && "formula line", c.sourceTop === null && "Source line", c.lowestLabelBottom === null && "Scale_Label"].filter(Boolean);
+    if (missing.length) {
+      problems.push(`RF1 ${name} has no ${missing.join(" or no ")}`);
+      return;
+    }
+    const labels = c.labels.filter((l) => {
+      if (l.tickX === null) problems.push(`RF1 ${name} label "${l.text}" has no tick`);
+      return l.tickX !== null;
+    });
+    cards.push({ name, lineWidth: c.lineWidth, labelColumnWidth: c.labelColumnWidth, figureLines: c.figureLines, labels, formulaTop: c.formulaTop, sourceTop: c.sourceTop, lowestLabelBottom: c.lowestLabelBottom, lineBottom: c.lineBottom });
+  });
+  return [...problems, ...rf1Failures({ cards })];
+}
+
+async function checkRf1(page, ctx, label) {
+  const read = await page.evaluate(RF1_READ);
+  if (!read || read.length === 0) {
+    report(ctx, missingRow("RF1", "receipts-read", `no Number_Line card in ${label}`));
+    return;
+  }
+  const failures = rf1CardFailures(read, label, ctx.size);
+  report(ctx, verdictRow("RF1", "receipts-read", failures, `on=${label} cards=${read.length} viewport=${ctx.size}`, "labels on the line's width, no figure line ending in a middot, each label on its tick, labels 12 px apart, formula above Source, under 16 px below the lowest label"));
+}
+
+// Maya or Tomás: Remember, Break the seal with the button, then See the receipts. Returns the
 // [data-receipts] read, or throws when a step is not reached.
-async function s16PersonaReceipts(page, base) {
-  await page.goto(`${base}${PERSONA_PATH}`, { waitUntil: "load" });
+async function s16PersonaReceipts(page, base, persona = PERSONAS[0]) {
+  await page.goto(`${base}${persona.path}`, { waitUntil: "load" });
   const first = await reachRecall(page);
   if (first === null) throw new Error("neither recall nor a pick-up button");
   if (first === "pickup") {
@@ -6331,7 +6466,7 @@ async function s16PersonaReceipts(page, base) {
     if (!(await waitForStage(page, "recall"))) throw new Error("recall not reached");
   }
   await sleep(800);
-  const problem = await answerAll(page, PERSONAS[0].answers(""));
+  const problem = await answerAll(page, persona.answers(await page.evaluate(() => document.body.innerText)));
   if (problem) throw new Error(problem);
   if (!(await waitForStage(page, "marks"))) throw new Error("Break the seal not reached");
   await sleep(800);
@@ -6708,6 +6843,18 @@ async function checkSpec16Rows(browser, base, size, rep, required, scope = {}) {
           const r = await s16PersonaReceipts(page, base);
           personaWidth = r ? r.width : null;
           s16Order(ctx, PERSONA_PATH, r);
+          await checkRf1(page, ctx, "persona Maya");
+        } finally {
+          await page.close();
+        }
+      });
+      // Tomás's receipts (the second persona) get the same RF1 reading.
+      if (runs("persona")) await guard(ctx, "RF1", async () => {
+        ctx.rep.stage("eu-tomas receipts");
+        const page = await newPage(context);
+        try {
+          await s16PersonaReceipts(page, base, PERSONAS[1]);
+          await checkRf1(page, ctx, "persona Tomas");
         } finally {
           await page.close();
         }
@@ -6725,6 +6872,7 @@ async function checkSpec16Rows(browser, base, size, rep, required, scope = {}) {
             report(ctx, missingRow("R10.6", "live-column", "no [data-receipts] on live step 6"));
             return;
           }
+          await checkRf1(page, ctx, "live");
           await s20Readings(page, ctx, r, { reduced: true, where: LIVE_PATH });
           // CW1 reads the live receipts column beside the R10.6 comparison.
           await guard(ctx, "CW1", () => checkCw1(page, ctx));
