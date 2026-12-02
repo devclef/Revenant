@@ -5560,8 +5560,8 @@ export function r3Failures({ controls }) {
   return out;
 }
 
-// R6.1: no two line labels intersect, and two labels in one row keep LINE_LABEL_GAP_PX apart.
-export const LINE_LABEL_GAP_PX_QA = 6; // mirrors LINE_LABEL_GAP_PX in src/components/ceremony/constants.ts
+// R6.1: no two line labels intersect, and two labels in one row keep LINE_LABEL_GAP_PX apart (12 px, spec 21 A6).
+export const LINE_LABEL_GAP_PX_QA = 12; // mirrors LINE_LABEL_GAP_PX in src/components/ceremony/constants.ts
 export function r61Failures({ labels }) {
   const out = [];
   for (let i = 0; i < labels.length; i += 1) {
