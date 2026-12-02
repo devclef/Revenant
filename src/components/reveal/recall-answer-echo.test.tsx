@@ -1,17 +1,14 @@
-import { createElement } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { reduce, type FlowState, type Opened } from "./opening-machine";
-import { RememberedAnswers } from "./RememberedAnswers";
-import { REVEAL_COPY } from "./copy";
+import { renderRecallAnswers } from "./recall-answers-markup";
 import { buildRecallRecord } from "@/lib/recall";
 
 /**
  * The marks stage (stage 1 of the reveal) shows each recall answer exactly as
  * the judge typed it. This drives the real path: the typed text goes through
  * the Opening_Flow reducer (EDIT_DRAFT), is assembled by buildRecallRecord, and
- * is rendered by RememberedAnswers. The diesel and gasoline answers are checked
+ * is rendered by AnswerList. The diesel and gasoline answers are checked
  * separately and in both typing orders, so a value cannot land on the wrong
  * question or be changed on the way.
  */
@@ -91,14 +88,12 @@ function typeAnswers(entries: ReadonlyArray<readonly [string, string]>) {
 
 /** Render the marks stage for a record. */
 function renderMarks(record: ReturnType<typeof typeAnswers>): string {
-  return renderToStaticMarkup(
-    createElement(RememberedAnswers, { opened: OPENED, record }),
-  );
+  return renderRecallAnswers(OPENED, record);
 }
 
 /** The exact text a judge should see for a typed value. */
 function answerLine(value: string): string {
-  return `${REVEAL_COPY.yourAnswer}: ${value}`;
+  return `${value} USD per gallon`;
 }
 
 describe("marks stage echoes the typed recall answer", () => {

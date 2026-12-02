@@ -17,7 +17,7 @@ import type { PayloadV1 } from "@/lib/seal-format";
 
 import { REVEAL_COPY } from "./copy";
 import { ReceiptCard } from "./ReceiptCard";
-import { RememberedAnswers } from "./RememberedAnswers";
+import { recallAnswersElement } from "./recall-answers-markup";
 import type { Opened } from "./opening-machine";
 
 const LABEL = REVEAL_COPY.sampleLabel;
@@ -115,7 +115,7 @@ describe("Property 17: The Sample_Label marks only Kept_Samples", () => {
       fc.property(fc.array(ANSWER, { maxLength: 6 }), (rows) => {
         const { opened, record, keptNumbers } = scenario(rows);
         const markup = renderToStaticMarkup(
-          createElement(RememberedAnswers, { opened, record }),
+          recallAnswersElement(opened, record),
         );
         expect(labelCount(markup)).toBe(keptNumbers);
       }),
@@ -159,21 +159,11 @@ describe("Property 17: The Sample_Label marks only Kept_Samples", () => {
     const shape = (markup: string) => markup.replace(/[0-9]+\.[0-9]{2}/g, "N");
     expect(
       shape(
-        renderToStaticMarkup(
-          createElement(RememberedAnswers, {
-            opened: kept.opened,
-            record: kept.record,
-          }),
-        ),
+        renderToStaticMarkup(recallAnswersElement(kept.opened, kept.record)),
       ),
     ).toBe(
       shape(
-        renderToStaticMarkup(
-          createElement(RememberedAnswers, {
-            opened: keptTwo.opened,
-            record: keptTwo.record,
-          }),
-        ),
+        renderToStaticMarkup(recallAnswersElement(keptTwo.opened, keptTwo.record)),
       ),
     );
   });
@@ -183,10 +173,7 @@ describe("Property 17: The Sample_Label marks only Kept_Samples", () => {
       { questionKind: "number", answered: true, sample: false, value: "3.59" },
     ]);
     const markup = renderToStaticMarkup(
-      createElement(RememberedAnswers, {
-        opened: plain.opened,
-        record: plain.record,
-      }),
+      recallAnswersElement(plain.opened, plain.record),
     );
     expect(labelCount(markup)).toBe(0);
   });
