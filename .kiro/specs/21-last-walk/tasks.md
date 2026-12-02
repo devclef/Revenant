@@ -213,7 +213,7 @@ Each task is one GitHub issue and one pull request for one role, inside that rol
   - Earlier-spec tests changed or retired: `ReceiptCard.formula.test.tsx` (formula after Source), `line-labels.property.test.ts`, `line-labels.test.ts` and `tick-leader.test.ts` (6 px gap, row plan order, rule 3), `ReceiptCard.order.property.test.tsx` if it pins the formula and Source order. Name any other.
   - Validation: `npx vitest run src/components/reveal src/components/ceremony`, then the done check.
 
-- [ ] 8. Layout_Check: RF1
+- [x] 8. Layout_Check: RF1
   - Agent: `platform-dev` · Depends on: 7 · Estimated size: M, ~350 changed lines
   - Follow 'Rules for every task' in tasks.md.
   - Scope: `tools/qa/layout-check.mjs`, `tools/qa/layout-rules-17.mjs`, `src/lib/layout-check-rf1.test.ts` (new), `src/lib/*.test.ts` that pin L1, TK1 or R6.1's 6 px gap.
@@ -223,10 +223,10 @@ Each task is one GitHub issue and one pull request for one role, inside that rol
     1. Add `rf1Failures` and its reader on the persona receipts (Maya and Tomás) and the live receipts at 1440×900 and 390×844.
     2. L1, TK1 and R6.1 use the 12 px gap.
   - Acceptance:
-    - [ ] 8.1 RF1 verdict, reader and the 12 px gap in L1, TK1 and R6.1
+    - [x] 8.1 RF1 verdict, reader and the 12 px gap in L1, TK1 and R6.1
       - Failing fixture: the 1440×900 readings of `design.md` A6 (labels from a 280 px width on a 492 px line, a 7.1 px gap, the formula at y 917 after Source at y 888, 84.7 px below the lowest label). Passing fixture: this build's readings.
       - _Requirements: 2.2, 8.7_
-    - [ ] 8.2 RF1 passes on this build
+    - [x] 8.2 RF1 passes on this build
       - _Requirements: 2.3, 8.7_
   - Validation: `npx vitest run src/lib`, `LAYOUT_CHECK=1 bash scripts/check.sh`.
 
