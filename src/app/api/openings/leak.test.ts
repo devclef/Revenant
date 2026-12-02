@@ -41,6 +41,7 @@ vi.mock("@/lib/letter-store/queries", () => ({
 }));
 
 import { POST } from "./route";
+import { resetOpeningsLimitsForTests } from "@/lib/letter-store/rate-limit";
 
 // ── Known secrets ────────────────────────────────────────────────────────────
 // Raw bytes, then their base64url and hex renderings. The route must never emit
@@ -95,6 +96,7 @@ function openableRow(): LetterRow {
     opensAt: new Date("2024-11-05T00:00:00.000Z"),
     serverSecret: Buffer.from(SERVER_SECRET_BYTES),
     demo: false,
+    kind: "real",
     dbNow: new Date("2026-11-15T09:30:00.000Z"),
   };
 }
@@ -137,6 +139,7 @@ function stringifyArg(arg: unknown): string {
 beforeEach(() => {
   findLetterSpy.mockReset();
   insertOpeningSpy.mockReset();
+  resetOpeningsLimitsForTests();
   captured = [];
   for (const method of CONSOLE_METHODS) {
     const spy = vi

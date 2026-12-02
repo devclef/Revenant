@@ -2,12 +2,19 @@ import { beforeEach, describe, expect, it } from "vitest";
 import {
   DEMO_SEAL_BUCKET,
   LIMITED_RESPONSE,
+  OPENINGS_CLIENT_BUCKET,
+  OPENINGS_CLIENT_BYTES_BUCKET,
+  OPENINGS_LETTER_BUCKET,
+  OPENINGS_LETTER_BYTES_BUCKET,
+  OPENINGS_PERSONA_BYTES_BUCKET,
   PREPARE_BUCKET,
   REAL_SEAL_BUCKET,
   clientKey,
   createLimiter,
   limiter,
+  openingsLimiter,
   resetLimiterForTests,
+  resetOpeningsLimitsForTests,
   type Bucket,
 } from "./rate-limit";
 
@@ -230,5 +237,92 @@ describe("LIMITED_RESPONSE", () => {
     expect(LIMITED_RESPONSE.status).toBe(429);
     expect(LIMITED_RESPONSE.body).toEqual({ error: "busy" });
     expect(LIMITED_RESPONSE.headers).toEqual({ "Retry-After": "600" });
+  });
+});
+
+describe("openings buckets", () => {
+  const MIB = 1024 * 1024;
+
+  beforeEach(() => resetOpeningsLimitsForTests());
+
+  it("client bucket admits 30 posts in 10 minutes and refuses the 31st", () => {
+    const l = createLimiter();
+    for (let i = 0; i < 30; i++)
+      expect(attempt(l, OPENINGS_CLIENT_BUCKET, "k", i)).toBe(true);
+    expect(attempt(l, OPENINGS_CLIENT_BUCKET, "k", 31)).toBe(false);
+  });
+
+  it("client bucket frees a slot once the oldest post leaves the window", () => {
+    const l = createLimiter();
+    for (let i = 0; i < 30; i++)
+      expect(attempt(l, OPENINGS_CLIENT_BUCKET, "k", i * 1000)).toBe(true);
+    expect(attempt(l, OPENINGS_CLIENT_BUCKET, "k", 10 * MIN - 1)).toBe(false);
+    expect(attempt(l, OPENINGS_CLIENT_BUCKET, "k", 10 * MIN)).toBe(true);
+  });
+
+  it("letter bucket admits 10 records per hour per letter and refuses the 11th", () => {
+    const l = createLimiter();
+    for (let i = 0; i < 10; i++)
+      expect(attempt(l, OPENINGS_LETTER_BUCKET, "letter-a", i * MIN)).toBe(true);
+    expect(attempt(l, OPENINGS_LETTER_BUCKET, "letter-a", 11 * MIN)).toBe(false);
+    expect(attempt(l, OPENINGS_LETTER_BUCKET, "letter-a", HOUR)).toBe(true);
+  });
+
+  it("letter bucket keeps each letter apart", () => {
+    const l = createLimiter();
+    for (let i = 0; i < 10; i++)
+      attempt(l, OPENINGS_LETTER_BUCKET, "letter-a", i);
+    expect(attempt(l, OPENINGS_LETTER_BUCKET, "letter-a", 11)).toBe(false);
+    expect(attempt(l, OPENINGS_LETTER_BUCKET, "letter-b", 11)).toBe(true);
+  });
+
+  it("persona bytes bucket is 8 MiB per 24 hours and counts ciphertext bytes", () => {
+    const l = createLimiter();
+    const b = OPENINGS_PERSONA_BYTES_BUCKET;
+    expect(l.allows(b, "letter-a", 0, 8 * MIB)).toBe(true);
+    expect(l.allows(b, "letter-a", 0, 8 * MIB + 1)).toBe(false);
+    l.record(b, "letter-a", 0, 8 * MIB - 100);
+    expect(l.allows(b, "letter-a", 1, 101)).toBe(false);
+    expect(l.allows(b, "letter-a", 1, 100)).toBe(true);
+    expect(l.allows(b, "letter-a", DAY - 1, 101)).toBe(false);
+    expect(l.allows(b, "letter-a", DAY, 8 * MIB)).toBe(true);
+  });
+
+  it("letter bytes bucket is 1 MiB per 24 hours per letter", () => {
+    const l = createLimiter();
+    const b = OPENINGS_LETTER_BYTES_BUCKET;
+    expect(l.allows(b, "letter-a", 0, 1 * MIB)).toBe(true);
+    expect(l.allows(b, "letter-a", 0, 1 * MIB + 1)).toBe(false);
+    l.record(b, "letter-a", 0, 1 * MIB);
+    expect(l.allows(b, "letter-a", 1, 1)).toBe(false);
+    expect(l.allows(b, "letter-b", 1, 1 * MIB)).toBe(true);
+    expect(l.allows(b, "letter-a", DAY, 1 * MIB)).toBe(true);
+  });
+
+  it("client bytes bucket is 2 MiB per 24 hours per client", () => {
+    const l = createLimiter();
+    const b = OPENINGS_CLIENT_BYTES_BUCKET;
+    l.record(b, "k", 0, 2 * MIB);
+    expect(l.allows(b, "k", 1, 1)).toBe(false);
+    expect(l.allows(b, "other", 1, 2 * MIB)).toBe(true);
+    expect(l.allows(b, "k", DAY, 2 * MIB)).toBe(true);
+  });
+
+  it("uses a separate limiter, so openings counts stay apart from prepare", () => {
+    for (let i = 0; i < 20; i++)
+      limiter.record(PREPARE_BUCKET, "shared", i);
+    expect(limiter.allows(PREPARE_BUCKET, "shared", 21)).toBe(false);
+    expect(openingsLimiter.allows(OPENINGS_CLIENT_BUCKET, "shared", 21)).toBe(
+      true,
+    );
+    resetLimiterForTests();
+  });
+
+  it("reset clears the openings limiter", () => {
+    for (let i = 0; i < 30; i++)
+      openingsLimiter.record(OPENINGS_CLIENT_BUCKET, "k", i);
+    expect(openingsLimiter.allows(OPENINGS_CLIENT_BUCKET, "k", 31)).toBe(false);
+    resetOpeningsLimitsForTests();
+    expect(openingsLimiter.allows(OPENINGS_CLIENT_BUCKET, "k", 31)).toBe(true);
   });
 });

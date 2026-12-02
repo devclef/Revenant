@@ -595,6 +595,7 @@ class FakeStore {
           ? row.envelope
           : JSON.stringify(row.envelope),
       envelopeHash: row.envelopeHash,
+      kind: row.demo ? "persona" : "real",
       opensAt: new Date(0),
       serverSecret: Buffer.from(row.serverSecret),
       demo: row.demo,
