@@ -33,6 +33,12 @@ import {
   json,
 } from "@/lib/letter-store/http";
 import { SEAL_BODY_MAX_CHARS } from "@/lib/letter-store/live-constants";
+import {
+  DEMO_SEAL_BUCKET,
+  LIMITED_RESPONSE,
+  clientKey,
+  limiter,
+} from "@/lib/letter-store/rate-limit";
 import { LetterStoreError, storeLiveLetter } from "@/lib/letter-store/store";
 import { envelopeHash, parseEnvelope } from "@/lib/seal-format";
 
@@ -68,6 +74,13 @@ const STORE_ERROR_RESPONSE = {
  * @returns A JSON response per the design Routes table.
  */
 export async function POST(request: Request): Promise<Response> {
+  // Client_Limit: checked before the body is read. A request with no proxy
+  // address skips the limit entirely.
+  const key = clientKey(request.headers);
+  if (key !== null && !limiter.allows(DEMO_SEAL_BUCKET, key, Date.now())) {
+    return json(429, LIMITED_RESPONSE.body, LIMITED_RESPONSE.headers);
+  }
+
   try {
     // (1) Size, checked on the declared length first and the body text second.
     const declaredLength = Number(request.headers.get("content-length"));
@@ -123,6 +136,8 @@ export async function POST(request: Request): Promise<Response> {
     });
     // The store writes the hash it recomputed, and check (6) proved that hash
     // equals `submittedHash`, so `submittedHash` is the stored value.
+    // Only a successful seal counts against the limit.
+    if (key !== null) limiter.record(DEMO_SEAL_BUCKET, key, Date.now());
     return json(201, {
       letterId: stored.letterId,
       sealedAt: stored.sealedAt.toISOString(),
