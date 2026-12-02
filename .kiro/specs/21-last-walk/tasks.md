@@ -363,7 +363,7 @@ Each task is one GitHub issue and one pull request for one role, inside that rol
       - _Requirements: 14.4_
   - Validation: `npx vitest run`, then the done check.
 
-- [ ] 15. Frontend cleanup: dead reveal modules, owner-check files, copy-test records (C5, C6)
+- [x] 15. Frontend cleanup: dead reveal modules, owner-check files, copy-test records (C5, C6)
   - Agent: `frontend-dev` · Depends on: none · Estimated size: M, ~1,200 removed lines
   - Follow 'Rules for every task' in tasks.md.
   - Scope: remove `src/components/reveal/Fingerprint.tsx`, `AuthorTestimony.tsx`, `RememberedAnswers.tsx`, `StagePanel.tsx` with their own tests; the `reveal.module.css` rules only they use; `src/components/live/owner-check.md`, `owner-check-pr.md`, `owner-check-shots/`; rewrite `content/personas/letters/eu-copy-test.md`, `us-copy-test.md`, `us-priya-copy-test.md`; update the tests named below.
@@ -374,16 +374,16 @@ Each task is one GitHub issue and one pull request for one role, inside that rol
     2. Remove the owner-check files.
     3. Apply the `neutrality.md` copy test to each persona's current letter, questions, sealed answers and recollections. Record each row's result, "Applied by frontend-dev on <date>", no real person's name, and nothing about the opening event or date spec 18 replaced.
   - Acceptance:
-    - [ ] 15.1 Dead modules removed
+    - [x] 15.1 Dead modules removed
       - `npm run build` succeeds; the commit body lists every removed file and class and the grep that shows no importer.
       - _Requirements: 18.1, 18.3_
-    - [ ] 15.2 Owner-check files removed and copy-test records current
+    - [x] 15.2 Owner-check files removed and copy-test records current
       - `retired-phrases.test.ts` and `persona-dates-guard.test.ts` pass; a grep for "Result: pending" and for the removed name in `content/` returns nothing.
       - _Requirements: 17.2, 17.3_
   - Earlier-spec tests changed or retired: the tests named in step 1 and the four removed modules' own tests. Name each.
   - Validation: `npx vitest run src/components`, then the done check.
 
-- [ ] 16. Data cleanup: `merge.ts` and the `respond.ts` comment (C6)
+- [x] 16. Data cleanup: `merge.ts` and the `respond.ts` comment (C6)
   - Agent: `data-dev` · Depends on: none · Estimated size: S, ~150 removed lines
   - Follow 'Rules for every task' in tasks.md.
   - Scope: remove `src/lib/figures/merge.ts`, `merge.test.ts`, `merge.property.test.ts`; the comment at `src/app/api/figures/respond.ts:62`.
@@ -393,7 +393,7 @@ Each task is one GitHub issue and one pull request for one role, inside that rol
     1. Prove `mergeLoadedFigures` has no non-test importer, then remove the three files.
     2. Rewrite the `respond.ts` comment to say a failed read answers 200 with the bundled fallback and `no-store`, and 500 only when no series has a bundled figure.
   - Acceptance:
-    - [ ] 16.1 `merge.ts` removed and the comment true
+    - [x] 16.1 `merge.ts` removed and the comment true
       - _Requirements: 18.1, 18.2, 18.3_
   - Validation: `npx vitest run src/lib/figures src/app/api/figures`, then the done check.
 
