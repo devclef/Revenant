@@ -125,7 +125,7 @@ Each task is one GitHub issue and one pull request for one role, inside that rol
       - _Requirements: 2.3, 2.4_
   - Validation: `npx vitest run src/lib`, `LAYOUT_CHECK=1 bash scripts/check.sh`.
 
-- [ ] 4. Top_Bar: controls at the inline end on every page, Demo_Chip in the bar on `/demo` (A3)
+- [x] 4. Top_Bar: controls at the inline end on every page, Demo_Chip in the bar on `/demo` (A3)
   - Agent: `frontend-dev` · Depends on: none · Estimated size: S, ~200 changed lines
   - Follow 'Rules for every task' in tasks.md.
   - Scope: `src/components/ceremony/scene/scene.module.css` (only the `.topbar`, `.brand`, `.controls` and `.notice` rules), `src/app/demo/page.tsx`, and the tests named below.
@@ -135,10 +135,10 @@ Each task is one GitHub issue and one pull request for one role, inside that rol
     1. `.controls` keeps `margin-left: auto` at every width. Below 600 px the brand comes first and the Controls_Group last, at the inline end; icon controls stay at least 44×44 px.
     2. `/demo` passes `demo` to its shell and drops its in-page `DemoLabel`.
   - Acceptance:
-    - [ ] 4.1 CSS and `/demo`
+    - [x] 4.1 CSS and `/demo`
       - `topbar-phone-placement.test.ts` and `topbar-slot-css.test.ts` assert the new order and `margin-left: auto` at every width; `src/app/demo/page.test.tsx` asserts the chip in the bar and one Demo label on the page; the persona notice rules and the bar height tests pass unchanged.
       - _Requirements: 5.1, 5.2, 5.4, 5.6, 5.7_
-    - [ ] 4.2 Layout run
+    - [x] 4.2 Layout run
       - The layout run with `--stages landing,demo,persona,live` reports no new blocker; G3, DL1, B1.2, T0 and PH4 lines are listed in a commit message body with their results.
       - _Requirements: 2.4, 5.6_
   - Earlier-spec tests changed or retired: `topbar-phone-placement.test.ts` (controls first below 600 px), `src/app/demo/page.test.tsx` (no chip on `/demo`). Name any other.
