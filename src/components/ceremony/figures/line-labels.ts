@@ -1,6 +1,10 @@
 // Feature: 08-judge-polish, task 2; extended by spec 10 X1 (Property 20)
 //
 // Number_Line label placement (spec 08 design.md, "Number_Line labels").
+// NumberLine no longer calls this placer. It places its labels with
+// layoutNumberLine (line-layout.ts, spec 21 R8.2 to R8.5), which puts the
+// labels in a fixed order and lets a deeper tick pass behind a label above it.
+// This file stays for its own tests and the tick-leader tests.
 // Pure: no DOM, no clock, no randomness, and no figure value. It takes the
 // three points' positions (0 to 1), the three label widths in px and the line
 // width in px, and returns where each label goes (R5.4 to R5.6).

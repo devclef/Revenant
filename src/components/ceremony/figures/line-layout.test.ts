@@ -161,6 +161,12 @@ describe("layoutNumberLine: height from the rows used (R8.5)", () => {
   });
 });
 
+describe("layoutNumberLine: the least gap constant (R8.2)", () => {
+  it("holds LINE_LABEL_GAP_PX at 12 px", () => {
+    expect(LINE_LABEL_GAP_PX).toBe(12);
+  });
+});
+
 describe("layoutNumberLine: input checks", () => {
   it("throws when the reader's position has no label width", () => {
     expect(() =>
