@@ -93,6 +93,7 @@ function openableRow(overrides: Partial<LetterRow> = {}): LetterRow {
     opensAt: new Date("2024-11-05T00:00:00.000Z"),
     serverSecret: Buffer.alloc(32, 7),
     demo: false,
+    kind: "real",
     dbNow: new Date("2026-11-15T09:30:00.000Z"),
     ...overrides,
   };

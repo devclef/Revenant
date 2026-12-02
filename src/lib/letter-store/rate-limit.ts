@@ -146,6 +146,46 @@ export function clientKey(headers: Headers): string | null {
   return null;
 }
 
+const MIB = 1024 * 1024;
+
+/**
+ * Openings: 30 posts per 10 minutes from one Client_Key. The 31st is limited.
+ * Cost is one unit per post.
+ */
+export const OPENINGS_CLIENT_BUCKET: Bucket = {
+  name: "openingsClient",
+  windows: [{ limit: 30, windowMs: TEN_MINUTES }],
+};
+
+/**
+ * Openings on one live demo letter: 10 records per hour. Keyed by the letter
+ * ID. Cost is one unit per record.
+ */
+export const OPENINGS_LIVE_BUCKET: Bucket = {
+  name: "openingsLive",
+  windows: [{ limit: 10, windowMs: ONE_HOUR }],
+};
+
+/**
+ * Openings bytes on one letter (persona, live or real): 8 MiB per 24 hours.
+ * Keyed by the letter ID. Cost is the ciphertext byte count of the record.
+ */
+export const OPENINGS_BYTES_BUCKET: Bucket = {
+  name: "openingsBytes",
+  windows: [{ limit: 8 * MIB, windowMs: ONE_DAY }],
+};
+
+/**
+ * The limiter for the openings routes. It is separate from {@link limiter} so
+ * openings counts never mix with prepare and seal counts for the same key.
+ */
+export const openingsLimiter: Limiter = createLimiter();
+
+/** Forgets every key on the openings limiter. For tests only. */
+export function resetOpeningsLimitsForTests(): void {
+  openingsLimiter.clear();
+}
+
 /** The process-wide limiter used by the routes. */
 export const limiter: Limiter = createLimiter();
 
