@@ -62,7 +62,7 @@ Each task is one GitHub issue and one pull request for one role, inside that rol
 
 ### Part A: defects on the judge path
 
-- [ ] 1. Wait_Step: readable Backup_Key_Card and one heading (A1, A5)
+- [x] 1. Wait_Step: readable Backup_Key_Card and one heading (A1, A5)
   - Agent: `frontend-dev` · Depends on: none · Estimated size: S, ~150 changed lines plus two goldens
   - Follow 'Rules for every task' in tasks.md.
   - Scope: `src/components/live/BackupKeyCard.tsx`, `src/components/live/stepper/LiveWaitStep.tsx`, `src/components/live/stepper/LiveStepper.tsx`, `src/components/live/stepper/live-steps.ts`, `src/components/live/SealPage.tsx` (only `stepHeading` and its call), `src/components/live/__golden__/seal-page-demo/wait--sealed-backup.html`, `wait--sealed-passkey.html`, and the tests named below.
@@ -74,10 +74,10 @@ Each task is one GitHub issue and one pull request for one role, inside that rol
     3. `stepperDrawsHeading` returns false for every step, so `LiveStepper` draws no step-name h2. `stepHeading("wait")` returns the h1 `LIVE_COPY.liveHeading` with `data-step-heading` and `tabIndex={-1}`.
     4. Re-record the two Wait goldens.
   - Acceptance:
-    - [ ] 1.1 The Backup_Key_Card paints its paper and shows no second Demo label on the Wait_Step
+    - [x] 1.1 The Backup_Key_Card paints its paper and shows no second Demo label on the Wait_Step
       - Source and render tests: the card root carries the paper class and `data-surface="paper"` in passkey, backup-only and Simulated_Mode renders; the Wait_Step markup holds no `[data-demo-label]` inside `[data-live-backup-card]`; the Keep_Step render on `/seal` is unchanged.
       - _Requirements: 3.1, 3.2, 3.4, 3.5_
-    - [ ] 1.2 The Wait_Step shows one heading, which takes focus
+    - [x] 1.2 The Wait_Step shows one heading, which takes focus
       - `SealPage.test.tsx`: the Wait_Step has exactly one `h1` ("Seal your own letter") with `data-step-heading` and no `h2` before the step content, in demo and Simulated_Mode. `live-steps.test.ts`: `stepperDrawsHeading` is false for every step. `LiveStepper` focus tests still find `[data-step-heading]` on every step.
       - _Requirements: 7.1, 7.2, 7.4_
   - Earlier-spec tests changed or retired: `SealPage.test.tsx` ("holds the page heading, not the step name, on Wait"), `live-steps.test.ts` (`stepperDrawsHeading` true for wait), `LiveStepper.test.tsx` (the `<h2>Wait`). Name any other.
