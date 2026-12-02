@@ -30,6 +30,7 @@ const rowArb = fc.oneof(
   fc.string({ maxLength: 120 }),
 );
 
+// Feature: 14-write-desk, Property 4: Suggestions skip existing rows and keep list order
 describe("suggestionsFor (Property 4, spec 14 W8.2, W8.3)", () => {
   it("never returns a suggestion that is already a row", () => {
     fc.assert(

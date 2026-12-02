@@ -79,6 +79,7 @@ function expectedSheet(day: string): string {
   return `${weekday}, ${expectedDated(day)}`;
 }
 
+// Feature: 14-write-desk, Property 6: The date formatters name the calendar day of the instant
 describe("sheet date formatters (Property 6, spec 14 W4.2, W12.2)", () => {
   it("names the calendar day of the instant in the zone, for any instant from 2000 to 2100", () => {
     fc.assert(

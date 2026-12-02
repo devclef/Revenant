@@ -206,6 +206,7 @@ function asOracleAction(action: StepperAction): OracleStepperAction {
   return action as OracleStepperAction;
 }
 
+// Feature: 19-real-sealing-stepper, Property 1: The demo reducer matches the `3bee3055` oracle
 describe("live-steps oracle (spec 19, task 1.2)", () => {
   it("the copied initial state equals today's for demo mode and every step", () => {
     // The oracle is the Demo_Mode reducer of 3bee3055. Today's state adds the

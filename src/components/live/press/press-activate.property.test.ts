@@ -62,6 +62,7 @@ function press(
   return t + SEAL_PRESS_HOLD_MS + 1;
 }
 
+// Feature: 20-easier-sealing-and-receipts, Property 1: One press starts at most one prompt across the Seal_Button and the wax
 describe("Property 1: one passkey prompt per press across Seal_Button and wax", () => {
   // Feature: 20-easier-sealing-and-receipts (Part C), Property 1: one prompt per press
   it("each enabled press, followed by a reset, starts exactly one prompt", () => {

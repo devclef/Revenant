@@ -22,6 +22,7 @@ const inputArb: fc.Arbitrary<LineLabelInput> = fc.record({
 
 const EPS = 1e-9;
 
+// Feature: 08-judge-polish, Property 1: Number_Line labels never overlap and stay on the line
 describe("placeLineLabels (Property 1, R5.4 to R5.6)", () => {
   it("never puts two labels in one row closer than the gap, and keeps each on the line", () => {
     fc.assert(

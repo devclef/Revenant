@@ -47,6 +47,7 @@ const tagArb = fc.constantFrom(...TAGS);
 const choiceArb = fc.constantFrom(...CHOICES);
 const motionArb = fc.constantFrom(...MOTIONS);
 
+// Feature: 14-write-desk, Property 2: The Press_Status_Line is never empty and follows its table
 describe("pressStatusLine (spec 14, Property 2)", () => {
   it("is never empty and follows the S6.7 table for every input", () => {
     fc.assert(

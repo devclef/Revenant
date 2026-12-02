@@ -78,6 +78,7 @@ const nowArb: fc.Arbitrary<FigureV1 | undefined> = fc.option(
   { nil: undefined },
 );
 
+// Feature: 12-submission-polish, Property 4: A figure gets the Single_Figure_View if and only if it is a Same_Figure
 describe("receiptKindFor (Property 4)", () => {
   it("returns no_now when there is no now figure", () => {
     fc.assert(

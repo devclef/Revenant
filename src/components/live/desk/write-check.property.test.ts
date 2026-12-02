@@ -199,6 +199,7 @@ function expectedFirstFailing(input: WriteCheckInput): FoldTarget | null {
   return { kind: "write_own" };
 }
 
+// Feature: 14-write-desk, Property 8: The seal is ready exactly when the fold would pass
 describe("Property 8: the seal is ready exactly when the fold would pass (W9.4, W13.2, Q2.3)", () => {
   it("matches the frozen ba2cd6c Next condition for every draft", () => {
     fc.assert(
@@ -217,6 +218,7 @@ describe("Property 8: the seal is ready exactly when the fold would pass (W9.4, 
   });
 });
 
+// Feature: 14-write-desk, Property 9: A failed fold targets the first failing field in page order
 describe("Property 9: a failed fold targets the first failing field in page order (W13.3)", () => {
   it("returns the first failing field, or null when the write passes", () => {
     fc.assert(

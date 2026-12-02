@@ -120,6 +120,7 @@ const caseArb = fc
     fc.tuple(fc.constant(start), fc.constant(day), eventsArb(day)),
   );
 
+// Feature: 14-write-desk, Property 10: The own number is one row, dated the sealing day only when used
 describe("Property 10: the own number is one row", () => {
   it("holds exactly one row after any sequence of events", () => {
     fc.assert(
@@ -142,6 +143,7 @@ describe("Property 10: the own number is one row", () => {
   });
 });
 
+// Feature: 14-write-desk, Property 10: The own number is one row, dated the sealing day only when used
 describe("Property 10: a blank own number seals nothing and does not block", () => {
   it("passes validation and leaves the payload unchanged", () => {
     const blankArb = fc.constantFrom("", " ", "\t", " \n ");
@@ -188,6 +190,7 @@ describe("Property 10: a blank own number seals nothing and does not block", () 
   });
 });
 
+// Feature: 14-write-desk, Property 10: The own number is one row, dated the sealing day only when used
 describe("Property 10: a partly filled own number fails and names the empty fields", () => {
   it("fails writeCheck and names exactly the empty typed fields", () => {
     fc.assert(

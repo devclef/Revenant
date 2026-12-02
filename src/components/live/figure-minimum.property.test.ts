@@ -29,6 +29,7 @@ function oracleHasSomething(questions: readonly string[], figures: number): bool
   return hasRealQuestion || figures > 0;
 }
 
+// Feature: 10-own-questions, Property 6: The figure minimum follows the mode and the questions
 describe("Property 6: a letter needs something to testify about", () => {
   it("hasSomethingToTestify matches the spec rule for any question set and figure count", () => {
     fc.assert(

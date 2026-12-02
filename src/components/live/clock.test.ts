@@ -14,6 +14,7 @@ const MS_RANGE = { min: 0, max: 4_102_444_800_000 }; // up to 2100-01-01 UTC
 const isMillisecondZ = (value: string): boolean =>
   /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value);
 
+// Feature: 06-lock-and-unlock, Property 14: Seal times follow the offset formula
 describe("Property 14: seal times follow the offset formula", () => {
   it("sets sealedAt = clock reading + (serverNow - arrival) and opensAt = sealedAt + 30 s", () => {
     fc.assert(
@@ -52,6 +53,7 @@ describe("Property 14: seal times follow the offset formula", () => {
   });
 });
 
+// Feature: 06-lock-and-unlock, Property 16: The countdown never rises and ends at zero
 describe("Property 16: the countdown never rises and ends at zero", () => {
   it("is a non-increasing sequence of non-negative integers, and 0 once the corrected clock reaches opensAt", () => {
     fc.assert(

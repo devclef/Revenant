@@ -36,6 +36,7 @@ function currentIndex(step: number | null): number {
   return items.findIndex((m) => m[1].includes('aria-current="step"'));
 }
 
+// Feature: 09-demo-polish, Property 10: The Step_Indicator follows the Stage
 describe("Property 10: the Step_Indicator follows the Stage", () => {
   it("shows the C2.2 step for every Stage on the path, and never goes back", () => {
     fc.assert(

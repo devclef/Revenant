@@ -23,6 +23,7 @@ const render = (demo2On: boolean) =>
     createElement(Close, { kind: "persona", personaKey: KEY, demo2On }),
   );
 
+// Feature: 07-judge-journey, Property 12: Demo_2_On false means no `/demo/live` link (fast-check and example)
 describe("Property 12: Demo_2_On false means no /demo/live link", () => {
   it("an unset, empty or whitespace-only RP_ID gives demo2On false and no link (fast-check)", () => {
     fc.assert(

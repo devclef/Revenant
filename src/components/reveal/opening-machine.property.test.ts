@@ -229,6 +229,7 @@ const sequenceArb = fc.array(eventArb, { minLength: 1, maxLength: 40 });
 
 // --- reducer clauses ---------------------------------------------------------
 
+// Feature: 03-persona-demo, Property 17: Nothing is revealed before the answers are stored
 describe("Property 17: reducer never reveals before answers are stored", () => {
   it("holds every reveal-gating clause after each step of a random sequence", () => {
     fc.assert(
@@ -479,6 +480,7 @@ const PAYLOAD_FREE_TAGS = new Set([
   "unreachable",
 ]);
 
+// Feature: 03-persona-demo, Property 17: Nothing is revealed before the answers are stored
 describe("Property 17: views never render letter content before the reveal", () => {
   beforeEach(() => {
     vi.stubGlobal(

@@ -134,6 +134,7 @@ const answerArb = fc.option(fc.integer({ min: 0, max: 999999999 }).map(fmt), {
 });
 const branchArb = fc.constantFrom<Branch>("comparable", "fallback", "message");
 
+// Feature: 09-demo-polish, Property 4: "Your answer" appears once in every card
 describe("ReceiptCard, Property 4: 'Your answer' appears once in every card", () => {
   it("renders the visible text 'Your answer' exactly once for any pair, answer and branch", () => {
     fc.assert(
@@ -213,6 +214,7 @@ function receiptPropsFor(then: Official, now: Official, markValue?: string): Rec
 // sentence such as "Formula: (…)" is compared as the reader reads it.
 const plainHtml = (html: string): string => html.replace(/<!-- -->/g, "");
 
+// Feature: 11-any-letter, Property 17: Receipt values use display precision and the source keeps the published value
 describe("ReceiptCard, Property 17: receipt values use display precision and the source keeps the published value", () => {
   it("shows fuel values at two decimals, the source shows the published value, and the formula shows the published values", () => {
     fc.assert(

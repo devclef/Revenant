@@ -65,6 +65,7 @@ const eventArb: fc.Arbitrary<SealEvent> = fc.oneof(
   fc.constant<SealEvent>({ type: "FALLBACK_DECLINE" }),
 );
 
+// Feature: 06-lock-and-unlock, Property 15: The Seal_Page never prompts after prepare and seals only once
 describe("Property 15: the Seal_Page never prompts after prepare and seals only once", () => {
   it("holds for any event sequence starting at write", () => {
     fc.assert(

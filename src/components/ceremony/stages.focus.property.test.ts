@@ -57,6 +57,7 @@ function expected(
   return "default";
 }
 
+// Feature: 10-own-questions, Property 8: Focus follows the entry and the letter's shape
 describe("Property 8: focus follows the entry and the letter's shape", () => {
   it("matches the design focus table for every prev, next and shape", () => {
     fc.assert(

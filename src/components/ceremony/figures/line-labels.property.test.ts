@@ -66,6 +66,7 @@ function assertNoOverlapAndOnLine(input: LineLabelInput): void {
   }
 }
 
+// Feature: 14-write-desk, Property 15: Number_Line labels never collide
 describe("Property 15: three labels, the third being No answer (R6.1, R6.2)", () => {
   it("never overlaps two labels in one row and keeps each label on the line", () => {
     fc.assert(
@@ -102,6 +103,7 @@ describe("Property 15: three labels, the third being No answer (R6.1, R6.2)", ()
   });
 });
 
+// Feature: 14-write-desk, Property 15: Number_Line labels never collide
 describe("Property 15: coincident points (R6.1, R6.2)", () => {
   it("handles every point at one spot without overlap or leaving the line", () => {
     fc.assert(

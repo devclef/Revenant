@@ -31,6 +31,7 @@ function render(
   );
 }
 
+// Feature: 19-real-sealing-stepper, Property 7: The landing hero keeps two CTAs and shows the real link only while on
 describe("Property 7: LandingHero keeps both calls to action and gates the real seal link", () => {
   it("keeps the calls to action as configured, whatever realSealing is", () => {
     fc.assert(

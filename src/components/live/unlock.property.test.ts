@@ -53,6 +53,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+// Feature: 06-lock-and-unlock, Property 18: Any formatting of a valid backup key is accepted before any request
 describe("Property 18: any formatting of a valid backup key is accepted", () => {
   it("accepts grouped, ungrouped, lower-case, space-separated and dash-separated forms", () => {
     fc.assert(

@@ -79,6 +79,7 @@ describe("Persona scene — Ghost and Soil strip render (Property 20)", () => {
   });
 });
 
+// Feature: 07-judge-journey, Property 19: Server and client render the same markup (fast-check, extends spec 05 Property 21)
 describe("Envelope — server and client markup match (Property 19)", () => {
   it("renders byte-identical markup on repeated renders for any persona", () => {
     fc.assert(

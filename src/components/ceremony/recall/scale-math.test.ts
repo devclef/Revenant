@@ -202,6 +202,7 @@ const trackValue = fc.double({
 /** A track position in [0, 1]. */
 const trackPosition = fc.double({ min: 0, max: 1, noNaN: true });
 
+// Feature: 05-reveal-ceremony, Property 7: The Recall_Scale only produces values the record accepts
 describe("Recall_Scale math — properties", () => {
   it("every track value writes a plain decimal within 40 characters", () => {
     fc.assert(

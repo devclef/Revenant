@@ -70,6 +70,7 @@ describe("pickerHint", () => {
   });
 });
 
+// Feature: 09-demo-polish, Property 5: The picker never states a zero limit
 describe("Property 5: the picker never states a zero limit", () => {
   it("for any Sealable_Count from 0 to 10, states no range or limit with 0 in it", () => {
     fc.assert(

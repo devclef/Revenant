@@ -117,6 +117,7 @@ const mirrorArb = fc
     answer: fmt(answer),
   }));
 
+// Feature: 09-demo-polish, Property 9: The Receipt_Card keeps order, weight and the mirror
 describe("ReceiptCard, Property 9: order, weight and the mirror", () => {
   it("renders the C3.1 rows in order for any comparable pair and answer", () => {
     fc.assert(

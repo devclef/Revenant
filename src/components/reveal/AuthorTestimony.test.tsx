@@ -150,6 +150,7 @@ describe("AuthorTestimony", () => {
   });
 });
 
+// Feature: 10-own-questions, Property 19: The Author_Testimony shows the words as given
 describe("Property 19: the Author_Testimony shows the words as given", () => {
   const word = fc.string({ minLength: 1, maxLength: 60 });
 

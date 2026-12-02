@@ -257,6 +257,7 @@ function replay(
   return log;
 }
 
+// Feature: 20-easier-sealing-and-receipts, Property 2: The wax behaves as at `c2bf2db8` when the Seal_Button is not used
 describe("Property 2: without activate(), the controller matches the c2bf2db8 oracle", () => {
   // Feature: 20-easier-sealing-and-receipts (Part C), Property 2: oracle equivalence
   it("prompts, attempts, frames and return values are identical for every sequence", () => {

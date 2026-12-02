@@ -35,6 +35,7 @@ function render(items: readonly AnswerListItem[]): string {
   return renderToStaticMarkup(createElement(AnswerList, { items }));
 }
 
+// Feature: 10-own-questions, Property 18: The Answer_List lists every answer, Author_Questions first
 describe("Property 18: the Answer_List lists every answer, Author_Questions first", () => {
   it("renders one item per question, text items before number items, in order", () => {
     fc.assert(

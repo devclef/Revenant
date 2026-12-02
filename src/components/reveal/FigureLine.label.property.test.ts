@@ -39,6 +39,7 @@ const officialArb = fc
     },
   );
 
+// Feature: 16-remember-first, Property 13: The now figure's label follows the letter kind
 describe("Property 13: the now label follows the letter kind (R13.1, R13.2)", () => {
   it("reads historical record for a persona now figure and retrieved otherwise", () => {
     fc.assert(

@@ -94,6 +94,7 @@ const textArb: fc.Arbitrary<string> = fc.oneof(
     .map((c) => c.join("")),
 );
 
+// Feature: 08-judge-polish, Property 28: Self-reported numbers are validated and sealed as typed
 describe("Property 22: self-reported values are validated and kept as typed", () => {
   it("validates each value against the bounds, matching the oracle", () => {
     fc.assert(

@@ -57,6 +57,7 @@ function openedFor(kinds: ("text" | "number")[]): Opened {
   };
 }
 
+// Feature: 10-own-questions, Property 7: Opening goes straight to Testify on one path
 describe("Property 7: opening goes straight to Testify on one path", () => {
   it("gives the same state from both arms and applies the text cap", () => {
     fc.assert(
@@ -96,6 +97,7 @@ describe("Property 7: opening goes straight to Testify on one path", () => {
 // question seeds that question's draft; every other draft stays empty. Both
 // OPENED arms give the same state, so the Sample_Pick never makes the path
 // differ.
+// Feature: 10-own-questions, Property 7: Opening goes straight to Testify on one path
 describe("Property 7 with samples: both arms seed the same drafts", () => {
   it("prefills only the number questions that have a sample", () => {
     fc.assert(

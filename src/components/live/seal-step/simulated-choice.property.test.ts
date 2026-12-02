@@ -63,6 +63,7 @@ describe("simulatedToggleEvent (spec 20, Part B)", () => {
   });
 });
 
+// Feature: 20-easier-sealing-and-receipts, Property 14: Simulated_Mode keeps the backup key card chosen
 describe("Property 14: Simulated_Mode holds the Backup_Choice at 'card'", () => {
   it("keeps the card ticked after every event while the mode is on, and turning it off changes nothing", () => {
     fc.assert(

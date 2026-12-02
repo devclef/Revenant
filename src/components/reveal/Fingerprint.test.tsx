@@ -139,6 +139,7 @@ describe("Fingerprint markup", () => {
   });
 });
 
+// Feature: 08-judge-polish, Property 16: The card and the Reveal show the same Fingerprint
 describe("Property 16/17: the Reveal Fingerprint equals the sealed hash", () => {
   it("shows exactly formatFingerprint(hash), all 16 groups, for any valid hash", () => {
     fc.assert(
