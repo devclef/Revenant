@@ -74,11 +74,20 @@ describe("Demo_Index page markup", () => {
     expect(html).toContain(DEMO_COPY.introNote);
   });
 
-  it("shows one Demo label, not the Top_Bar chip as well (spec 15 DL1)", async () => {
+  it("shows the Demo chip in the Top_Bar, and exactly one Demo label on the page", async () => {
     const html = await renderWithPersonas(TWO_PERSONAS);
-    expect(html).not.toContain('data-topbar-slot="chip"');
+    const chipAt = html.indexOf('data-topbar-slot="chip"');
+    expect(chipAt).toBeGreaterThanOrEqual(0);
+    expect(html.slice(chipAt, chipAt + 200)).toContain(`>${SCENE_COPY.demoChip}<`);
+    // The chip is inside the bar, before the page's main content.
+    expect(chipAt).toBeLessThan(html.indexOf("<main"));
     const labels = html.split(`>${DEMO_COPY.demoLabel}<`).length - 1;
     expect(labels).toBe(1);
+  });
+
+  it("does not render the in-page DemoLabel element", async () => {
+    const html = await renderWithPersonas(TWO_PERSONAS);
+    expect(html).not.toContain("data-demo-label");
   });
 
   it("puts the label and intro note before the first card (R6.4, R6.5)", async () => {
