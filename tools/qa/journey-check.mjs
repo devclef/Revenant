@@ -35,6 +35,10 @@
 //                       "openable" and an envelopeHash equal to the envelope_hash
 //                       recorded in personas.json (U9, issue #425). Fetch only;
 //                       no browser.
+//   J11 last-walk       /demo/live at 1440x900 in Simulated_Mode: seal, wait out the 30-second lock, open the
+//                       letter link in a fresh context with the backup key, answer the Remember questions and
+//                       reach the receipts. Writes demo letters to production. Never prints the key.
+//   J12 last-walk       The same walk with "Seal with a backup key instead". Runs only with --require J12.
 //   Q1.2 landing-seal   GET / on production answers 200 and its raw server-rendered
 //                       HTML contains [data-landing-seal] (spec 13 Q1.2, issue #438).
 //                       Fetch only; no browser and no JavaScript.
@@ -57,7 +61,8 @@
 // Options:
 //   --url <origin>      Required. Production origin.
 //   --chromium <path>   Browser binary. Default $CHROMIUM_PATH, then /usr/bin/chromium.
-//   --require <ids>     Checks to run. Default all: J1 to J10 and Q1.2.
+//   --require <ids>     Checks to run. Default all: J1 to J11 and Q1.2. On-demand checks
+//                       (J12) run only when named here.
 //   --reveal            Run J2 whatever the hour (the workflow sets it on manual runs
 //                       through GITHUB_EVENT_NAME=workflow_dispatch).
 //   --no-issue          Print results only; do not touch GitHub.
@@ -69,7 +74,9 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { runFontCheck, runPhoneChecks } from "./layout-check.mjs";
 
-export const ALL_CHECKS = ["J1", "J2", "J3", "J4", "J5", "J6", "J7", "J8", "J9", "J10", "Q1.2"];
+export const ALL_CHECKS = ["J1", "J2", "J3", "J4", "J5", "J6", "J7", "J8", "J9", "J10", "J11", "Q1.2"];
+// Checks that never run by default. They run only when named in --require.
+export const ON_DEMAND_CHECKS = ["J12"];
 export const LANDING_SEAL_THRESHOLD = "HTTP 200 and [data-landing-seal] in the server-rendered HTML of /";
 export const PERSONAS_PATH = new URL("../../content/personas/personas.json", import.meta.url);
 export const ENVELOPE_HASH_THRESHOLD = "HTTP 200, status openable, envelopeHash equal to envelope_hash in personas.json";
@@ -77,6 +84,73 @@ export const LIVE_WALK_SIZES = ["1440x900", "390x844"];
 export const LIVE_WALK_STEPS = ["write", "seal"];
 export const LIVE_LETTER = "Journey check: one sentence, typed in the browser and never sent.";
 export const MOTION_CONTROL_SELECTOR = 'button[aria-label*="motion" i]';
+
+// J11 and J12 (spec 21 task 13; design "J11 and J12"; requirements 12.1 to 12.5).
+// This script is plain Node and cannot import the TypeScript Live_Walk helpers,
+// so the selectors and button texts below are copied from these sources:
+//   src/test/integration/simulated-walk.test.ts    J11: Simulate_Control, Seal_Button, Wait step, Letter_Card link
+//   src/test/integration/backup-only-walk.test.ts  J11 and J12: [data-live-key], countdown "ready", the Backup_Fallback
+//                                                  checkbox, the #unlock-backup-key field and the Remember controls
+//   src/components/live/copy.ts                    button texts: fallbackButton, sealWithKey, backupSubmit
+export const LAST_WALK_SIZE = "1440x900";
+export const LAST_WALK_LETTER = "Journey check: one short letter for the last walk, sealed and opened in one run.";
+export const LAST_WALK_QUESTION = "What do you expect to be doing next autumn?";
+export const LAST_WALK_ANSWER = "Journey check answer: a fixed line.";
+export const LAST_WALK_LIMITS_MS = { open: 30_000, seal: 10_000, created: 60_000, countdown: 45_000, receipts: 60_000 };
+export const WALK_LETTER_POSTS = 2; // one prepare and one seal
+export const WALK_OPENING_POSTS = 1; // one opening: the Remember answers recorded once
+export const LAST_WALK_VARIANTS = [
+  {
+    id: "J11",
+    backupOnly: false,
+    threshold: "Simulated_Mode: receipts within 60 s of unlock, one prepare, one seal and one opening request, no key printed",
+  },
+  {
+    id: "J12",
+    backupOnly: true,
+    threshold: "Seal with a backup key instead: receipts within 60 s of unlock, one prepare, one seal and one opening request, no key printed",
+  },
+];
+const FALLBACK_BUTTON = "Seal with a backup key instead";
+const SEAL_WITH_KEY = "Seal with this key";
+const UNLOCK_WITH_KEY = "Unlock with this key";
+
+/** The backup key as the form reads it: letters and digits, upper case (backup-only-walk normaliseKey). */
+export function normaliseKey(text) {
+  return String(text).replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+}
+
+/** Replaces every copy of the key in `text`, case-insensitively. An empty key changes nothing. */
+export function redactKey(text, key) {
+  if (!key) return String(text);
+  const pattern = new RegExp(key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi");
+  return String(text).replace(pattern, "[redacted]");
+}
+
+/** Whether `text` contains the key, case-insensitively. The scan for requirement 12.5. */
+export function keyLeaks(text, key) {
+  if (!key) return false;
+  return String(text).toUpperCase().includes(String(key).toUpperCase());
+}
+
+/** Counts one request the walk made: POST /api/letters/... (prepare, seal) and POST /api/openings. */
+export function countWalkRequest(counts, method, url) {
+  if (method !== "POST") return counts;
+  let path;
+  try {
+    path = new URL(url).pathname;
+  } catch {
+    return counts;
+  }
+  if (path.startsWith("/api/letters/")) counts.letters += 1;
+  else if (path.startsWith("/api/openings")) counts.openings += 1;
+  return counts;
+}
+
+/** Whether one walk made exactly one prepare, one seal and one opening request. */
+export function walkCountsOk(counts) {
+  return counts.letters === WALK_LETTER_POSTS && counts.openings === WALK_OPENING_POSTS;
+}
 export const EVIDENCE_SIZES = ["2560x1440", "1366x800", "1280x800", "390x844", "360x640"];
 export const PHONE_SIZES = ["390x844", "360x640"];
 export const REVEAL_SIZE = "390x844";
@@ -207,7 +281,7 @@ export function planJourneyIssue(results, openIssue, runAtIso) {
   return { action: "comment", issue: openIssue.number, body };
 }
 
-function parseArgs(argv) {
+export function parseArgs(argv) {
   const opts = { url: null, chromium: null, require: [...ALL_CHECKS], reveal: false, issue: true };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
@@ -426,6 +500,148 @@ async function checkLiveWalk(browser, ctx) {
   }
 }
 
+async function fillEmptyAnswers(locator, text) {
+  for (let i = 0; i < (await locator.count()); i += 1) {
+    if ((await locator.nth(i).inputValue()) === "") await locator.nth(i).fill(text);
+  }
+}
+
+async function pressSealWhenReady(page) {
+  await page.locator('[data-seal-button]:not([aria-disabled="true"])').first().waitFor({ state: "visible", timeout: LAST_WALK_LIMITS_MS.created });
+  await page.locator("[data-seal-button]").first().click();
+}
+
+/** Remember controls in the order the walk presses them: "Next question", then "Record my answers", then "Break the seal". */
+const REMEMBER_CONTROLS = [NEXT_QUESTION, RECORD, BREAK_SEAL];
+
+/**
+ * J11 and J12 (spec 21 task 13): seal a short letter on /demo/live, read the
+ * backup key from the open Backup_Key_Card (J11) or the Backup_Fallback screen
+ * (J12), wait for the 30-second lock, open the Letter_Card link in a fresh
+ * browser context, unlock with the key, answer each Remember question, break
+ * the seal and wait for [data-receipts]. Fails with the step reached. The key
+ * is never printed: every line passes through redactKey.
+ */
+async function checkLastWalk(browser, ctx, variant) {
+  const { id, backupOnly, threshold } = variant;
+  const where = `/demo/live ${LAST_WALK_SIZE} then /l/<id>`;
+  const requests = { total: 0, letters: 0, openings: 0 };
+  const contexts = [];
+  let key = "";
+  let reached = "open /demo/live";
+  const finish = (status, measured) => {
+    ctx.add(res(id, where, status, redactKey(measured, key), redactKey(threshold, key)));
+  };
+  const counts = () => `requests=${requests.total} letters=${requests.letters} openings=${requests.openings}`;
+  const watch = (page) =>
+    page.on("request", (req) => {
+      requests.total += 1;
+      countWalkRequest(requests, req.method(), req.url());
+    });
+
+  try {
+    const main = await newPage(browser, ctx.origin, LAST_WALK_SIZE);
+    contexts.push(main.context);
+    const { page } = main;
+    watch(page);
+    const r = await page.goto(`${ctx.origin}/demo/live`, { waitUntil: "load" });
+    if (!r || r.status() !== 200) throw new Error(`HTTP ${r?.status() ?? "none"}`);
+
+    reached = "write";
+    await page.locator('[data-live-step="write"]').first().waitFor({ state: "visible", timeout: LAST_WALK_LIMITS_MS.open });
+    await page.locator("#live-letter").fill(LAST_WALK_LETTER);
+    const question = page.locator("[data-question-row]").last().locator("textarea:not([data-answer-input])");
+    if ((await question.count()) > 0 && (await question.inputValue()) === "") await question.fill(LAST_WALK_QUESTION);
+    await fillEmptyAnswers(page.locator("[data-answer-input]"), LAST_WALK_ANSWER);
+
+    // Fold with a hold on the Fold_Button, as the Press_Test does.
+    reached = "fold";
+    const fold = page.locator("[data-fold-button]").first();
+    await fold.scrollIntoViewIfNeeded();
+    const box = await fold.boundingBox();
+    if (!box) throw new Error("the Fold_Button has no size on screen");
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await sleep(1200);
+    await page.mouse.up();
+
+    reached = "press the seal";
+    await page.locator("[data-seal-step]").first().waitFor({ state: "visible", timeout: LAST_WALK_LIMITS_MS.seal });
+    if (backupOnly) {
+      reached = "backup fallback";
+      await page.getByRole("button", { name: FALLBACK_BUTTON, exact: true }).first().click({ timeout: LAST_WALK_LIMITS_MS.seal });
+      await page.locator('[data-live-fallback="backup"]').first().waitFor({ state: "visible", timeout: LAST_WALK_LIMITS_MS.seal });
+      key = normaliseKey((await page.locator("[data-live-key]").first().textContent()) ?? "");
+      reached = "save the key and seal with it";
+      await page.locator('[data-live-fallback="backup"] input[type="checkbox"]').first().check();
+      await page.getByRole("button", { name: SEAL_WITH_KEY, exact: true }).first().click();
+    } else {
+      reached = "simulate control";
+      await page.locator("[data-simulate-control] input").first().check();
+      reached = "first seal press";
+      await pressSealWhenReady(page);
+      reached = "second seal press";
+      await page.locator('[data-live-step="created"]').first().waitFor({ state: "attached", timeout: LAST_WALK_LIMITS_MS.created });
+      await pressSealWhenReady(page);
+    }
+
+    reached = "wait step";
+    await page.locator("[data-live-countdown]").first().waitFor({ state: "visible", timeout: LAST_WALK_LIMITS_MS.created });
+    if (!backupOnly) {
+      reached = "backup key card";
+      await page.locator("[data-live-backup-card]").first().waitFor({ state: "visible", timeout: LAST_WALK_LIMITS_MS.seal });
+      key = normaliseKey((await page.locator("[data-live-key]").first().textContent()) ?? "");
+    }
+    reached = "letter link";
+    const linkText = ((await page.locator("[data-live-card-link]").first().textContent()) ?? "").trim();
+    const letterUrl = new URL(linkText, ctx.origin);
+    if (letterUrl.origin !== ctx.origin) throw new Error("the letter link is not on the checked origin");
+
+    reached = "countdown";
+    await page.locator('[data-live-countdown="ready"]').first().waitFor({ state: "visible", timeout: LAST_WALK_LIMITS_MS.countdown });
+
+    reached = "open the letter link";
+    const opened = await newPage(browser, ctx.origin, LAST_WALK_SIZE);
+    contexts.push(opened.context);
+    const letter = opened.page;
+    watch(letter);
+    const lr = await letter.goto(letterUrl.href, { waitUntil: "load" });
+    if (!lr || lr.status() !== 200) throw new Error(`letter page HTTP ${lr?.status() ?? "none"}`);
+
+    reached = "unlock with the backup key";
+    await letter.locator("#unlock-backup-key").first().waitFor({ state: "visible", timeout: LAST_WALK_LIMITS_MS.seal });
+    await letter.locator("#unlock-backup-key").fill(key);
+    await letter.getByRole("button", { name: UNLOCK_WITH_KEY, exact: true }).first().click();
+
+    reached = "remember questions";
+    const deadline = Date.now() + LAST_WALK_LIMITS_MS.receipts;
+    while (Date.now() < deadline) {
+      if (await letter.locator("[data-receipts]").first().isVisible().catch(() => false)) break;
+      // The recall answer is a plain textarea (TextAnswerField), not a [data-answer-input].
+      await fillEmptyAnswers(letter.locator("textarea"), LAST_WALK_ANSWER);
+      let pressed = false;
+      for (const name of REMEMBER_CONTROLS) {
+        const control = letter.getByRole("button", { name, exact: true }).first();
+        if (await control.isVisible().catch(() => false)) {
+          await control.click({ timeout: LAST_WALK_LIMITS_MS.seal });
+          pressed = true;
+          break;
+        }
+      }
+      await sleep(pressed ? 400 : 500);
+    }
+    reached = "receipts";
+    await letter.locator("[data-receipts]").first().waitFor({ state: "visible", timeout: 5_000 });
+    const ok = walkCountsOk(requests);
+    finish(ok ? "pass" : "fail", ok ? `receipts shown; ${counts()}` : `receipts shown, request count off; ${counts()}`);
+  } catch (error) {
+    const first = String(error?.message ?? error).split("\n")[0].slice(0, 160);
+    finish("fail", `stopped at "${reached}": ${first}; ${counts()}`);
+  } finally {
+    for (const c of contexts) await c.close().catch(() => {});
+  }
+}
+
 /**
  * J2 walk: open straight on the recall Stage (spec 10 C1, the persona First_Step),
  * "No answer" on every question, submit, break the seal, the figures button,
@@ -539,7 +755,7 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
   if (wanted.has("J10")) await checkJ10(ctx);
   if (wanted.has("Q1.2")) await checkQ12(ctx);
 
-  const browserChecks = ["J2", "J3", "J5", "J6", "J7", "J8", "J9"].some((id) => wanted.has(id));
+  const browserChecks = ["J2", "J3", "J5", "J6", "J7", "J8", "J9", "J11", "J12"].some((id) => wanted.has(id));
   if (browserChecks) {
     const executablePath = opts.chromium ?? env.CHROMIUM_PATH ?? (existsSync("/usr/bin/chromium") ? "/usr/bin/chromium" : undefined);
     let chromium;
@@ -553,7 +769,10 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
     }
     try {
       const plain = ["/", "/demo", "/demo/live", "/how-it-is-sealed"];
-      for (const size of EVIDENCE_SIZES) {
+      // The page sweep (J5, J6, J7, J8 on every page and persona Stage) runs only when a
+      // check that needs it is named, so a run of J9, J11 or J12 alone opens no other pages.
+      const sweep = ["J2", "J3", "J5", "J6", "J7", "J8"].some((id) => wanted.has(id));
+      for (const size of sweep ? EVIDENCE_SIZES : []) {
         for (const route of plain) {
           const { context, page } = await newPage(browser, ctx.origin, size);
           try {
@@ -623,6 +842,9 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
         }
       }
       if (wanted.has("J9")) await checkLiveWalk(browser, ctx);
+      for (const variant of LAST_WALK_VARIANTS) {
+        if (wanted.has(variant.id)) await checkLastWalk(browser, ctx, variant);
+      }
     } finally {
       await browser.close();
     }
