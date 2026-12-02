@@ -111,3 +111,47 @@ describe("journey-check J9 (spec 12 Q1.8): evaluateLiveStep", () => {
     expect(ALL_CHECKS).toContain("J9");
   });
 });
+
+describe("journey-check J11 and J12 (spec 21 task 13): walk wiring", () => {
+  const body = () => functionBody("checkLastWalk");
+  const withoutCode = () => source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/.*$/gm, "$1");
+
+  it("checkLastWalk uses the Live_Walk selectors copied into the script", () => {
+    const code = body();
+    expect(code).toContain('"[data-simulate-control] input"');
+    expect(code).toContain('[data-live-countdown="ready"]');
+    expect(code).toContain('"[data-live-backup-card]"');
+    expect(code).toContain('"[data-live-card-link]"');
+    expect(code).toContain('"#unlock-backup-key"');
+    expect(code).toContain('"[data-receipts]"');
+    expect(code).toContain("FALLBACK_BUTTON");
+    expect(code).toContain("SEAL_WITH_KEY");
+  });
+
+  it("names the Live_Walk sources it copies from", () => {
+    const block = source.slice(source.indexOf("// J11 and J12 (spec 21 task 13"), source.indexOf("export const LAST_WALK_SIZE"));
+    expect(block).toContain("simulated-walk.test.ts");
+    expect(block).toContain("backup-only-walk.test.ts");
+    expect(block).toContain("copy.ts");
+  });
+
+  it("never screenshots or logs the walk's own values", () => {
+    const code = body();
+    expect(code).not.toMatch(/screenshot/i);
+    expect(code).not.toMatch(/console\./);
+    expect(code).not.toMatch(/writeFile|appendFile/);
+  });
+
+  it("routes every printed line through the key redaction", () => {
+    const code = body();
+    expect(code).toContain("redactKey(measured, key)");
+    expect(code).toContain("redactKey(threshold, key)");
+  });
+
+  it("main runs both variants when they are named in --require", () => {
+    const code = withoutCode();
+    expect(code).toContain("for (const variant of LAST_WALK_VARIANTS)");
+    expect(code).toContain("checkLastWalk(browser, ctx, variant)");
+    expect(code).toMatch(/\["J2", "J3", "J5", "J6", "J7", "J8", "J9", "J11", "J12"\]/);
+  });
+});
