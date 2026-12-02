@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { reduce, type FlowState, type Opened } from "./opening-machine";
 import { renderRecallAnswers } from "./recall-answers-markup";
+import { displayUnitFor } from "@/components/ceremony/recall/unit-ranges";
 import { buildRecallRecord } from "@/lib/recall";
 
 /**
@@ -93,7 +94,7 @@ function renderMarks(record: ReturnType<typeof typeAnswers>): string {
 
 /** The exact text a judge should see for a typed value. */
 function answerLine(value: string): string {
-  return `${value} USD per gallon`;
+  return `${value} ${displayUnitFor("USD per gallon")}`;
 }
 
 describe("marks stage echoes the typed recall answer", () => {
