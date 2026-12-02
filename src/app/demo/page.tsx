@@ -1,4 +1,3 @@
-import { DemoLabel } from "@/components/demo/DemoLabel";
 import { LiveEntry } from "@/components/demo/LiveEntry";
 import { PersonaCard } from "@/components/demo/PersonaCard";
 import { DEMO_COPY } from "@/components/demo/copy";
@@ -18,7 +17,8 @@ export const metadata = pageMetadata(UI_COPY.pageMeta.demo, "/demo");
  * the Scene (`SceneShell variant="index"`): the dark background, the Top_Bar and
  * the Soil backdrop, with no Ghost.
  *
- * Order on the page: the "Demo" label, the heading, the intro note, then one
+ * The Demo chip sits in the Top_Bar, the only Demo label on the page. Order
+ * below the bar: the heading, the intro note, then one
  * envelope per persona in list order, or the empty state when the list is
  * empty. The live demo entry (`/demo/live`) is the last card in that list, with
  * or without personas. A card receives only list fields (R5.3, R6.2, R16.5), never anything
@@ -33,11 +33,8 @@ export const metadata = pageMetadata(UI_COPY.pageMeta.demo, "/demo");
  */
 export default function DemoIndexPage() {
   return (
-    <SceneShell variant="index" demo={false}>
+    <SceneShell variant="index" demo>
       <div className={styles.page}>
-        <div className={styles.label}>
-          <DemoLabel />
-        </div>
         <SceneHeadline text={SCENE_COPY.demoHeading} />
         <p className={styles.introNote} data-dust-ceiling>
           {DEMO_COPY.introNote}

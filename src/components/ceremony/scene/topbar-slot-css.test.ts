@@ -46,6 +46,66 @@ function topLevel(selector: string): Rule {
   return found;
 }
 
+/** Every rule inside each `@media (query)` block in the file. */
+function mediaRules(query: string): Rule[] {
+  const header = `@media (${query}) {`;
+  const out: Rule[] = [];
+  let from = css.indexOf(header);
+  while (from >= 0) {
+    const open = from + header.length - 1;
+    let depth = 0;
+    let end = open;
+    for (; end < css.length; end++) {
+      if (css[end] === "{") depth++;
+      else if (css[end] === "}") {
+        depth--;
+        if (depth === 0) break;
+      }
+    }
+    out.push(...allRules(css.slice(open + 1, end)));
+    from = css.indexOf(header, end);
+  }
+  return out;
+}
+
+describe("Top_Bar controls and brand order (spec 14 B1)", () => {
+  const base = topLevel(".controls");
+  const narrow = mediaRules("max-width: 899.98px").filter((r) => r.selector === ".controls");
+  const phone = mediaRules("max-width: 599.98px");
+
+  it("gives .controls order: 2 and margin-left: auto in the base rules", () => {
+    expect(declared(base.body, "order")).toBe("2");
+    expect(declared(base.body, "margin-left")).toBe("auto");
+  });
+
+  it("gives .controls order: 2 and margin-left: auto in the below-900 px block", () => {
+    expect(narrow.length).toBeGreaterThan(0);
+    for (const rule of narrow) {
+      expect(declared(rule.body, "order")).toBe("2");
+      expect(declared(rule.body, "margin-left")).toBe("auto");
+    }
+  });
+
+  it("gives .controls order: 2 and margin-left: auto in the below-600 px block", () => {
+    // The block sets .controls in two rules; the cascade reads both, so join them.
+    const body = phone
+      .filter((r) => r.selector === ".controls")
+      .map((r) => r.body)
+      .join(";");
+    expect(body.length).toBeGreaterThan(0);
+    expect(declared(body, "order")).toBe("2");
+    expect(declared(body, "margin-left")).toBe("auto");
+  });
+
+  it("gives .brand order: 1 below 600 px", () => {
+    const brand = phone.filter((r) => r.selector === ".brand");
+    expect(brand.length).toBeGreaterThan(0);
+    for (const rule of brand) {
+      expect(declared(rule.body, "order")).toBe("1");
+    }
+  });
+});
+
 describe("Top_Bar fixed slots are flex: none (spec 14 B1.2)", () => {
   it("gives the chip flex: none", () => {
     expect(declared(topLevel(".chip").body, "flex")).toBe("none");

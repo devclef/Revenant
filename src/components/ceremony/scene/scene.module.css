@@ -307,6 +307,8 @@
   }
 
   .controls {
+    order: 2;
+    margin-left: auto;
     flex-wrap: nowrap;
     gap: 0.35rem;
   }
@@ -363,18 +365,15 @@
     min-height: 44px;
   }
 
-  /* GT1 (spec 10 X2.1): on the phone the Ghost sits at the right of the frame,
-     and its layer scrolls with the page, so it rises under the fixed bar when
-     the page is scrolled down. The controls move to the left and the brand
-     follows them, which keeps every control clear of the Ghost body at any
-     scroll position. The DOM order is unchanged, so the Tab order is too. */
-  .controls {
-    order: 0;
-    margin-left: 0;
-  }
-
+  /* The brand comes first and the Controls_Group last, at the inline end. The
+     DOM order is unchanged, so the Tab order is too. */
   .brand {
     order: 1;
+  }
+
+  .controls {
+    order: 2;
+    margin-left: auto;
   }
 
   .control {
@@ -705,9 +704,11 @@
     font-size: 1.1rem;
   }
 
+  /* The controls stay at the inline end. The notice sits between the brand
+     and the controls (order 1), and the controls come last (order 2). */
   .controls {
-    order: 0;
-    margin-left: 0;
+    order: 2;
+    margin-left: auto;
   }
 
   .control {
@@ -717,7 +718,7 @@
 
   /* Wide: the persona notice sits in the bar on one line (spec 15 R5.2). */
   .notice {
-    order: 0;
+    order: 1;
     flex-grow: 1;
     flex-basis: auto;
     margin-left: auto;
