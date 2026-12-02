@@ -424,3 +424,35 @@ describe("LiveWaitStep wrapper frame", () => {
     expect(onDesk("data-live-ics")).toBe(true);
   });
 });
+
+// The Wait step already shows the Demo label on the Write step's header, so the
+// backup key card on this step hides its own label (A5). The Keep step on /seal
+// renders the card with its label and is not changed by this.
+describe("LiveWaitStep hides the Demo label on the backup key card (A5)", () => {
+  const KEY = "3ABC-DEFG-HJKM-NPQR-STVW-XYZ0-12A";
+
+  function renderBackupWait(): string {
+    return renderToStaticMarkup(
+      createElement(LiveWaitStep, {
+        state: { ...sealed, factors: "backup" },
+        appOrigin: "https://revenant.example",
+        step: "wait",
+        advanceTo: () => undefined,
+        nowMs: () => OPENS_MS - 60_000,
+        getBackupKeyText: () => KEY,
+        simulated: true,
+      }),
+    );
+  }
+
+  it("renders the backup key card on the Wait step", () => {
+    expect(renderBackupWait()).toContain("data-live-backup-card");
+  });
+
+  it("has no [data-demo-label] inside the backup key card", () => {
+    const html = renderBackupWait();
+    const start = html.indexOf("data-live-backup-card");
+    const card = html.slice(start, html.indexOf("</section>", start));
+    expect(card).not.toContain("data-demo-label");
+  });
+});

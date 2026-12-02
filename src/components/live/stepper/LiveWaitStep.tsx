@@ -231,7 +231,12 @@ export function LiveWaitStep({
             {offerBackupCard && backupKeyText !== null ? (
               showBackupCard ? (
                 <div className={styles.backupCard}>
-                  <BackupKeyCard letterId={state.letterId} appOrigin={appOrigin} keyText={backupKeyText} />
+                  <BackupKeyCard
+                    letterId={state.letterId}
+                    appOrigin={appOrigin}
+                    keyText={backupKeyText}
+                    showDemoLabel={false}
+                  />
                 </div>
               ) : (
                 <div className={`${styles.backupOffer} ${styles.noPrint}`}>
