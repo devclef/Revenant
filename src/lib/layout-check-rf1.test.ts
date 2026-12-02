@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LINE_LABEL_GAP_PX_QA, RF1_LABEL_GAP_PX, rf1Failures, r61Failures } from "../../tools/qa/layout-check.mjs";
+import { LINE_LABEL_GAP_PX_QA, RF1_LABEL_GAP_PX, rf1CardFailures, rf1Failures, r61Failures } from "../../tools/qa/layout-check.mjs";
 
 type Label = { text: string; left: number; right: number; top: number; bottom: number; tickX: number };
 type Card = {
@@ -74,6 +74,47 @@ describe("RF1 fixed cases", () => {
 
   it("passes a build whose readings meet A6", () => {
     expect(rf1Failures({ cards: [PASSING_CARD] })).toEqual([]);
+  });
+});
+
+// Reading shape from RF1_READ: one object per Number_Line card, with the tops and bottoms in px.
+type Reading = Omit<Card, "labels"> & { labels: (Omit<Label, "tickX"> & { tickX: number | null })[] };
+
+// The four receipts the browser reader covers: persona Maya and persona Tomás at 1440x900 and
+// 390x844. Maya at 1440x900 is the failing A6 fixture; the other three are passing builds.
+const FOUR_READINGS: { label: string; size: string; read: Reading[] }[] = [
+  { label: "persona Maya", size: "1440x900", read: [FAILING_CARD] },
+  { label: "persona Maya", size: "390x844", read: [PASSING_CARD] },
+  { label: "persona Tomas", size: "1440x900", read: [PASSING_CARD] },
+  { label: "persona Tomas", size: "390x844", read: [PASSING_CARD] },
+];
+
+describe("RF1 reader output for the four receipts", () => {
+  it("names each card after its receipt and size, and flags only the failing one", () => {
+    const failures = FOUR_READINGS.map((r) => rf1CardFailures(r.read, r.label, r.size));
+    expect(failures[0].length).toBeGreaterThan(0);
+    expect(failures[0].every((f) => f.startsWith("RF1 persona Maya 1440x900"))).toBe(true);
+    expect(failures.slice(1)).toEqual([[], [], []]);
+  });
+
+  it("numbers the cards when one receipt holds more than one Number_Line", () => {
+    const failures = rf1CardFailures([PASSING_CARD, FAILING_CARD], "live", "1440x900");
+    expect(failures.length).toBeGreaterThan(0);
+    expect(failures.every((f) => f.startsWith("RF1 live 1440x900 card 2"))).toBe(true);
+  });
+
+  it("reports a card whose formula, Source or label is missing rather than skipping it", () => {
+    const noFormula = { ...PASSING_CARD, formulaTop: null };
+    expect(rf1CardFailures([noFormula], "live", "390x844")).toEqual([
+      "RF1 live 390x844 has no formula line",
+    ]);
+  });
+
+  it("reports a label with no tick and keeps checking the rest of the card", () => {
+    const untick = { ...FAILING_CARD, labels: [{ ...FAILING_CARD.labels[0], tickX: null }, FAILING_CARD.labels[1]] };
+    const failures = rf1CardFailures([untick], "persona Maya", "1440x900");
+    expect(failures).toContain('RF1 persona Maya 1440x900 label "Then" has no tick');
+    expect(failures.some((f) => f.includes("labels placed in a 280 px column"))).toBe(true);
   });
 });
 

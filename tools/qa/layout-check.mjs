@@ -6413,16 +6413,13 @@ const RF1_READ = () => {
 // RF1 (spec 21 A6, requirement 8.7) on every Number_Line card of the page, which must be on its
 // receipts. A card missing its formula, Source or Scale_Label is a failure of its own, and a label
 // with no tick is dropped from the checks; the rest of each card is still checked by rf1Failures.
-async function checkRf1(page, ctx, label) {
-  const read = await page.evaluate(RF1_READ);
-  if (!read || read.length === 0) {
-    report(ctx, missingRow("RF1", "receipts-read", `no Number_Line card in ${label}`));
-    return;
-  }
+// Turns RF1_READ output for one page into RF1 failure messages. Pure, so tests can call it with
+// constructed readings. A card that lacks a formula, Source or Scale_Label is reported here.
+export function rf1CardFailures(read, label, size) {
   const cards = [];
   const problems = [];
   read.forEach((c, i) => {
-    const name = read.length > 1 ? `${label} ${ctx.size} card ${i + 1}` : `${label} ${ctx.size}`;
+    const name = read.length > 1 ? `${label} ${size} card ${i + 1}` : `${label} ${size}`;
     const missing = [c.formulaTop === null && "formula line", c.sourceTop === null && "Source line", c.lowestLabelBottom === null && "Scale_Label"].filter(Boolean);
     if (missing.length) {
       problems.push(`RF1 ${name} has no ${missing.join(" or no ")}`);
@@ -6434,7 +6431,16 @@ async function checkRf1(page, ctx, label) {
     });
     cards.push({ name, lineWidth: c.lineWidth, labelColumnWidth: c.labelColumnWidth, figureLines: c.figureLines, labels, formulaTop: c.formulaTop, sourceTop: c.sourceTop, lowestLabelBottom: c.lowestLabelBottom, lineBottom: c.lineBottom });
   });
-  const failures = [...problems, ...rf1Failures({ cards })];
+  return [...problems, ...rf1Failures({ cards })];
+}
+
+async function checkRf1(page, ctx, label) {
+  const read = await page.evaluate(RF1_READ);
+  if (!read || read.length === 0) {
+    report(ctx, missingRow("RF1", "receipts-read", `no Number_Line card in ${label}`));
+    return;
+  }
+  const failures = rf1CardFailures(read, label, ctx.size);
   report(ctx, verdictRow("RF1", "receipts-read", failures, `on=${label} cards=${read.length} viewport=${ctx.size}`, "labels on the line's width, no figure line ending in a middot, each label on its tick, labels 12 px apart, formula above Source, under 16 px below the lowest label"));
 }
 
