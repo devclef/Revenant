@@ -183,7 +183,7 @@ Each task is one GitHub issue and one pull request for one role, inside that rol
       - _Requirements: 2.3, 5.5_
   - Validation: `npx vitest run src/lib`, `LAYOUT_CHECK=1 bash scripts/check.sh`.
 
-- [ ] 7. Receipt_Cards: Figure_Lines, `layoutNumberLine`, the formula before Source (A6)
+- [x] 7. Receipt_Cards: Figure_Lines, `layoutNumberLine`, the formula before Source (A6)
   - Agent: `frontend-dev` · Depends on: none · Estimated size: M, ~700 changed lines
   - Follow 'Rules for every task' in tasks.md.
   - Scope: `src/components/reveal/ReceiptCard.tsx`, `src/components/reveal/reveal.module.css` (only the Figure_Line and badge rules), `src/components/ceremony/figures/line-layout.ts` (new), `line-labels.ts`, `NumberLine.tsx`, `figures.module.css`, `src/components/ceremony/constants.ts` (only `LINE_LABEL_GAP_PX`; `constants.test.ts` and `constants-css.test.ts` if they read it), and the tests named below.
@@ -194,9 +194,9 @@ Each task is one GitHub issue and one pull request for one role, inside that rol
     2. `NumberLine` observes its own root with a `ResizeObserver` (window `resize` as the fallback), lays out with `layoutNumberLine` on each change, and sets its height from the rows used.
     3. `ReceiptCard`: the meta line is a block at every width, `period · region` sits in one nowrap span, the Provenance_Badge is its own line with no separator before it, and the formula renders after the change line and before `SourceControl`.
   - Acceptance:
-    - [ ] 7.1 `layoutNumberLine` and `NumberLine`
+    - [x] 7.1 `layoutNumberLine` and `NumberLine`
       - _Requirements: 8.2, 8.3, 8.4, 8.5_
-    - [ ] 7.2 Write property tests for the Number_Line layout
+    - [x] 7.2 Write property tests for the Number_Line layout
       - File: `src/components/ceremony/figures/line-layout.property.test.ts`, five `it` blocks, line widths from 240 to 760 px including 312, 342, 700 and 492.
       - **Property 1: Scale_Labels never crowd each other**
       - **Property 2: Every Scale_Label sits over its own tick, inside the line**
@@ -204,10 +204,10 @@ Each task is one GitHub issue and one pull request for one role, inside that rol
       - **Property 4: The Number_Line reserves no empty row**
       - **Property 5: Up and down are laid out alike**
       - **Validates: Requirements 8.2, 8.3, 8.4, 8.5, 8.8**
-    - [ ] 7.3 Figure_Lines and the formula
+    - [x] 7.3 Figure_Lines and the formula
       - Render tests: for every persona figure and a live figure, the Figure_Line markup has no separator immediately before the Provenance_Badge, the period and region share one nowrap span, the formula line precedes the Source `details`, and every provenance field of Requirement 8.8 is present. `ReceiptCard.formula.test.tsx` asserts the new order and still one check link per card.
       - _Requirements: 8.1, 8.6, 8.8_
-    - [ ] 7.4 Layout run
+    - [x] 7.4 Layout run
       - The layout run with `--stages persona,live` reports no new blocker; list the L1, TK1, R6.1 and PH lines.
       - _Requirements: 2.4_
   - Earlier-spec tests changed or retired: `ReceiptCard.formula.test.tsx` (formula after Source), `line-labels.property.test.ts`, `line-labels.test.ts` and `tick-leader.test.ts` (6 px gap, row plan order, rule 3), `ReceiptCard.order.property.test.tsx` if it pins the formula and Source order. Name any other.
