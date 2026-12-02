@@ -48,20 +48,20 @@ function ruleIn(block: string, selector: string): string {
   return [...block.matchAll(pattern)].map((m) => m[1]).join("\n");
 }
 
-describe("phone Top_Bar controls sit on the left, clear of the Ghost (spec 10 X2.1)", () => {
+describe("phone Top_Bar: brand first, controls last at the inline end", () => {
   const block = phoneBlockWith(".controls {\n    flex-wrap: nowrap;");
 
   it("finds the sub-600 px Compact_Top_Bar block", () => {
     expect(block).not.toBe("");
   });
 
-  it("puts the controls first and the brand after them below 600 px", () => {
-    expect(ruleIn(block, ".controls")).toMatch(/order:\s*0;/);
+  it("puts the brand first and the controls last below 600 px", () => {
     expect(ruleIn(block, ".brand")).toMatch(/order:\s*1;/);
+    expect(ruleIn(block, ".controls")).toMatch(/order:\s*2;/);
   });
 
-  it("removes the auto left margin so the controls do not return to the right edge", () => {
-    expect(ruleIn(block, ".controls")).toMatch(/margin-left:\s*0;/);
+  it("keeps margin-left auto so the controls sit at the inline end", () => {
+    expect(ruleIn(block, ".controls")).toMatch(/margin-left:\s*auto;/);
   });
 
   it("keeps the 44 px icon controls and their names (no display or size change)", () => {
@@ -70,10 +70,9 @@ describe("phone Top_Bar controls sit on the left, clear of the Ghost (spec 10 X2
     expect(control).toMatch(/height:\s*44px;/);
   });
 
-  it("does not move the controls back to the right with an order above the brand", () => {
-    // The base rule sets .controls to order 2. The phone rule must win over it,
-    // so the phone block must declare the order itself, not rely on the base.
-    expect(ruleIn(block, ".controls")).not.toMatch(/order:\s*2;/);
+  it("declares the controls order in the phone block, so the brand stays first", () => {
+    expect(ruleIn(block, ".controls")).toMatch(/order:\s*2;/);
+    expect(ruleIn(block, ".brand")).toMatch(/order:\s*1;/);
   });
 });
 
