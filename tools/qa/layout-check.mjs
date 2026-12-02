@@ -2086,8 +2086,17 @@ async function walkWaitPath(browser, ctx, path) {
         // Playwright's call log says why an action failed (for example "intercepts pointer events"
         // or "not visible"). Keep those lines, not only the first line of the error.
         const lines = String(error?.message ?? error).split("\n").map((l) => l.trim());
-        const cause = lines.filter((l) => /intercepts|not visible|outside of the viewport|not stable|not enabled/.test(l)).slice(0, 2);
-        const why = `${lines[0]}${cause.length ? ` [${cause.join("; ")}]` : ""} (data-live-step=${where ?? "none"})`;
+        const cause = lines.filter((l) => /intercepts|not visible|outside of the viewport|not stable|not enabled|resolved to|waiting for locator/.test(l)).slice(0, 3);
+        // What the page shows when the walk stops: the Keep section's buttons and the backup-card markers.
+        const dom = await page
+          .evaluate(() => ({
+            keepButtons: [...document.querySelectorAll("[data-live-keep-section] button")].map((b) => (b.textContent || "").trim().slice(0, 40)),
+            backupCards: document.querySelectorAll("[data-backup-card]").length,
+            backupCard: document.querySelectorAll("[data-card='backup-key']").length,
+          }))
+          .catch(() => null);
+        const shown = dom ? ` (Keep buttons: ${JSON.stringify(dom.keepButtons)}; backup-card markers: ${dom.backupCards}; backup key cards: ${dom.backupCard})` : "";
+        const why = `${lines[0]}${cause.length ? ` [${cause.join("; ")}]` : ""} (data-live-step=${where ?? "none"})${shown}`;
         for (const [id, check] of [["UQ1", "unique-demo-label-and-seal"], ["CT1", "text-contrast"], ["SF1", "panel-fills-surface"], ["WH1", "wait-heading-focus"]]) {
           ctx.rep.add("blocker", id, `${id} the Wait step was not reached at ${ctx.size}, so nothing was measured: ${why}. Want: the virtual-passkey walk reaches [data-live-step="sealed"].`, check);
         }
