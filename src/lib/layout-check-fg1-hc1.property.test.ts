@@ -10,6 +10,7 @@ import {
 
 // Property 10 (spec 21, design.md): FG1 and HC1 follow their thresholds.
 // Validates Requirements 6.2, 6.5 and 6.6, and the design A4 fixtures.
+// Feature: 21-last-walk, Property 10: FG1 and HC1 follow their thresholds
 
 type Rect = { left: number; top: number; right: number; bottom: number };
 
