@@ -31,17 +31,22 @@
 }
 
 /* The page content. Shares its side padding with the Top_Bar, so the wordmark
-   and the headline start on the same line (R8.14). Its bottom padding reserves
-   the Soil_Band (--soil-clear), so text never sits under the band at the end
-   of the scroll. */
+   and the headline start on the same line (R8.14). */
 .main {
   position: relative;
   /* Above the Ghost layer (z-index 2), so the column text is never covered by
      the Ghost body. The marks layer (z-index 4) sits above the column. */
   z-index: 3;
   padding-top: 6rem;
-  padding-bottom: var(--soil-clear);
   padding-inline: calc(var(--frame-l) + var(--pad));
+}
+
+/* The bottom reserve for the Soil_Band (--soil-clear). It applies only when the
+   Scene draws its bottom soil strip (SoilStrip, rendered by SceneBackdrop), so
+   text never sits under the band at the end of the scroll. A Scene with no soil
+   strip keeps its page content to the bottom edge. */
+.scene:has([data-soil-strip]) .main {
+  padding-bottom: var(--soil-clear);
 }
 
 /* The persona Content_Column (spec 07 task 2, design.md "Pick up and the

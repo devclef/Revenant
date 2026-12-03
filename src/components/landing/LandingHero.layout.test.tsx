@@ -68,6 +68,37 @@ describe("RitualSection renders the four ritual step names from BRAND_COPY", () 
   });
 });
 
+/** The text of the 900 px and wider block in landing.module.css. */
+function wideHeroBlock(): string {
+  const start = css.indexOf("  .hero {\n    padding-top: 0;");
+  expect(start).toBeGreaterThan(-1);
+  return css.slice(start, css.indexOf("  .first {", start));
+}
+
+describe("landing hero flow at 900 px and wider", () => {
+  it("keeps the hero in its single-column flow, with no grid", () => {
+    const block = wideHeroBlock();
+    expect(block).not.toMatch(/display: grid/);
+    expect(block).not.toMatch(/grid-template-columns/);
+  });
+
+  it("hides the column envelope only when the landing Ghost holds it", () => {
+    const block = wideHeroBlock();
+    expect(block).toMatch(
+      /:global\(body:has\(\[data-landing-ghost-holds\]\)\) \.hero > \[data-block="seal"\] \{\s*display: none;\s*\}/,
+    );
+  });
+
+  it("keeps the phone order unchanged: no grid rule below 900 px", () => {
+    const phone = css.slice(0, css.indexOf("@media (min-width: 900px)"));
+    expect(phone).not.toMatch(/\.hero \{[^}]*display: grid/);
+  });
+
+  it("keeps the first sentence on one line at 900 px and wider", () => {
+    expect(css).toMatch(/\.first \{\s*white-space: nowrap;\s*\}/);
+  });
+});
+
 describe("landing hero stacking rule below 600 px", () => {
   it("puts the actions in order 1 so they follow the hero seal box", () => {
     expect(phoneBlock()).toMatch(/\.actions \{\s*order: 1;\s*\}/);

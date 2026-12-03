@@ -289,6 +289,14 @@
     padding-top: 0;
   }
 
+  /* The landing Ghost holds the envelope (LandingGhost.tsx), so the column
+     envelope is hidden here. Only the Ghost's seal is shown. The hero keeps
+     its single-column flow: the landing column is only about half the frame
+     at 900 px, so a text and envelope grid squeezed the headline. */
+  :global(body:has([data-landing-ghost-holds])) .hero > [data-block="seal"] {
+    display: none;
+  }
+
   /* The first sentence stays on one line from 900 px up. Below that it wraps
      with the rest of the headline, balanced. */
   .first {
