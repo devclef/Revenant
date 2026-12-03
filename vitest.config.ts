@@ -1,8 +1,7 @@
 import { defineConfig } from "vitest/config";
 
-// Vitest's bundled Vite resolves tsconfig `paths` natively, so no
-// vite-tsconfig-paths plugin is needed. The deprecated plugin emits a warning
-// that trips the strict test gate, so it is intentionally omitted.
+// Vite resolves tsconfig `paths` natively (`resolve.tsconfigPaths` below), so
+// the vite-tsconfig-paths plugin is not used.
 export default defineConfig({
   test: {
     globals: true,

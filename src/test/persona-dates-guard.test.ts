@@ -32,7 +32,6 @@ export const SCAN_ROOTS = [
   ".github",
   "content",
   "README.md",
-  "docs/video-script.md",
 ];
 
 /**
