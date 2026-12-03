@@ -665,10 +665,11 @@ export async function readTt1Reading(page) {
 }
 
 // UQ1 (GitHub issue #589, spec 17 unique-quiet rules): one "Demo" label and one wax seal on the Wait
-// step's first screen. The reading is { demoLabels, seals }: demoLabels counts visible [data-demo-label]
-// elements plus the Top_Bar "Demo" chip (a leaf element whose text is "Demo" and that carries no
-// [data-demo-label]); seals counts visible [data-wax-seal] elements whose rect meets the first viewport.
-// Any count other than 1 is a failure.
+// step. The reading is { demoLabels, seals }: demoLabels counts visible [data-demo-label] elements
+// plus the Top_Bar "Demo" chip (a leaf element whose text is "Demo" and that carries no
+// [data-demo-label]); seals counts visible [data-wax-seal] elements on the step. The count is over
+// the document, not only the first viewport: opening the Backup_Key_Card scrolls the envelope's seal
+// above the fold, and the step still has exactly one seal. Any count other than 1 is a failure.
 export const UQ1_WANT = 1;
 
 /**
@@ -702,9 +703,10 @@ export function uqFailures(reading) {
 }
 
 /**
- * Script run inside the page. Counts visible Demo labels, the Top_Bar Demo chip and wax seals in the
- * first viewport. Visible means laid out (a client rect with width and height) and not hidden by
- * visibility. Sends no input.
+ * Script run inside the page. Counts visible Demo labels, the Top_Bar Demo chip and wax seals on
+ * the step. Visible means laid out (a client rect with width and height) and not hidden by
+ * visibility. Seals are counted across the document, so a reader who has scrolled the open
+ * Backup_Key_Card into view still gets the one envelope seal. Sends no input.
  */
 const READ_UQ1 = (demoLabel) => {
   const visible = (el) => {
@@ -723,12 +725,7 @@ const READ_UQ1 = (demoLabel) => {
       !el.closest("[data-demo-label]") &&
       visible(el),
   ).length;
-  const viewportHeight = window.innerHeight;
-  const seals = [...document.querySelectorAll("[data-wax-seal]")].filter((el) => {
-    if (!visible(el)) return false;
-    const r = el.getBoundingClientRect();
-    return r.bottom > 0 && r.top < viewportHeight;
-  }).length;
+  const seals = [...document.querySelectorAll("[data-wax-seal]")].filter(visible).length;
   return { demoLabels: labels + chips, seals };
 };
 
