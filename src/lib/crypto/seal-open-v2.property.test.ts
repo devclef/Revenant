@@ -5,7 +5,7 @@ import { openLetter } from "./open";
 import { generateBackupKey } from "./backup-key";
 import type { PayloadV2 } from "../seal-format";
 
-// Feature: 15-the-flow, format version 2, Property 1: a version 2 payload
+// Feature: 15-the-flow, Property 1: Version 2 round trip
 // round-trips through sealLetter and openLetter unchanged. WebCrypto only.
 
 const SEALED_AT = "2026-10-31T12:00:00.000Z";
@@ -56,6 +56,7 @@ const payloadV2Arbitrary: fc.Arbitrary<PayloadV2> = fc
     })),
   }));
 
+// Feature: 15-the-flow, Property 1: Version 2 round trip
 describe("Property 1: a version 2 payload round-trips through seal and open", () => {
   it("opens to exactly the payload that was sealed, for arbitrary text questions and answers", async () => {
     await fc.assert(

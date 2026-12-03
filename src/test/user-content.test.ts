@@ -74,6 +74,7 @@ function expectedOutside(nodes: TreeNode[], insideUserContent = false): string[]
 }
 
 describe("textOutsideUserContent", () => {
+  // Feature: 10-own-questions, Property 1: Rendered checks see only Our_Copy
   it("property: returns exactly the text outside every data-user-content element, in order", () => {
     fc.assert(
       fc.property(fc.array(nodeArb(3), { maxLength: 4 }), (roots) => {

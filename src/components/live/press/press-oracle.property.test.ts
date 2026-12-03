@@ -1,4 +1,4 @@
-// Feature: 20-easier-sealing-and-receipts (Part C), Property 2.
+// Feature: 20-easier-sealing-and-receipts, Property 2: The wax behaves as at `c2bf2db8` when the Seal_Button is not used
 //
 // Oracle test. `createPressController` below is a verbatim copy of the function
 // as it stood at commit c2bf2db8, before activate() was added. For every event
@@ -257,8 +257,9 @@ function replay(
   return log;
 }
 
+// Feature: 20-easier-sealing-and-receipts, Property 2: The wax behaves as at `c2bf2db8` when the Seal_Button is not used
 describe("Property 2: without activate(), the controller matches the c2bf2db8 oracle", () => {
-  // Feature: 20-easier-sealing-and-receipts (Part C), Property 2: oracle equivalence
+  // Feature: 20-easier-sealing-and-receipts, Property 2: The wax behaves as at `c2bf2db8` when the Seal_Button is not used
   it("prompts, attempts, frames and return values are identical for every sequence", () => {
     fc.assert(
       fc.property(

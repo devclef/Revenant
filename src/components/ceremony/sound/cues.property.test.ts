@@ -1,4 +1,4 @@
-// Feature: 05-reveal-ceremony, Task 10 (R14.1, R14.2, R14.4, R14.5; Property 24)
+// Feature: 05-reveal-ceremony, Property 24: Sound and vibration are off until asked, and the same both ways
 //
 // Property 24: sound and vibration are optional. They are off by default,
 // `sound.ts` is not loaded before the toggle is turned on, `navigator.vibrate`
@@ -44,6 +44,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+// Feature: 05-reveal-ceremony, Property 24: Sound and vibration are off until asked, and the same both ways
 describe("Property 24: sound is off by default (R14.1)", () => {
   it("the sound context defaults to off, so a view outside CeremonyRoot is silent", () => {
     const Probe = () => createElement("span", null, String(useContext(SoundEnabledContext)));
@@ -51,6 +52,7 @@ describe("Property 24: sound is off by default (R14.1)", () => {
   });
 });
 
+// Feature: 05-reveal-ceremony, Property 24: Sound and vibration are off until asked, and the same both ways
 describe("Property 24: sound.ts is loaded only after the first turn-on (R14.5)", () => {
   it("never loads the module while every toggle is off", () => {
     fc.assert(
@@ -92,6 +94,7 @@ describe("Property 24: sound.ts is loaded only after the first turn-on (R14.5)",
   });
 });
 
+// Feature: 05-reveal-ceremony, Property 24: Sound and vibration are off until asked, and the same both ways
 describe("Property 24: nothing plays or vibrates while sound is off (R14.2)", () => {
   it("a break with sound off calls neither play nor navigator.vibrate", async () => {
     await fc.assert(
@@ -148,6 +151,7 @@ describe("Property 24: nothing plays or vibrates while sound is off (R14.2)", ()
   });
 });
 
+// Feature: 05-reveal-ceremony, Property 24: Sound and vibration are off until asked, and the same both ways
 describe("Property 24: a rise and a fall get the same plan (R14.4)", () => {
   it("movementCue and soundPlan are equal for rise and fall at any distance", () => {
     fc.assert(

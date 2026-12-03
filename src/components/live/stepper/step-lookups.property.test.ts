@@ -31,6 +31,7 @@ const MODES: StepperMode[] = ["demo", "real"];
 const modeArb = fc.constantFrom(...MODES);
 const stepArb = fc.constantFrom(...ALL_STEPS);
 
+// Feature: 19-real-sealing-stepper, Property 4: Step lookups read only the mode's list
 describe("Property 4: step lookups read only the mode's list", () => {
   it("gives each position in the mode's list its own index and name, with 3 steps in real and 6 in demo", () => {
     fc.assert(

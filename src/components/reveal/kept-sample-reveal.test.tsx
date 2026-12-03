@@ -11,7 +11,7 @@ import { describe, expect, it } from "vitest";
 
 import { REVEAL_COPY } from "./copy";
 import { FiguresThenNow } from "./FiguresThenNow";
-import { RememberedAnswers } from "./RememberedAnswers";
+import { renderRecallAnswers } from "./recall-answers-markup";
 import type { Opened } from "./opening-machine";
 import { buildRecallRecordV2 } from "@/lib/recall/record-v2";
 import type { Draft } from "@/lib/recall/record";
@@ -88,9 +88,7 @@ function recordFor(draft: Draft) {
 }
 
 function renderRemembered(record: ReturnType<typeof recordFor>): string {
-  return renderToStaticMarkup(
-    createElement(RememberedAnswers, { opened: OPENED, record }),
-  );
+  return renderRecallAnswers(OPENED, record);
 }
 
 function renderFigures(record: ReturnType<typeof recordFor>): string {

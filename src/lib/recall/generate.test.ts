@@ -167,6 +167,7 @@ function toInputs(items: GenItem[]): RecallInput[] {
   }));
 }
 
+// Feature: 03-persona-demo, Property 8: Generated recall questions are valid, ordered and deterministic
 describe("Property 8: Generated recall questions are valid, ordered and deterministic", () => {
   it("produces one ordered, correctly shaped question per item", () => {
     fc.assert(
@@ -298,6 +299,7 @@ const baseItemArb: fc.Arbitrary<{ metric: MetricDefinitionV1; subject: string }>
     subject: cleanSubjectArb,
   });
 
+// Feature: 03-persona-demo, Property 9: The generator rejects bad input and returns nothing
 describe("Property 9: The generator rejects bad input and returns nothing", () => {
   it("rejects more than 20 items", () => {
     fc.assert(

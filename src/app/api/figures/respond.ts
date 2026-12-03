@@ -59,7 +59,13 @@ export const FIGURES_CACHE_CONTROL =
   "public, max-age=600, stale-while-revalidate=3600";
 
 export interface FiguresRequestDeps {
-  /** Called only in db mode, inside the error boundary, so a missing DATABASE_URL is a 500. */
+  /**
+   * Called only in db mode, inside the error boundary. A missing DATABASE_URL or
+   * any other failed read answers 200 with the bundled fallback and
+   * Cache-Control no-store when at least one series has a bundled figure. It
+   * answers 500 with no-store only when no series has one, or when building the
+   * fallback throws.
+   */
   readStore: () => FigureReadStore;
   /** The server clock, read once per request for `generated_at`. */
   now: () => Date;

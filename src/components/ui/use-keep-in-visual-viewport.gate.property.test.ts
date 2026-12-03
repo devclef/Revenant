@@ -1,4 +1,4 @@
-// Feature: 16-remember-first, Property 1: the Keep_Hook scrolls only for a
+// Feature: 16-remember-first, Property 1: The Keep_Hook scrolls only for a Text_Field while Keyboard_Open
 // Text_Field while Keyboard_Open. Validates requirements 1.4, 1.5 and 1.13.
 // Generated viewports, elements and boxes drive the pure `keepInVisualViewport`
 // with a stubbed window; the node test environment has no DOM.

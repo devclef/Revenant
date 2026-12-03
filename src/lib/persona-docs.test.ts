@@ -16,7 +16,6 @@ const readDoc = (relative: string): string =>
 
 const DOCS: Record<string, string> = {
   "README.md": readDoc("README.md"),
-  "docs/video-script.md": readDoc("docs/video-script.md"),
 };
 
 // Old_Persona_Date, spec 18 glossary, at 643aac5a.

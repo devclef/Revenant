@@ -75,6 +75,7 @@ describe("visibleTicks — examples", () => {
   });
 });
 
+// Feature: 08-judge-polish, Property 14: Tick labels never overlap
 describe("Property 14: tick labels never overlap", () => {
   const RANGES: readonly ScaleRange[] = [
     UNIT_RANGE_TABLE["USD per gallon"],
@@ -111,6 +112,7 @@ describe("Property 14: tick labels never overlap", () => {
     );
   });
 
+  // Feature: 09-demo-polish, Property 6: Ticks are evenly spaced and never collide
   it("Property 6: drawn ticks are every k-th tick with k dividing n - 1, and never collide", () => {
     fc.assert(
       fc.property(

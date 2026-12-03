@@ -619,7 +619,7 @@ describe("OpeningFlow controls placement (spec 07 task 2)", () => {
     expect(html).not.toContain(`>${CEREMONY_COPY.skip}<`);
   });
 
-  it("keeps Calm inside the region in live mode", () => {
+  it("renders no Calm inside the region in live mode (the Top_Bar holds it, controls=host)", () => {
     setMotionMode("full");
     setState({ tag: "loading" });
     const html = renderToStaticMarkup(
@@ -629,7 +629,7 @@ describe("OpeningFlow controls placement (spec 07 task 2)", () => {
         mode: "live",
       }),
     );
-    expect(countCalmButtons(html)).toBe(1);
+    expect(countCalmButtons(html)).toBe(0);
   });
 });
 

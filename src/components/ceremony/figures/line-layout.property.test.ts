@@ -85,6 +85,7 @@ function fitsBeside(a: PlacedLabel, b: PlacedLabel): boolean {
 }
 
 describe("layoutNumberLine properties (Number_Line layout)", () => {
+  // Feature: 21-last-walk, Property 1: Scale_Labels never crowd each other
   it("Property 1: Scale_Labels never crowd each other (R8.2, R8.3)", () => {
     // Validates: Requirements 8.2, 8.3
     fc.assert(
@@ -104,6 +105,7 @@ describe("layoutNumberLine properties (Number_Line layout)", () => {
     );
   });
 
+  // Feature: 21-last-walk, Property 2: Every Scale_Label sits over its own tick, inside the line
   it("Property 2: every Scale_Label sits over its own tick, inside the line (R8.2, R8.3)", () => {
     // Validates: Requirements 8.2, 8.3
     fc.assert(
@@ -130,6 +132,7 @@ describe("layoutNumberLine properties (Number_Line layout)", () => {
     );
   });
 
+  // Feature: 21-last-walk, Property 3: The reader's label never pushes Then or At opening down
   it("Property 3: the reader's label never pushes Then or At opening down (R8.4)", () => {
     // Validates: Requirement 8.4
     fc.assert(
@@ -160,6 +163,7 @@ describe("layoutNumberLine properties (Number_Line layout)", () => {
     );
   });
 
+  // Feature: 21-last-walk, Property 4: The Number_Line reserves no empty row
   it("Property 4: the Number_Line reserves no empty row (R8.5)", () => {
     // Validates: Requirement 8.5
     fc.assert(
@@ -182,6 +186,7 @@ describe("layoutNumberLine properties (Number_Line layout)", () => {
     );
   });
 
+  // Feature: 21-last-walk, Property 5: Up and down are laid out alike
   it("Property 5: up and down are laid out alike (R8.8)", () => {
     // Validates: Requirement 8.8
     fc.assert(

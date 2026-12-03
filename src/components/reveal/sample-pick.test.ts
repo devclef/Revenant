@@ -43,6 +43,7 @@ const QUESTIONS: PickQuestion[] = [
   },
 ];
 
+// Feature: 10-own-questions, Property 16: The Sample_Pick always picks a stored candidate
 describe("pickSamples", () => {
   it("picks one candidate for each number question that has candidates", () => {
     const picked = pickSamples(CANDIDATES, QUESTIONS, 12345);

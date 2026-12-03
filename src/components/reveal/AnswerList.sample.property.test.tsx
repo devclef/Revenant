@@ -1,4 +1,4 @@
-// Feature: 10-own-questions, task 10 (issue #306): Property 17 (extended) for
+// Feature: 10-own-questions, Property 17: The Sample_Label marks only Kept_Samples
 // the Answer_List.
 //
 // For any Answer_List items, the rendered list shows the Sample_Label
@@ -33,6 +33,7 @@ function render(items: readonly AnswerListItem[]): string {
 // a stray middot elsewhere cannot inflate the count.
 const SAMPLE_CORE = REVEAL_COPY.sampleLabel.replace(/^[^A-Za-z]+/, "");
 
+// Feature: 10-own-questions, Property 17: The Sample_Label marks only Kept_Samples
 describe("Property 17: the Sample_Label marks only Kept_Samples in the Answer_List", () => {
   it("shows 'sample answer' exactly once per sample:true number answer, and nowhere else", () => {
     fc.assert(

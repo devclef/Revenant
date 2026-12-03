@@ -11,6 +11,7 @@ import { goToLetterReady, remainingSeconds } from "./clock";
 
 const BASE_MS = 1_000_000_000_000;
 
+// Feature: 08-judge-polish, Property 19: "Go to your letter" opens exactly when the countdown ends
 describe("Property 19: Go to your letter opens exactly when the countdown ends", () => {
   it("is ready iff the corrected clock has reached opensAt", () => {
     fc.assert(

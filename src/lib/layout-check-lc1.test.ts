@@ -26,6 +26,7 @@ const SEAL_FAILING = sealAt(134);
 // Passing reading: the Seal group starts 48 px right, with its top inside the column span.
 const SEAL_PASSING = sealAt(48, 200);
 
+// Feature: 17-screen-layout-fixes, Property 1: Bug Condition - Screens render without the seven layout defects
 describe("LC1 Seal group sits near the figures column", () => {
   it("fails a 134 px gap", () => {
     const failures = lcFailures({ figures: FIGURES, sealGroup: SEAL_FAILING });

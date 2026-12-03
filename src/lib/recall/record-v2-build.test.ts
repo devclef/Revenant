@@ -14,7 +14,7 @@ import {
   PAYLOAD_TEXT_4,
 } from "./fixtures.test-data";
 
-// Feature: 10-own-questions, Property 11: Building the record keeps what was
+// Feature: 10-own-questions, Property 11: Building the record keeps what was submitted
 // submitted. Requirements C3.4, C3.8, C4.6, C5.8, C5.11, S2.4.
 //
 // The oracle below is written from the rules in the spec, not from the builder.

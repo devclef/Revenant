@@ -10,6 +10,7 @@ const textArb = (level: QrLevel): fc.Arbitrary<string> =>
     .oneof(fc.string({ maxLength: 240 }), fc.string({ unit: "grapheme", maxLength: 120 }))
     .filter((s) => new TextEncoder().encode(s).length <= byteCapacity(MAX_VERSION, level));
 
+// Feature: 06-lock-and-unlock, Property 21: The QR encoder produces a valid, self-consistent symbol
 describe("Property 21: the QR encoder produces a valid, self-consistent symbol", () => {
   it("holds for generated text at level M", () => {
     fc.assert(

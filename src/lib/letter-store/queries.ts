@@ -54,9 +54,17 @@ export interface LetterRow {
   serverSecret: Buffer;
   /** `true` for a demo (persona) letter, `false` for a real letter. */
   demo: boolean;
+  /**
+   * The letter kind: `real` for `letters`, or the `kind` column of
+   * `demo_letters` (`persona` or `live`).
+   */
+  kind: LetterKind;
   /** The database `now()`, read in the same statement as the row. */
   dbNow: Date;
 }
+
+/** The three kinds of letter a row can be. */
+export type LetterKind = "real" | "persona" | "live";
 
 /**
  * Read a letter by ID from either `letters` or `demo_letters`, together with the
@@ -84,6 +92,7 @@ export async function findLetter(id: string): Promise<LetterRow | null> {
         ${letters.opensAt}       AS opens_at,
         ${letters.serverSecret}  AS server_secret,
         false                    AS demo,
+        'real'                   AS kind,
         now()                    AS db_now
       FROM ${letters}
       WHERE ${letters.id} = ${id}
@@ -95,6 +104,7 @@ export async function findLetter(id: string): Promise<LetterRow | null> {
         ${demoLetters.opensAt}      AS opens_at,
         ${demoLetters.serverSecret} AS server_secret,
         true                        AS demo,
+        ${demoLetters.kind}         AS kind,
         now()                       AS db_now
       FROM ${demoLetters}
       WHERE ${demoLetters.id} = ${id}
@@ -119,6 +129,7 @@ export async function findLetter(id: string): Promise<LetterRow | null> {
     opensAt: toDate(row.opens_at),
     serverSecret: toBuffer(row.server_secret),
     demo: row.demo === true,
+    kind: toLetterKind(row.kind),
     dbNow: toDate(row.db_now),
   };
 }
@@ -201,6 +212,16 @@ export async function insertOpening(
  */
 function toDate(value: unknown): Date {
   return value instanceof Date ? value : new Date(value as string | number);
+}
+
+/**
+ * Check a driver-returned letter kind. Only the three known kinds pass. Any
+ * other value means the row is not one this code can read, so it fails
+ * value-free rather than guessing.
+ */
+function toLetterKind(value: unknown): LetterKind {
+  if (value === "real" || value === "persona" || value === "live") return value;
+  throw new Error("The letter could not be read.");
 }
 
 /**

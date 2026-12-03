@@ -317,6 +317,30 @@ class CheckoutBase(unittest.TestCase):
         self.assertEqual(clean, ("clean", "-fdq"))
         self.assertLess(calls.index(("checkout", "-f", "-B", "br", "origin/main")), calls.index(clean))
 
+    def test_fix_checkout_merges_current_main(self):
+        from unittest import mock
+        with mock.patch.object(d, "git") as g:
+            d.checkout_base(Path("/c"), "tok", "br", "feature", merge_main=True)
+        calls = [c.args[1:] for c in g.call_args_list]
+        self.assertIn(("merge", "--no-edit", "origin/main"), calls)
+        self.assertLess(calls.index(("clean", "-fdq")),
+                        calls.index(("merge", "--no-edit", "origin/main")))
+
+    def test_conflicting_main_merge_aborts_and_raises(self):
+        from unittest import mock
+        calls = []
+
+        def fake_git(path, *args, **kwargs):
+            calls.append(args)
+            if args[:2] == ("merge", "--no-edit"):
+                raise RuntimeError("conflict")
+            return ""
+
+        with mock.patch.object(d, "git", side_effect=fake_git):
+            with self.assertRaises(RuntimeError):
+                d.checkout_base(Path("/c"), "tok", "br", "feature", merge_main=True)
+        self.assertIn(("merge", "--abort"), calls)
+
 
 class RecGH:
     """GitHub double that records writes."""
@@ -519,7 +543,7 @@ class StartFixes(unittest.TestCase):
         prs = [pr_item(1, "status:changes-requested"), pr_item(2, "status:changes-requested")]
         n = {"c": 0}
 
-        def checkout(*a):
+        def checkout(*a, **kwargs):
             n["c"] += 1
             if n["c"] == 1:
                 raise RuntimeError("dirty")
@@ -530,6 +554,23 @@ class StartFixes(unittest.TestCase):
         self.assertTrue(stopped)
         self.assertEqual(n["c"], 1)  # the second PR was not tried in this tick
         tick.crew.start.assert_not_called()
+
+    def test_fix_run_merges_current_main(self):
+        from unittest import mock
+        gh = RecGH()
+        tick, _ = make_tick(gh)
+        issues = [issue(101, ["status:in-review", "agent:data-dev"])]
+        prs = [pr_item(1, "status:changes-requested")]
+        seen = {}
+
+        def checkout(*a, **kwargs):
+            seen.update(kwargs)
+
+        with mock.patch.object(d, "checkout_base", checkout), \
+                mock.patch.object(d, "dev_spec", lambda *a: "s"):
+            tick.start_fixes(prs, issues)
+        self.assertTrue(seen.get("merge_main"))
+        self.assertEqual(tick.crew.start.call_count, 1)
 
 
 class CIFeedback(unittest.TestCase):

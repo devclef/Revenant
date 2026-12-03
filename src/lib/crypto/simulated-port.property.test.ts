@@ -112,6 +112,7 @@ afterEach(() => {
 
 describe("Simulated_Port property tests", () => {
   // Property 11: create and get agree with HMAC-SHA256 (Requirements 10.3, 10.4, 10.6).
+  // Feature: 20-easier-sealing-and-receipts, Property 11: The Simulated_Port's create and get agree with HMAC-SHA256
   it("Property 11: create and get agree, and match HMAC-SHA256 of the salt", async () => {
     await fc.assert(
       fc.asyncProperty(saltArb, secretArb, async (salt, secret) => {
@@ -150,6 +151,7 @@ describe("Simulated_Port property tests", () => {
   });
 
   // Property 12: two Simulated_Ports never share a PRF (Requirements 10.6, 10.10).
+  // Feature: 20-easier-sealing-and-receipts, Property 12: Two Simulated_Ports never share a PRF
   it("Property 12: two ports with different secrets never give the same PRF", async () => {
     await fc.assert(
       fc.asyncProperty(
@@ -175,6 +177,7 @@ describe("Simulated_Port property tests", () => {
   });
 
   // Property 13: credentials the port did not issue are refused (Requirement 10.5).
+  // Feature: 20-easier-sealing-and-receipts, Property 13: The Simulated_Port refuses credentials it did not issue
   it("Property 13: a port refuses unissued credentials and an empty list", async () => {
     await fc.assert(
       fc.asyncProperty(idArb, saltArb, async (foreign, salt) => {

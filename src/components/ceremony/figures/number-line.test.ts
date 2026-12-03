@@ -137,6 +137,7 @@ describe("numberLineGeometry clamping and the Mark", () => {
   });
 });
 
+// Feature: 05-reveal-ceremony, Property 13: A rise and its mirror fall render the same markup (extends spec 03 Property 20)
 describe("numberLineGeometry mirror property", () => {
   // Rise: then t, now t + d. Fall: then t, now t - d. The fall's range is the
   // rise's reflected about t, and a Mark m on the rise is 2t - m on the fall.
@@ -158,6 +159,7 @@ describe("numberLineGeometry mirror property", () => {
     );
   });
 
+  // Feature: 05-reveal-ceremony, Property 12: A Mark outside the range sits at an edge that looks the same on both sides
   it("keeps Mark positions exactly on the mirror, clamped edges included", () => {
     fc.assert(
       fc.property(finiteValue, positiveDelta, mark, (t, d, m) => {

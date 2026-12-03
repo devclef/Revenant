@@ -1,4 +1,4 @@
-// Feature: 14-write-desk, Property 3 (design.md "Correctness Properties").
+// Feature: 14-write-desk, Property 3: Occasion picks never change the letter or an edited row
 //
 // Occasion picks on /demo/live never change the letter text or a row the
 // author typed. `applyOccasionQuestions` returns no text at all, so the desk
@@ -72,6 +72,7 @@ const picksArb = fc.array(fc.constantFrom(...OCCASION_IDS), {
   maxLength: 5,
 });
 
+// Feature: 14-write-desk, Property 3: Occasion picks never change the letter or an edited row
 describe("applyOccasionQuestions (Property 3, spec 14 W3.3, W3.4, W8.3)", () => {
   it("never changes a typed row, never changes the letter text, and keeps 1 to 3 rows", () => {
     fc.assert(

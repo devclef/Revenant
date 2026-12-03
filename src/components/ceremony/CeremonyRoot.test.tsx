@@ -169,8 +169,23 @@ const RECORD: RecallRecordV2 = {
   answers: [{ question_id: "q-fuel", kind: "number", value: "3.50" }],
 };
 
-function render(state: FlowState, mode: "persona" | "live" = "persona"): string {
+// `"region"` renders CeremonyRoot directly with `controls="region"`. A Live_Letter
+// (`"live"`) uses `controls="host"` (its Top_Bar holds Calm and Skip), so the
+// region's own controls are reachable only this way.
+function render(
+  state: FlowState,
+  mode: "persona" | "live" | "region" = "persona",
+): string {
   setFlowState(state);
+  if (mode === "region") {
+    const props: CeremonyRootProps = {
+      state,
+      personaName: "Maya",
+      controls: "region",
+      children: createElement("p", null, "BODY"),
+    };
+    return renderToStaticMarkup(createElement(CeremonyRoot, props));
+  }
   return renderToStaticMarkup(
     createElement(OpeningFlow, { letterId: "letter-1", personaName: "Maya", mode }),
   );
@@ -357,8 +372,8 @@ describe("CeremonyRoot live region", () => {
 
 describe("CeremonyRoot Calm control", () => {
   it.skipIf(!CEREMONY_ROOT_PRESENT)("renders a Calm control labelled from CEREMONY_COPY", () => {
-    // Live mode keeps the region's own controls; persona mode puts them in the Top_Bar.
-    const html = render({ tag: "loading" }, "live");
+    // A region with controls="region" keeps its own Calm. Live mode does not (controls="host").
+    const html = render({ tag: "loading" }, "region");
     // In full motion the control offers to turn motion off.
     expect(html).toContain(esc(CEREMONY_COPY.calmOn));
   });
@@ -402,7 +417,7 @@ describe("CeremonyRoot desk-token controls render once per state", () => {
         it(`${name}, ${mode} motion, skip ${active ? "active" : "idle"}: each control once`, () => {
           setMotionMode(mode);
           setHasActive(active);
-          const html = render(state, "live");
+          const html = render(state, "region");
           const calmLabel =
             mode === "calm" ? CEREMONY_COPY.calmOff : CEREMONY_COPY.calmOn;
           expect(countButtons(html, calmLabel)).toBe(1);
@@ -415,7 +430,7 @@ describe("CeremonyRoot desk-token controls render once per state", () => {
   it("gives both controls the desk-control class", () => {
     setMotionMode("full");
     setHasActive(true);
-    const html = render({ tag: "loading" }, "live");
+    const html = render({ tag: "loading" }, "region");
     const buttons = html.match(/<button[^>]*>[^<]*<\/button>/g) ?? [];
     const controls = buttons.filter(
       (b) =>
@@ -448,7 +463,7 @@ describe("CeremonyRoot persona mode leaves the region without its own controls (
 
 describe("CeremonyRoot controls use the desk control style (R11.2, R11.4)", () => {
   it("gives the Calm control the desk-control class from ceremony.module.css", () => {
-    const html = render({ tag: "loading" }, "live");
+    const html = render({ tag: "loading" }, "region");
     expect(html).toMatch(/<button type="button" class="[^"]+"/);
   });
 

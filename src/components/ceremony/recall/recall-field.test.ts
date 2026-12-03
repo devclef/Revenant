@@ -121,6 +121,7 @@ describe("resolvedValue", () => {
 
 // Property 30: The recall field never stores an unresolved number.
 // Validates: Requirements 7.6, 32.5, 32.6, 32.7, 32.12, 32.13
+// Feature: 08-judge-polish, Property 30: The recall field never stores an unresolved number
 describe("Property 30: the field never stores an unresolved number", () => {
   const typeArb = fc
     .oneof(

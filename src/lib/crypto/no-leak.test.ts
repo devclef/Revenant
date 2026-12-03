@@ -277,6 +277,7 @@ function expectNoLeak(args: {
 
 // ---------------------------------------------------------------------------
 
+// Feature: 06-lock-and-unlock, Property 11: Sealed bytes and logs hold no secret or plaintext
 describe("Property 11: no backup key, PRF output, content key or plaintext leaks", () => {
   let consoleCapture: Written | undefined;
   let secretCapture: Capture | undefined;

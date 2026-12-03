@@ -779,3 +779,104 @@ export function wh1Failures(reading) {
   }
   return failures;
 }
+
+// TB1 (GitHub issue #715, spec 21 Requirement 5, design A3): one Top_Bar on every route and state.
+// Each reading is one route and state at one Checked_Size:
+//   { route, state, size, topbar, wordmark, controls, motion, demoChip, demoLabels, strays }
+//   topbar, wordmark, controls: one rect { left, top, right, bottom } in CSS px, or null when not on the page.
+//   motion, demoChip: a rect or null (null means the control is not drawn on that route, which passes).
+//   demoLabels: [rect], every visible Demo label on the page. A label outside the bar fails.
+//   strays: [{ label, rect }], controls or Demo labels drawn between the bar and the page content.
+// Failures: a box of the bar, Wordmark, Controls_Group, Motion_Control or Demo_Chip outside [data-topbar];
+// a Demo label outside the bar; a stray control below the bar's bottom; and, across the readings at one
+// size, a Wordmark left edge or Controls_Group right edge that differs by more than TB1_TOLERANCE_PX.
+// Pure function of the readings. Any failure is a BLOCKER.
+export const TB1_TOLERANCE_PX = 1;
+
+/** True when rect lies inside bar, allowing TB1_TOLERANCE_PX of slack on every edge. */
+function tb1Contained(rect, bar) {
+  return (
+    rect.left >= bar.left - TB1_TOLERANCE_PX &&
+    rect.right <= bar.right + TB1_TOLERANCE_PX &&
+    rect.top >= bar.top - TB1_TOLERANCE_PX &&
+    rect.bottom <= bar.bottom + TB1_TOLERANCE_PX
+  );
+}
+
+/**
+ * TB1 failures for a set of readings. An empty array means every reading keeps its controls
+ * inside one Top_Bar, and every Wordmark and Controls_Group edge agrees within TB1_TOLERANCE_PX
+ * across the routes measured at the same size. Each failure names the route, state, size and check.
+ */
+export function tb1Failures(readings) {
+  const list = Array.isArray(readings) ? readings : [];
+  const failures = [];
+  const where = (reading) => `${reading.route}${reading.state ? ` (${reading.state})` : ""} at ${reading.size}`;
+  const fail = (reading, check, message) => {
+    failures.push({ id: "TB1", check, route: reading.route, state: reading.state ?? null, size: reading.size, message: `TB1 ${message}` });
+  };
+
+  for (const reading of list) {
+    const bar = reading?.topbar ?? null;
+    if (!isMeasuredRect(bar)) {
+      fail(reading, "topbar-missing", `no [data-topbar] measured on ${where(reading)}.`);
+      continue;
+    }
+    if (!isMeasuredRect(reading.wordmark)) {
+      fail(reading, "wordmark-missing", `no Wordmark measured on ${where(reading)}.`);
+    } else if (!tb1Contained(reading.wordmark, bar)) {
+      fail(reading, "wordmark-outside-bar", `Wordmark is outside [data-topbar] on ${where(reading)}.`);
+    }
+    if (!isMeasuredRect(reading.controls)) {
+      fail(reading, "controls-missing", `no Controls_Group measured on ${where(reading)}.`);
+    } else if (!tb1Contained(reading.controls, bar)) {
+      fail(reading, "controls-outside-bar", `Controls_Group is outside [data-topbar] on ${where(reading)}.`);
+    }
+    if (isMeasuredRect(reading.motion) && !tb1Contained(reading.motion, bar)) {
+      fail(reading, "motion-outside-bar", `Motion_Control is outside [data-topbar] on ${where(reading)}.`);
+    }
+    if (isMeasuredRect(reading.demoChip) && !tb1Contained(reading.demoChip, bar)) {
+      fail(reading, "demo-chip-outside-bar", `Demo_Chip is outside [data-topbar] on ${where(reading)}.`);
+    }
+    for (const label of Array.isArray(reading.demoLabels) ? reading.demoLabels : []) {
+      if (isMeasuredRect(label) && !tb1Contained(label, bar)) {
+        fail(reading, "demo-label-outside-bar", `a Demo label sits outside [data-topbar] on ${where(reading)}.`);
+        break;
+      }
+    }
+    for (const stray of Array.isArray(reading.strays) ? reading.strays : []) {
+      if (isMeasuredRect(stray?.rect) && stray.rect.top >= bar.bottom - TB1_TOLERANCE_PX) {
+        fail(reading, "stray-below-bar", `"${String(stray.label ?? "").trim().slice(0, 40)}" takes a row below [data-topbar] on ${where(reading)}.`);
+        break;
+      }
+    }
+  }
+
+  // Across the routes at one size, every Wordmark left edge and Controls_Group right edge must agree.
+  const sizes = [...new Set(list.map((reading) => reading?.size))];
+  for (const size of sizes) {
+    const group = list.filter((reading) => reading?.size === size);
+    const edges = [
+      { name: "Wordmark left", check: "wordmark-left", value: (r) => (isMeasuredRect(r.wordmark) ? r.wordmark.left : null) },
+      { name: "Controls_Group right", check: "controls-right", value: (r) => (isMeasuredRect(r.controls) ? r.controls.right : null) },
+    ];
+    for (const edge of edges) {
+      const measured = group.map((reading) => ({ reading, value: edge.value(reading) })).filter((item) => item.value !== null);
+      if (measured.length < 2) continue;
+      const min = Math.min(...measured.map((item) => item.value));
+      const max = Math.max(...measured.map((item) => item.value));
+      if (max - min <= TB1_TOLERANCE_PX) continue;
+      for (const { reading, value } of measured) {
+        // A reading is flagged when another reading at this size is more than the tolerance away from it.
+        if (Math.max(value - min, max - value) > TB1_TOLERANCE_PX) {
+          fail(
+            reading,
+            edge.check,
+            `${edge.name} is ${round(value)} px on ${where(reading)}; the routes at ${size} span ${round(min)} to ${round(max)} px, want within ${TB1_TOLERANCE_PX} px.`,
+          );
+        }
+      }
+    }
+  }
+  return failures;
+}

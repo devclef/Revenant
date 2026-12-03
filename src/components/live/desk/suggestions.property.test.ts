@@ -1,4 +1,4 @@
-// Feature: 14-write-desk, Property 4 (design.md "Correctness Properties").
+// Feature: 14-write-desk, Property 4: Suggestions skip existing rows and keep list order
 //
 // suggestionsFor skips every suggestion already present as a row and keeps the
 // list order: the Occasion's own suggestions first, then SHARED_SUGGESTIONS.
@@ -30,6 +30,7 @@ const rowArb = fc.oneof(
   fc.string({ maxLength: 120 }),
 );
 
+// Feature: 14-write-desk, Property 4: Suggestions skip existing rows and keep list order
 describe("suggestionsFor (Property 4, spec 14 W8.2, W8.3)", () => {
   it("never returns a suggestion that is already a row", () => {
     fc.assert(

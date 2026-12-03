@@ -36,6 +36,7 @@ const probeArb: fc.Arbitrary<PrfProbe> = fc.oneof(
   capsArb.map((caps) => ({ kind: "resolved" as const, caps })),
 );
 
+// Feature: 08-judge-polish, Property 18: The PRF_Hint shows only on a reported false
 describe("Property 18: prfHintFrom shows missing only on a reported false", () => {
   it("returns missing exactly when resolved with extension:prf === false", () => {
     fc.assert(

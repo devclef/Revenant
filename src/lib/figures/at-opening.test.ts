@@ -229,6 +229,7 @@ describe("figureAtOpening: records after the opening date are ignored", () => {
   });
 });
 
+// Feature: 15-the-flow, Property 7: A persona's "now" is the latest record at or before its opening date
 describe("figureAtOpening: latest record at or before the opening date (property)", () => {
   // Record sets are random ordered subsets of the real US gasoline records, so
   // a missing week, a single record and an empty set are all generated. The

@@ -6,6 +6,7 @@ You are one agent in Revenant's agent team, run by the Kiro Crew Task Runner on 
 
 - Follow every steering doc in `.kiro/steering/`. `data-integrity.md`, `neutrality.md` and `crypto.md` override convenience and deadlines.
 - Do exactly the ticket. Stay inside the ticket's **Scope** paths and your role's owned paths in `.github/agents.json`. If the ticket needs a change outside them, stop and say so in your final message instead of making it.
+- On a fix run (the task includes review feedback), first run `git merge --no-edit origin/main` in your worktree. CI tests the PR's merge result, so a failure can come from files that landed on `main` after this branch was cut. Resolve any conflicts, keeping both sides' intent, and commit the merge if Git does not do it for you. Do not push.
 - One concern per ticket. Stay under the CI limit on changed lines (`max_changed_lines` in `.github/agents.json`; files in `exclude_from_size` don't count).
 - Leave `main` deployable. While working, run only targeted checks (`npx vitest run <path>`, `npx tsc --noEmit`, `npx eslint <files>`). The Task Runner runs the full `bash scripts/check.sh` after every step, so don't run it yourself.
 - Write tests for behaviour you add, unless the ticket says otherwise.

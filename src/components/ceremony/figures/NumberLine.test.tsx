@@ -305,6 +305,7 @@ describe("NumberLine text alternative (spec 08 R5.8)", () => {
   });
 });
 
+// Feature: 08-judge-polish, Property 12: The Number_Line text alternative names all three points
 describe("Property 12: the text alternative and labels name the same points (R5.8, R12.3)", () => {
   it("for any answer or no answer, the labels and the text alternative match", () => {
     fc.assert(

@@ -110,6 +110,7 @@ function stripComments(source: string): string {
   return source.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, "");
 }
 
+// Feature: 05-reveal-ceremony, Property 24: Sound and vibration are off until asked, and the same both ways
 describe("sound plan depends only on the cue (equal plans, Property 24)", () => {
   it("a rise and a fall, at any distance, get the same cue and the same plan", async () => {
     const sound = await loadSound();

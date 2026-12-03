@@ -11,6 +11,7 @@ import { draftIsFresh, lockRuleHolds } from "./live-rules";
 const ms = fc.integer({ min: -2_000_000_000, max: 2_000_000_000 });
 const toDate = (n: number) => new Date(n);
 
+// Feature: 06-lock-and-unlock, Property 1: The Lock rule holds exactly when the three conditions hold
 describe("Property 1: Lock rule", () => {
   it("holds exactly when the three conditions hold", () => {
     fc.assert(
@@ -40,6 +41,7 @@ describe("Property 1: Lock rule", () => {
   });
 });
 
+// Feature: 06-lock-and-unlock, Property 2: Draft freshness is a strict age bound
 describe("Property 2: draft freshness", () => {
   it("is true iff 0 <= T - createdAt < 600000", () => {
     fc.assert(

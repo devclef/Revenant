@@ -1,4 +1,4 @@
-// Feature: 10-own-questions, task 10 (issue #306): Property 18.
+// Feature: 10-own-questions, Property 18: The Answer_List lists every answer, Author_Questions first
 //
 // For any payload with 0 to 3 text questions and 0 to 6 number questions and
 // any matching record, the Answer_List has one item per question, all text
@@ -35,6 +35,7 @@ function render(items: readonly AnswerListItem[]): string {
   return renderToStaticMarkup(createElement(AnswerList, { items }));
 }
 
+// Feature: 10-own-questions, Property 18: The Answer_List lists every answer, Author_Questions first
 describe("Property 18: the Answer_List lists every answer, Author_Questions first", () => {
   it("renders one item per question, text items before number items, in order", () => {
     fc.assert(

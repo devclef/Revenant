@@ -70,6 +70,7 @@ function build(mode: (typeof MODES)[number], questions: string[], rows: SelfRepo
   return result.payload;
 }
 
+// Feature: 11-any-letter, Property 9: Letters with no official figures seal as v1
 describe("Property 9: letters with no official figures seal as v1", () => {
   it("builds a schema-valid version 2 payload with the questions as text items, in both modes", () => {
     fc.assert(

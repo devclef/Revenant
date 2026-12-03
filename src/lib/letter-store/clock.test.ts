@@ -7,7 +7,7 @@
 //
 // R6.5: equal-to-the-millisecond counts as open, so the comparison is `>=`.
 //
-// Feature: 02-sealed-letters, Property 16: a letter is open at its own opening instant
+// Feature: 02-sealed-letters, Property 16: The server clock decides the letter and secret responses
 
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
@@ -43,7 +43,7 @@ describe("isOpenable", () => {
     expect(isOpenable(opensAt, justAfter)).toBe(true);
   });
 
-  // Feature: 02-sealed-letters, Property 16: isOpenable(t, t) === true for every t.
+  // Feature: 02-sealed-letters, Property 16: The server clock decides the letter and secret responses
   it("is reflexively true: isOpenable(t, t) === true for several t", () => {
     fc.assert(
       fc.property(

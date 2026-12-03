@@ -105,6 +105,7 @@ describe("parseFiguresResponse", () => {
 
   // Property 2: a response parses whether or not each entry carries `fallback`,
   // and the parsed value keeps exactly the fields it was given.
+  // Feature: 09-demo-polish, Property 2: Responses parse with or without `fallback`
   it("Property 2: responses parse with or without fallback", () => {
     fc.assert(
       fc.property(fc.option(fc.boolean(), { nil: undefined }), (fallback) => {

@@ -76,6 +76,7 @@ const actionArb: fc.Arbitrary<StepperAction> = fc.oneof(
   draftEventArb.map((event): StepperAction => ({ type: "DRAFT", event })),
 );
 
+// Feature: 10-own-questions, Property 5: The Write draft survives every way back
 describe("Property 5: the question rows survive every way back", () => {
   it("the rows and the self-reported rows match the oracle after every action, for both modes", () => {
     fc.assert(

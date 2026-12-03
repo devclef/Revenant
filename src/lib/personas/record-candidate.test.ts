@@ -17,6 +17,7 @@ import { recordCandidate, shownThenValue } from "./record-candidate";
 
 const TWO_DECIMALS = /^[0-9]+\.[0-9]{2}$/;
 
+// Feature: 10-own-questions, Property 23: Each question has exactly one Record_Candidate
 describe("recordCandidate (Property 23)", () => {
   it("writes the shown Then_Value with two decimals for the design's four values", () => {
     const figure = (value: string, unit: string, region: string) => ({

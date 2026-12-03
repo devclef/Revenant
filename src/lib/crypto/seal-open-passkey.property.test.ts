@@ -89,6 +89,7 @@ function factorFrom(e: Enrolment): PasskeyFactor {
 /** Which factors a letter is sealed with: passkey alone, or passkey and backup. */
 const factorChoice = fc.constantFrom("passkey" as const, "both" as const);
 
+// Feature: 06-lock-and-unlock, Property 6: Seal then open round trip
 describe("Property 6: seal then open round trips with a passkey", () => {
   it("returns the same payload for passkey alone and for both factors (100 runs)", async () => {
     await fc.assert(
@@ -126,6 +127,7 @@ describe("Property 6: seal then open round trips with a passkey", () => {
   });
 });
 
+// Feature: 06-lock-and-unlock, Property 7: Passkey header fields appear exactly with the passkey wrap
 describe("Property 7: the passkey header fields match the factor", () => {
   it("rpId, credentialId and prfSalt are stored exactly, with the wrap shape (100 runs)", async () => {
     await fc.assert(
@@ -161,6 +163,7 @@ describe("Property 7: the passkey header fields match the factor", () => {
   });
 });
 
+// Feature: 06-lock-and-unlock, Property 8: Wrong keys and changed envelopes never open
 describe("Property 8: wrong keys and changes never open the letter", () => {
   it("a PRF output with one flipped byte never opens (100 runs)", async () => {
     await fc.assert(

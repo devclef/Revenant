@@ -101,6 +101,7 @@ function normalise(markup: string): string {
 
 // --- Properties 7 to 10 ---------------------------------------------------
 
+// Feature: 05-reveal-ceremony, Property 7: The Recall_Scale only produces values the record accepts
 describe("Property 7: the Recall_Scale only produces values the record accepts", () => {
   it("every track position and zoom level gives a record-valid string", () => {
     fc.assert(
@@ -150,6 +151,7 @@ describe("Property 7: the Recall_Scale only produces values the record accepts",
   });
 });
 
+// Feature: 05-reveal-ceremony, Property 8: A Mark and the same typed text give the same record
 describe("Property 8: a Mark and the same typed text give the same record", () => {
   it("the record from a Mark's value equals the one from the typed string", () => {
     fc.assert(
@@ -164,6 +166,7 @@ describe("Property 8: a Mark and the same typed text give the same record", () =
   });
 });
 
+// Feature: 05-reveal-ceremony, Property 9: Values beyond the track sit at the ends and look the same
 describe("Property 9: values beyond the track sit at the ends and look the same", () => {
   it("values below 0.01 (including 0) normalise to the low-end markup", () => {
     const reference = normalise(render({ value: 0.001 }));
@@ -196,6 +199,7 @@ describe("Property 9: values beyond the track sit at the ends and look the same"
   });
 });
 
+// Feature: 05-reveal-ceremony, Property 10: The zoom reads nothing but the marker and the pointer
 describe("Property 10: the zoom reads nothing but the marker and the pointer", () => {
   it("the props are only id, label, unit label, value, the judge's own answer text, no-answer, onEdit, the read-only flags and the display-only rescale note (C8)", () => {
     expectTypeOf<keyof RecallScaleProps>().toEqualTypeOf<

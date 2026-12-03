@@ -25,6 +25,7 @@ function togglesArb(offered: number): fc.Arbitrary<string[]> {
   return fc.array(fc.constantFrom(...ids), { maxLength: 40 });
 }
 
+// Feature: 08-judge-polish, Property 29: The figure picker never offers more than it says
 describe("Property 29: the figure picker never offers more than it says", () => {
   it("states N = min(MAX_FIGURES, offered) and never selects more than N", () => {
     fc.assert(

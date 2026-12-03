@@ -12,6 +12,7 @@ import {
 import { checkSf1Tt1, makeReport, SF1_TT1_SIZES } from "../../tools/qa/layout-check.mjs";
 
 // SF1 (GitHub issue #587): the Seal panel fills at least 99% of its surface, with no cream strip beside it.
+// Feature: 17-screen-layout-fixes, Property 1: Bug Condition - Screens render without the seven layout defects
 describe("SF1 Seal panel fills its surface", () => {
   it("fails the main-build panel of 1040 px in a 1360 px surface", () => {
     const failures = sfFailures({ panelWidth: 1040, surfaceWidth: 1360, creamRun: 0 });

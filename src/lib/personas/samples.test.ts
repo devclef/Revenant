@@ -74,6 +74,7 @@ describe("persona Sample_Candidates file (Property 15)", () => {
   // and any stored candidate, the candidate is written with two decimals inside
   // the Unit_Range_Table range, and reads back as itself through the recall
   // parser and the Recall_Record rule.
+  // Feature: 10-own-questions, Property 15: Every stored Sample_Candidate is a valid answer
   it("Property 15: every stored candidate is a valid answer (numRuns 100)", () => {
     const withCandidates = all.filter((q) => q.candidates.length > 0);
     fc.assert(

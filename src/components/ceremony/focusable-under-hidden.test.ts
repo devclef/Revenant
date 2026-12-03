@@ -199,6 +199,7 @@ function nodeArb(depth: number): fc.Arbitrary<Node> {
   });
 }
 
+// Feature: 11-any-letter, Property 12: Focusable elements are never under aria-hidden
 describe("Property 12: focusable elements are never under aria-hidden", () => {
   it("returns exactly the focusable elements with an aria-hidden ancestor, in document order", () => {
     fc.assert(

@@ -147,6 +147,7 @@ const OFFSETS_MINUTES: number[] = [];
 for (let offset = -720; offset <= 840; offset += 15)
   OFFSETS_MINUTES.push(offset);
 
+// Feature: 18-persona-dates, Property 9: Persona dates render from the list in every timezone
 describe("Property 9: persona strings render from a changed Persona_List", () => {
   it("shows the new UTC forms and none of the committed forms at every offset", () => {
     const committed = PERSONAS.flatMap((p) => formsOf(p));

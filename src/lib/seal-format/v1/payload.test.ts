@@ -201,6 +201,7 @@ const validPayloadArb: fc.Arbitrary<PayloadV1> = fc
 
 // --- Property 1: round trip --------------------------------------------------
 
+// Feature: 02-sealed-letters, Property 1: Payload round trip
 describe("Property 1: valid payloads round-trip through canonicalize + parsePayload", () => {
   it("parsePayload(JSON.parse(canonicalize(p))) deep-equals p", () => {
     fc.assert(
@@ -577,6 +578,7 @@ const mutations: ReadonlyArray<readonly [string, Mutation]> = [
   ],
 ];
 
+// Feature: 02-sealed-letters, Property 2: Invalid payloads are rejected with a field path
 describe("Property 2: a single mutation to a valid payload is rejected with a field path", () => {
   for (const [label, mutate] of mutations) {
     it(`rejects: ${label}`, () => {

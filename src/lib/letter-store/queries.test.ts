@@ -126,6 +126,7 @@ describe("findLetter", () => {
         opens_at: opensAt,
         server_secret: serverSecret,
         demo: false,
+        kind: "real",
         db_now: dbNow,
       },
     ]);
@@ -133,6 +134,7 @@ describe("findLetter", () => {
     const row = await findLetter("AAECAwQFBgcICQoLDA0ODw");
     expect(row).not.toBeNull();
     expect(row!.demo).toBe(false);
+    expect(row!.kind).toBe("real");
     expect(row!.opensAt.getTime()).toBe(opensAt.getTime());
     // dbNow is the value the DB returned, not any client clock.
     expect(row!.dbNow.getTime()).toBe(dbNow.getTime());
@@ -148,12 +150,52 @@ describe("findLetter", () => {
         opens_at: new Date("2024-11-05T00:00:00.000Z"),
         server_secret: Buffer.alloc(32, 1),
         demo: true,
+        kind: "persona",
         db_now: new Date("2026-11-15T09:30:00.000Z"),
       },
     ]);
 
     const row = await findLetter("AAECAwQFBgcICQoLDA0ODw");
     expect(row!.demo).toBe(true);
+    expect(row!.kind).toBe("persona");
+  });
+
+  it("maps a live demo letter row to kind = live with demo = true", async () => {
+    executeSpy.mockResolvedValueOnce([
+      {
+        id: "AAECAwQFBgcICQoLDA0ODw",
+        envelope: "{}",
+        envelope_hash: "e".repeat(64),
+        opens_at: new Date("2026-11-15T09:30:30.000Z"),
+        server_secret: Buffer.alloc(32, 3),
+        demo: true,
+        kind: "live",
+        db_now: new Date("2026-11-15T09:30:00.000Z"),
+      },
+    ]);
+
+    const row = await findLetter("AAECAwQFBgcICQoLDA0ODw");
+    expect(row!.demo).toBe(true);
+    expect(row!.kind).toBe("live");
+  });
+
+  it("refuses a row with an unknown letter kind, value-free", async () => {
+    executeSpy.mockResolvedValueOnce([
+      {
+        id: "AAECAwQFBgcICQoLDA0ODw",
+        envelope: "{}",
+        envelope_hash: "f".repeat(64),
+        opens_at: new Date("2027-02-01T00:00:00.000Z"),
+        server_secret: Buffer.alloc(32, 4),
+        demo: true,
+        kind: "other",
+        db_now: new Date("2026-11-15T09:30:00.000Z"),
+      },
+    ]);
+
+    await expect(findLetter("AAECAwQFBgcICQoLDA0ODw")).rejects.toThrow(
+      "The letter could not be read.",
+    );
   });
 
   it("maps a timestamp returned as a string to a Date", async () => {
@@ -165,6 +207,7 @@ describe("findLetter", () => {
         opens_at: "2027-02-01T00:00:00.000Z",
         server_secret: Buffer.alloc(32, 2),
         demo: false,
+        kind: "real",
         db_now: "2026-11-15T09:30:00.000Z",
       },
     ]);
@@ -186,6 +229,7 @@ describe("findLetter", () => {
         opens_at: new Date("1999-01-01T00:00:00.000Z"),
         server_secret: Buffer.alloc(32, 0),
         demo: false,
+        kind: "real",
         db_now: ancient,
       },
     ]);

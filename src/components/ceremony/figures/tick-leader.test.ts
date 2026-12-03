@@ -85,6 +85,7 @@ function placeNear(input: {
   return { boxes, ticks, bottoms };
 }
 
+// Feature: 10-own-questions, Property 20: Every tick touches the axis and reaches its label
 describe("Property 20: every tick touches the axis and reaches its label", () => {
   it("puts each tick inside its own label, keeps row neighbours apart, and ends each tick at its own row", () => {
     fc.assert(

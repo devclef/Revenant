@@ -1,4 +1,4 @@
-// Feature: 07-judge-journey, Property 22: Calm starts no motion and requests no chunk
+// Feature: 07-judge-journey, Property 22: Calm starts no motion and requests no chunk (example test)
 //
 // With motion `calm`, every decorative motion plan is empty and no chunk is
 // requested. In `light`, the Soil_Canvas chunk is not requested either. Checked

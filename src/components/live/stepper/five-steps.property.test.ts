@@ -49,6 +49,7 @@ function indicatorItems(html: string): string[] {
   return html.split("<li ").slice(1);
 }
 
+// Feature: 11-any-letter, Property 10: The Live_Stepper has five steps and one current step
 describe("Property 10: the Live_Stepper has six steps and one current step", () => {
   it("lists the six steps in the spec order, with Wait from LIVE_COPY", () => {
     expect([...LIVE_STEPS]).toEqual([

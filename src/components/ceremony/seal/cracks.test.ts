@@ -90,8 +90,7 @@ describe("fixed crack geometry", () => {
   });
 });
 
-// Feature: 05-reveal-ceremony, Property 6: Cracks don't depend on where the
-// seal was pressed or whose it is.
+// Feature: 05-reveal-ceremony, Property 6: Cracks don't depend on where the seal was pressed or whose it is
 //
 // `cracksForProgress` takes only a progress value: neither the contact point
 // nor the persona key is a parameter, so the drawing cannot read either. The

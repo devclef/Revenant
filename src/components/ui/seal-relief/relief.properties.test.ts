@@ -118,6 +118,7 @@ function waxOutlinePoints(): Pt[] {
   return points;
 }
 
+// Feature: 13-the-seal, Property 1: Relief is deterministic and total
 describe("Property 1: relief is deterministic and total", () => {
   it("the same fingerprint gives deeply equal reliefs and identical strings", () => {
     fc.assert(
@@ -157,6 +158,7 @@ describe("Property 1: relief is deterministic and total", () => {
   });
 });
 
+// Feature: 13-the-seal, Property 2: A one-digit change moves a feature, on all 64 digits
 describe("Property 2: a one-digit change moves a feature, on all 64 digits", () => {
   it("any single hex digit change moves a feature, and the right feature for its position", () => {
     fc.assert(
@@ -193,6 +195,7 @@ describe("Property 2: a one-digit change moves a feature, on all 64 digits", () 
   });
 });
 
+// Feature: 13-the-seal, Property 3: Relief stays inside the wax and keeps its fixed kind
 describe("Property 3: relief stays inside the wax and keeps its fixed kind", () => {
   it("has 32 ticks, 32 dots, all fine vertices inside 43.5, no <text>, <image> or <use>", () => {
     fc.assert(
@@ -238,6 +241,7 @@ describe("Property 3: relief stays inside the wax and keeps its fixed kind", () 
   });
 });
 
+// Feature: 13-the-seal, Property 12: The Coarse_Layer keeps its fixed structure and ranges
 describe("Property 12: the Coarse_Layer keeps its fixed structure and ranges", () => {
   it("notch count, ring count, feature count, shapes, clearances and the wax edge", () => {
     const waxMin = Math.min(
@@ -312,6 +316,7 @@ describe("Property 12: the Coarse_Layer keeps its fixed structure and ranges", (
   });
 });
 
+// Feature: 13-the-seal, Property 13: The two layers read disjoint digits
 describe("Property 13: the two layers read disjoint digits", () => {
   it("changing a coarse digit leaves the fine layer unchanged, and changing a fine digit leaves the coarse layer unchanged", () => {
     fc.assert(
@@ -352,6 +357,7 @@ describe("Property 13: the two layers read disjoint digits", () => {
   });
 });
 
+// Feature: 13-the-seal, Property 14: Coarse and fine mapping is one-to-one on the fine digits
 describe("Property 14: coarse and fine mapping is one-to-one on the fine digits", () => {
   it("every fine digit has its own mark: changing position p alone moves exactly the mark for p", () => {
     const seen = new Set<number>();

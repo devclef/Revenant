@@ -50,6 +50,7 @@ const questionsArb: fc.Arbitrary<string[]> = fc.array(
   { maxLength: 3 },
 );
 
+// Feature: 06-lock-and-unlock, Property 13: Write validation matches the rules
 describe("Property 13: validateWrite matches the write rules", () => {
   it("reports each problem exactly when its rule holds, in the fixed order", () => {
     fc.assert(

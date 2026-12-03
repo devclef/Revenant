@@ -72,10 +72,21 @@ function periodOf(k: number): string {
   return new Date(Date.UTC(2000, 0, 1) + k * WEEK_MS).toISOString().slice(0, 10);
 }
 
-/** Per-test periods that no other test uses. Two adjacent weeks. */
-function freshPeriods(): string[] {
-  const k = randomInt(0, 200_000);
-  return [periodOf(k), periodOf(k + 1)];
+/**
+ * Two adjacent weeks that no row in `figures` uses yet, for any series. The
+ * table is append-only and cannot be truncated, so rows from earlier tests and
+ * earlier CI runs stay in it. A random pair is redrawn until none of its periods
+ * is taken, so a test never sees rows it did not write.
+ */
+async function freshPeriods(sql: Sql): Promise<string[]> {
+  for (;;) {
+    const k = randomInt(0, 200_000);
+    const periods = [periodOf(k), periodOf(k + 1)];
+    const [{ taken }] = await sql<{ taken: number }[]>`
+      SELECT count(*)::int AS taken FROM figures
+      WHERE period = ANY(${periods}::text[])`;
+    if (taken === 0) return periods;
+  }
 }
 
 /** A run start in UTC, to the millisecond, unique per call. */
@@ -248,7 +259,7 @@ describeDb("figures tables and the Fetch_Job Postgres store", () => {
         value: "3.541",
         unit: s.unit,
         region: s.region,
-        period: freshPeriods()[0],
+        period: (await freshPeriods(sql))[0],
         source: s.source,
         seriesId: s.seriesId,
         sourceUrl: URL_FIXTURE,
@@ -312,7 +323,7 @@ describeDb("figures tables and the Fetch_Job Postgres store", () => {
   it("adds no row for an equal value and one row for a different value", async () => {
     const s = syntheticSeries();
     const store = createPostgresFigureStore(sql);
-    const period = freshPeriods()[0];
+    const period = (await freshPeriods(sql))[0];
     const row = (value: string, retrievedAt: string): FigureRow => ({
       metricId: s.metricId,
       kind: "official",
@@ -362,7 +373,7 @@ describeDb("figures tables and the Fetch_Job Postgres store", () => {
 
   // R30.4 item: every stored row carries the eight provenance fields.
   it("stores all eight provenance fields for every series", async () => {
-    const periods = freshPeriods();
+    const periods = await freshPeriods(sql);
     const store = createPostgresFigureStore(sql);
     const { result } = await runJob(
       store,
@@ -384,7 +395,7 @@ describeDb("figures tables and the Fetch_Job Postgres store", () => {
   // R30.4 items: two runs add zero rows the second time, and a failed run in
   // between does not change that. A run with no new period exits 0.
   it("adds zero rows on a repeat run, also after a failed run", async () => {
-    const periods = freshPeriods();
+    const periods = await freshPeriods(sql);
     const store = createPostgresFigureStore(sql);
     const points = pointsFor(periods, BASE_VALUES);
     await runJob(store, adaptersFor(points, RETRIEVED.a), freshRunStart());
@@ -463,7 +474,7 @@ describeDb("figures tables and the Fetch_Job Postgres store", () => {
       timeoutMs: undefined,
     },
   ])("exits 1 for $name and stores nothing from that series", async (c) => {
-    const periods = freshPeriods();
+    const periods = await freshPeriods(sql);
     const store = createPostgresFigureStore(sql);
     const { result, lines } = await runJob(
       store,
@@ -492,7 +503,7 @@ describeDb("figures tables and the Fetch_Job Postgres store", () => {
 
   // R30.4 item: when one source fails, the other source's rows are stored.
   it("stores the other source's rows when one source fails", async () => {
-    const periods = freshPeriods();
+    const periods = await freshPeriods(sql);
     const failId = "us-diesel";
     const failSource = META.get(failId)?.source;
     const otherIds = IDS.filter((id) => META.get(id)?.source !== failSource);
@@ -519,7 +530,7 @@ describeDb("figures tables and the Fetch_Job Postgres store", () => {
   // row is unchanged. This also proves the job never updates or deletes a row:
   // every row stored before the revision is still there, identical, with its id.
   it("appends a Revision_Row for a changed value and leaves earlier rows unchanged", async () => {
-    const periods = freshPeriods();
+    const periods = await freshPeriods(sql);
     const store = createPostgresFigureStore(sql);
     await runJob(
       store,
@@ -553,7 +564,7 @@ describeDb("figures tables and the Fetch_Job Postgres store", () => {
   // R30.4 item: Last_Success_Time moves for successful runs only. A failed row
   // is recorded but does not count as a success.
   it("sets Last_Success_Time from success outcomes only", async () => {
-    const periods = freshPeriods();
+    const periods = await freshPeriods(sql);
     const store = createPostgresFigureStore(sql);
     const okAt = freshRunStart();
     const failAt = new Date(okAt.getTime() + 60_000);
@@ -592,7 +603,7 @@ describeDb("figures tables and the Fetch_Job Postgres store", () => {
   // R30.4 item: when the database is unreachable, no source is requested, the
   // job exits 1 and no row changes.
   it("requests no source and exits 1 when the database cannot be reached", async () => {
-    const periods = freshPeriods();
+    const periods = await freshPeriods(sql);
     const dead = postgres(requireUrl(), { max: 1 });
     await dead.end({ timeout: 1 });
 
@@ -621,7 +632,7 @@ describeDb("figures tables and the Fetch_Job Postgres store", () => {
   // of that series. The failure is a real one: a non-https source_url breaks the
   // figures_source_url_https CHECK inside the series' transaction.
   it("rolls back a series whose write fails, exits 1, and stores the others", async () => {
-    const periods = freshPeriods();
+    const periods = await freshPeriods(sql);
     const failId = "us-diesel";
     const store = createPostgresFigureStore(sql);
     const { result } = await runJob(

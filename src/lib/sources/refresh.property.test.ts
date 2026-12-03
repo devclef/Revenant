@@ -202,6 +202,7 @@ function hasBackfill(
   return false;
 }
 
+// Feature: 04-real-figures, Property 6: A refresh never changes what is already committed and refuses backfills
 describe("Property 6: a refresh never rewrites committed figures and refuses backfills", () => {
   it("every existing figure survives unchanged on ok:true, and any backfill forces ok:false with no figures", () => {
     fc.assert(
@@ -259,6 +260,7 @@ function serialisedOrder(text: string): [string, string][] {
   return pairs;
 }
 
+// Feature: 04-real-figures, Property 7: Serialisation is deterministic, ordered and stable
 describe("Property 7: serialiseFigureFile is deterministic, ordered and stable", () => {
   it("produces identical, catalogue-then-period-ordered bytes regardless of input order, and round-trips through parse", () => {
     fc.assert(

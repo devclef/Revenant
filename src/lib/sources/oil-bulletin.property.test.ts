@@ -1,4 +1,4 @@
-// Feature: 04-real-figures, Property 5: The Bulletin columns are found by
+// Feature: 04-real-figures, Property 5: The Bulletin columns are found by header key, wherever they are
 // header key, wherever they are
 //
 // Property 4 (Bulletin half): Gaps are reported and never filled.

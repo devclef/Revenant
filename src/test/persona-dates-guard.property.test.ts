@@ -49,6 +49,7 @@ function renderLine(items: readonly (readonly [string, DateForm | null])[]): str
     .trimEnd();
 }
 
+// Feature: 18-persona-dates, Property 12: The Date_Guard finds every current persona date and only those
 describe("Property 12: Date_Guard reports exactly the Date_Forms present", () => {
   it("reports each planted form at its line, in order, and nothing else", () => {
     fc.assert(

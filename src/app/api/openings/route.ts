@@ -36,6 +36,17 @@ import {
   invalidBody,
 } from "@/lib/letter-store/http";
 import { decodeBase64url, isLetterId } from "@/lib/seal-format";
+import {
+  LIMITED_RESPONSE,
+  OPENINGS_CLIENT_BUCKET,
+  OPENINGS_CLIENT_BYTES_BUCKET,
+  OPENINGS_LETTER_BUCKET,
+  OPENINGS_LETTER_BYTES_BUCKET,
+  OPENINGS_PERSONA_BYTES_BUCKET,
+  clientKey,
+  openingsLimiter,
+  type Bucket,
+} from "@/lib/letter-store/rate-limit";
 
 // This route writes to the database and must reflect the server clock on every
 // request: never statically cached, always run on the Node.js runtime.
@@ -80,6 +91,17 @@ const bodySchema = z.object({
  */
 export async function POST(request: Request): Promise<Response> {
   try {
+    // Client_Limit: 30 posts per 10 minutes from one Client_Key, checked before
+    // the body is read. Counted only after a successful insert (see below).
+    const now = Date.now();
+    const key = clientKey(request.headers);
+    if (
+      key !== null &&
+      !openingsLimiter.allows(OPENINGS_CLIENT_BUCKET, key, now)
+    ) {
+      return json(429, LIMITED_RESPONSE.body, LIMITED_RESPONSE.headers);
+    }
+
     // (1) Size: reject before reading or parsing anything larger than the
     // bound, using the declared Content-Length first (cheap) and the actual
     // body text length second (authoritative).
@@ -134,6 +156,29 @@ export async function POST(request: Request): Promise<Response> {
       return json(403, { opensAt: row.opensAt.toISOString() });
     }
 
+    // Budgets: the byte buckets for the client and the letter, and the record
+    // bucket for live and real letters. The cost of a byte bucket is the
+    // ciphertext byte count. Nothing is recorded yet.
+    const bytes = ciphertextBytes.length;
+    const letterBytesBucket: Bucket =
+      row.kind === "persona"
+        ? OPENINGS_PERSONA_BYTES_BUCKET
+        : OPENINGS_LETTER_BYTES_BUCKET;
+    const checked: Array<{ bucket: Bucket; key: string; units: number }> = [];
+    if (key !== null) {
+      checked.push({ bucket: OPENINGS_CLIENT_BUCKET, key, units: 1 });
+      checked.push({ bucket: OPENINGS_CLIENT_BYTES_BUCKET, key, units: bytes });
+    }
+    checked.push({ bucket: letterBytesBucket, key: row.id, units: bytes });
+    if (row.kind !== "persona") {
+      checked.push({ bucket: OPENINGS_LETTER_BUCKET, key: row.id, units: 1 });
+    }
+    for (const { bucket, key: bucketKey, units } of checked) {
+      if (!openingsLimiter.allows(bucket, bucketKey, now, units)) {
+        return json(429, LIMITED_RESPONSE.body, LIMITED_RESPONSE.headers);
+      }
+    }
+
     // (7) Append the encrypted record. `opened_at` is the database default, so
     // the recorded time is the server clock's, never the client's.
     const nonceBytes = decodeBase64url(nonce);
@@ -143,6 +188,11 @@ export async function POST(request: Request): Promise<Response> {
       ciphertext: Buffer.from(ciphertextBytes),
       nonce: Buffer.from(nonceBytes),
     });
+
+    // Count only the records that were stored: every bucket checked above.
+    for (const { bucket, key: bucketKey, units } of checked) {
+      openingsLimiter.record(bucket, bucketKey, now, units);
+    }
 
     return json(201, {
       openingId,

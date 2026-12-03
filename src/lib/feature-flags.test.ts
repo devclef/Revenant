@@ -23,6 +23,7 @@ describe("realSealingOn", () => {
   });
 
   // Property 27: real sealing is off unless the setting is exactly "on".
+  // Feature: 08-judge-polish, Property 27: Real sealing is off unless the setting is exactly on
   it("is on only when the trimmed setting is exactly \"on\" (Property 27)", () => {
     fc.assert(
       fc.property(fc.string(), (value) => {

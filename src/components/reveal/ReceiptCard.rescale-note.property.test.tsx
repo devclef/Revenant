@@ -1,4 +1,4 @@
-// Feature: 09 figure card, Property 7: One rescale note per card
+// Feature: 16-remember-first, Property 7: One rescale note per card
 //
 // For any Receipt_Card branch (figure, Number_Line-free message card, and the
 // Single_Figure_View), the rescale note is printed exactly once when the card

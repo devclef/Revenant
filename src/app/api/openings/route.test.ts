@@ -49,6 +49,7 @@ vi.mock("@/lib/letter-store/queries", () => ({
 }));
 
 import { POST } from "./route";
+import { resetOpeningsLimitsForTests } from "@/lib/letter-store/rate-limit";
 
 // A canonical 22-char letter ID (16 bytes, base64url, final char in [AQgw]).
 const VALID_ID = "AAECAwQFBgcICQoLDA0ODw";
@@ -93,6 +94,7 @@ function openableRow(overrides: Partial<LetterRow> = {}): LetterRow {
     opensAt: new Date("2024-11-05T00:00:00.000Z"),
     serverSecret: Buffer.alloc(32, 7),
     demo: false,
+    kind: "real",
     dbNow: new Date("2026-11-15T09:30:00.000Z"),
     ...overrides,
   };
@@ -125,6 +127,7 @@ async function bodyOf(res: Response): Promise<unknown> {
 beforeEach(() => {
   findLetterSpy.mockReset();
   insertOpeningSpy.mockReset();
+  resetOpeningsLimitsForTests();
 });
 
 describe("POST /api/openings — 201 on success", () => {
@@ -452,7 +455,7 @@ const nonLetterId = fc
   .string()
   .filter((s) => !/^[A-Za-z0-9_-]{21}[AQgw]$/.test(s));
 
-// Feature: 02-sealed-letters, Property 16: the server clock alone decides
+// Feature: 02-sealed-letters, Property 16: The server clock decides the letter and secret responses
 // whether an opening is recorded; a client-supplied time is irrelevant, and
 // insertOpening runs only when dbNow>=opensAt.
 describe("Property 16 — the server clock decides POST /api/openings", () => {
@@ -466,6 +469,7 @@ describe("Property 16 — the server clock decides POST /api/openings", () => {
         async (opensMs, nowMs, demo, headerDate) => {
           findLetterSpy.mockReset();
           insertOpeningSpy.mockReset();
+          resetOpeningsLimitsForTests();
           const opensAt = new Date(opensMs);
           const dbNow = new Date(nowMs);
           findLetterSpy.mockResolvedValueOnce(
@@ -501,7 +505,7 @@ describe("Property 16 — the server clock decides POST /api/openings", () => {
   });
 });
 
-// Feature: 02-sealed-letters, Property 17: malformed and unknown IDs are
+// Feature: 02-sealed-letters, Property 17: 404s are indistinguishable
 // indistinguishable — byte-identical 404 body and headers — and nothing is ever
 // stored.
 describe("Property 17 — 404s are indistinguishable on POST /api/openings", () => {
@@ -534,7 +538,7 @@ describe("Property 17 — 404s are indistinguishable on POST /api/openings", () 
   });
 });
 
-// Feature: 02-sealed-letters, Property 18: an invalid opening body is a 400
+// Feature: 02-sealed-letters, Property 18: Invalid opening bodies are rejected without echo
 // naming only the failing field, and the submitted value (a random marker)
 // never appears in the response. The letter is never looked up and nothing is
 // stored.
@@ -589,5 +593,103 @@ describe("Property 18 — invalid opening bodies name the field and never echo i
       ),
       { numRuns: 100 },
     );
+  });
+});
+
+// Budgets (spec 21, Part B; requirements 11.1 to 11.3). Each test resets the
+// openings limiter in beforeEach, so counts never leak between tests.
+describe("openings budgets", () => {
+  /** Headers that give the request its own Client_Key. */
+  function fromClient(n: number): Record<string, string> {
+    return { "X-Forwarded-For": `203.0.113.${n}` };
+  }
+
+  it("limits the 31st post in 10 minutes from one key and inserts nothing for it", async () => {
+    findLetterSpy.mockResolvedValue(openableRow({ kind: "persona" }));
+    insertOpeningSpy.mockResolvedValue(insertResult());
+    const headers = { "X-Forwarded-For": "198.51.100.7" };
+
+    for (let i = 0; i < 30; i++) {
+      const res = await POST(postJson(validBody(), headers));
+      expect(res.status).toBe(201);
+    }
+    insertOpeningSpy.mockClear();
+
+    const limited = await POST(postJson(validBody(), headers));
+    expect(limited.status).toBe(429);
+    expect(await bodyOf(limited)).toEqual({ error: "busy" });
+    expect(limited.headers.get("Retry-After")).toBe("600");
+    expect(insertOpeningSpy).not.toHaveBeenCalled();
+  });
+
+  it("limits the 11th record in an hour for one live letter", async () => {
+    findLetterSpy.mockResolvedValue(openableRow({ kind: "live" }));
+    insertOpeningSpy.mockResolvedValue(insertResult());
+
+    // Ten posts from ten different clients, so only the per-letter budget counts.
+    for (let i = 0; i < 10; i++) {
+      const res = await POST(postJson(validBody(), fromClient(10 + i)));
+      expect(res.status).toBe(201);
+    }
+    insertOpeningSpy.mockClear();
+
+    const limited = await POST(postJson(validBody(), fromClient(50)));
+    expect(limited.status).toBe(429);
+    expect(await bodyOf(limited)).toEqual({ error: "busy" });
+    expect(insertOpeningSpy).not.toHaveBeenCalled();
+  });
+
+  it("limits a persona letter once 8 MiB of ciphertext is recorded in 24 hours", async () => {
+    findLetterSpy.mockResolvedValue(openableRow({ kind: "persona" }));
+    insertOpeningSpy.mockResolvedValue(insertResult());
+    // 65,536 bytes per post. 128 posts make exactly 8 MiB.
+    const full = encodeBase64url(new Uint8Array(65_536).fill(1));
+
+    for (let i = 0; i < 128; i++) {
+      const res = await POST(
+        postJson(validBody({ ciphertext: full }), fromClient(i)),
+      );
+      expect(res.status).toBe(201);
+    }
+    insertOpeningSpy.mockClear();
+
+    const limited = await POST(
+      postJson(validBody({ ciphertext: full }), fromClient(200)),
+    );
+    expect(limited.status).toBe(429);
+    expect(await bodyOf(limited)).toEqual({ error: "busy" });
+    expect(insertOpeningSpy).not.toHaveBeenCalled();
+  });
+
+  it("does not count 404, 403 or 413 responses against any budget", async () => {
+    const headers = { "X-Forwarded-For": "198.51.100.9" };
+
+    // 40 unknown letters, 40 sealed letters and 40 oversized bodies. Together
+    // they exceed the 30-per-10-minutes client limit, so any one of them
+    // counted would limit the successful posts below.
+    findLetterSpy.mockResolvedValue(null);
+    for (let i = 0; i < 40; i++) {
+      expect((await POST(postJson(validBody(), headers))).status).toBe(404);
+    }
+
+    findLetterSpy.mockResolvedValue(sealedRow({ kind: "persona" }));
+    for (let i = 0; i < 40; i++) {
+      expect((await POST(postJson(validBody(), headers))).status).toBe(403);
+    }
+
+    for (let i = 0; i < 40; i++) {
+      const res = await POST(postJson("x".repeat(100_001), headers));
+      expect(res.status).toBe(413);
+    }
+
+    // The 30 successful posts that follow are all accepted.
+    findLetterSpy.mockResolvedValue(openableRow({ kind: "persona" }));
+    insertOpeningSpy.mockResolvedValue(insertResult());
+    for (let i = 0; i < 30; i++) {
+      expect((await POST(postJson(validBody(), headers))).status).toBe(201);
+    }
+
+    // Only those 30 counted, so the 31st is the first limited one.
+    expect((await POST(postJson(validBody(), headers))).status).toBe(429);
   });
 });

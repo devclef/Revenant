@@ -1,4 +1,4 @@
-// Feature: 14-write-desk, Property 5 (design.md "Correctness Properties").
+// Feature: 14-write-desk, Property 5: The letter field height stays between its floor and its cap
 //
 // The Write step's letter field height stays between its floor (296 px) and
 // the phone cap for the visual viewport. Inside those bounds it is the content
@@ -28,6 +28,7 @@ const viewportArb = fc.double({
   noDefaultInfinity: true,
 });
 
+// Feature: 14-write-desk, Property 5: The letter field height stays between its floor and its cap
 describe("deskLetterHeightPx (Property 5, spec 14 W5.3)", () => {
   it("is at least the floor and at most max(floor, phone cap), and equals the content between them", () => {
     fc.assert(

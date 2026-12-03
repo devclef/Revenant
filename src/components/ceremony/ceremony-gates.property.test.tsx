@@ -193,12 +193,24 @@ vi.mock("./skip", () => ({
 
 // Imported after the mocks (vi.mock is hoisted).
 import { OpeningFlow } from "../reveal/OpeningFlow";
+import { CeremonyRoot, type CeremonyRootProps } from "./CeremonyRoot";
 
+// `"region"` renders CeremonyRoot with `controls="region"`, the only way the
+// region's own Calm and Skip render. A Live_Letter uses `controls="host"`.
 function render(
   state: FlowState,
-  mode: "persona" | "live" = "persona",
+  mode: "persona" | "live" | "region" = "persona",
 ): string {
   currentState = state;
+  if (mode === "region") {
+    const props: CeremonyRootProps = {
+      state,
+      personaName: "Maya",
+      controls: "region",
+      children: null,
+    };
+    return renderToStaticMarkup(createElement(CeremonyRoot, props));
+  }
   return renderToStaticMarkup(
     createElement(OpeningFlow, { letterId: "letter-1", personaName: "Maya", mode }),
   );
@@ -234,6 +246,7 @@ function ceremonySources(): Array<{ path: string; text: string }> {
 
 // --- Property 19 -------------------------------------------------------------
 
+// Feature: 05-reveal-ceremony, Property 19: Every gesture has a plain control
 describe("Property 19: every gesture has a plain control (R11.1, R11.4)", () => {
   it("gives every pointer-gesture file a key handler or a button in the same file", () => {
     const sources = ceremonySources();
@@ -301,6 +314,7 @@ describe("Property 19: every gesture has a plain control (R11.1, R11.4)", () => 
   });
 });
 
+// Feature: 05-reveal-ceremony, Property 19: Every gesture has a plain control
 describe("Property 19: every running sequence has a visible Skip (R6.3)", () => {
   it("shows exactly one Skip while a sequence runs and none while none does", () => {
     fc.assert(
@@ -311,9 +325,10 @@ describe("Property 19: every running sequence has a visible Skip (R6.3)", () => 
         (state, mode, running) => {
           currentMode = mode;
           sequenceRunning = running;
-          // Live mode keeps Skip inside the region; persona mode moves it to the
-          // Top_Bar (spec 07, R8.3), which this file does not render.
-          const html = render(state, "live");
+          // The region keeps Skip inside itself with controls="region". Live mode
+          // (controls="host") and persona mode move Skip to the Top_Bar (spec 07,
+          // R8.3), which this file does not render.
+          const html = render(state, "region");
           expect(
             countButtons(html, CEREMONY_COPY.skip),
             `${state.tag} in ${mode} with ${running ? "a" : "no"} running sequence`,
@@ -343,6 +358,7 @@ describe("Property 19: every running sequence has a visible Skip (R6.3)", () => 
 
 // --- Property 20 -------------------------------------------------------------
 
+// Feature: 05-reveal-ceremony, Property 20: Calm_Mode starts no animation
 describe("Property 20: Calm_Mode starts no animation (R11.2, R11.3)", () => {
   it("plans an empty Seal_Break in calm, and four steps in full motion", () => {
     expect(planSealBreak({ calm: true }).steps).toHaveLength(0);
@@ -425,6 +441,7 @@ function renderWithStubs(
   }
 }
 
+// Feature: 05-reveal-ceremony, Property 21: The same render on the server and the client
 describe("Property 21: the same render on the server and the client (R17.3, R8.4)", () => {
   beforeEach(() => {
     vi.stubGlobal(

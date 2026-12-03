@@ -24,6 +24,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+// Feature: 07-judge-journey, Property 11: The Soil_Canvas draws the same thing from the seed (fast-check)
 describe("buildSoilModel", () => {
   it("gives the same model for the same geometry", () => {
     fc.assert(

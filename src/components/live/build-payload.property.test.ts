@@ -98,6 +98,7 @@ function oracleThen(
   return best;
 }
 
+// Feature: 06-lock-and-unlock, Property 12: The payload builder copies the then figures and nothing else
 describe("Property 12: buildLivePayload copies the then figures and nothing else", () => {
   it("builds a valid payload, or names the first series with no then figure", () => {
     fc.assert(

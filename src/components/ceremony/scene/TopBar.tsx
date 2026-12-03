@@ -23,6 +23,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type RefObject } from "react";
+import { useDemoChipOn } from "./DemoChipContext";
 
 import { CEREMONY_COPY } from "../copy";
 import { PHONE_BELOW_PX } from "../constants";
@@ -147,6 +148,9 @@ export function TopBar({
   const { mode, setCalm } = useMotion();
   const { hasActive, skipAll } = useSequence();
   const compact = useCompact();
+  // A child of the Scene can turn the chip on (a live demo letter's flow).
+  const demoFromFlow = useDemoChipOn();
+  const showChip = demo || demoFromFlow;
   const headerRef = useRef<HTMLElement>(null);
   useTopBarClear(headerRef);
 
@@ -173,7 +177,7 @@ export function TopBar({
             {SCENE_COPY.wordmark}
           </Link>
         </p>
-        {demo ? (
+        {showChip ? (
           <span className={styles.chip} data-topbar-slot="chip">
             {SCENE_COPY.demoChip}
           </span>

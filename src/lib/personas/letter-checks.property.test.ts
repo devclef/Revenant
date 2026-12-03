@@ -87,6 +87,7 @@ const KEY = "us-maya";
 
 // --- The clean baseline passes -----------------------------------------------
 
+// Feature: 03-persona-demo, Property 14: Letter text checks catch digits, currency and political terms
 describe("Property 14: checkLetterText passes clean text", () => {
   it("accepts clean generated text within 1-5,000 code points", () => {
     fc.assert(
@@ -141,6 +142,7 @@ function mismatch(found: readonly string[], prices: readonly string[]): string {
   return `persona "${KEY}": letter_text: price lines ${JSON.stringify(found)} do not match expected ${JSON.stringify(prices)}`;
 }
 
+// Feature: 10-own-questions, Property 21: A persona letter holds exactly its prices
 describe("Property 21: a letter holds exactly its prices", () => {
   it("passes when each expected price appears once as a phrase", () => {
     fc.assert(

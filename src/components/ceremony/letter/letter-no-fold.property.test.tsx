@@ -55,6 +55,7 @@ const propsArb = fc.record({
   collapsible: fc.boolean(),
 });
 
+// Feature: 20-easier-sealing-and-receipts, Property 6: The letter components never fold
 describe("Property 6: the letter is never folded", () => {
   it("renders no disclosure for any props", () => {
     fc.assert(

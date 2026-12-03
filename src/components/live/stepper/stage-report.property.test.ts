@@ -48,6 +48,7 @@ const actionArb: fc.Arbitrary<StepperAction> = fc.oneof(
   stageArb.map((stage): StepperAction => ({ type: "STAGE", stage })),
 );
 
+// Feature: 12-submission-polish, Property 2: Reported Stages never move the step back
 describe("Property 2: reported Stages never move the step back", () => {
   it("never lowers the step index on a STAGE action", () => {
     fc.assert(
