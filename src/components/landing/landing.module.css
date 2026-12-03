@@ -285,34 +285,14 @@
    the Soil strip. At 1280 x 800 the secondary button then ends at y 580, and the
    strip starts at y 592 (the seal-your-own text sat on the strip before). */
 @media (min-width: 900px) {
-  /* Two columns: the text (eyebrow, headline, sentence, calls to action) on
-     the left, the envelope column on the right. The text column takes the
-     room the Ghost does not need, so "Memory drifts with time." stays on one
-     line at 1280 and 1440 px. */
   .hero {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
-    column-gap: 2rem;
-    align-items: center;
-    max-width: 72rem;
     padding-top: 0;
   }
 
-  .hero > * {
-    grid-column: 1;
-  }
-
-  .hero > [data-block="seal"] {
-    grid-column: 2;
-    grid-row: 1 / -1;
-  }
-
   /* The landing Ghost holds the envelope (LandingGhost.tsx), so the column
-     envelope is hidden here. Only the Ghost's seal is shown. */
-  :global(body:has([data-landing-ghost-holds])) .hero {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
+     envelope is hidden here. Only the Ghost's seal is shown. The hero keeps
+     its single-column flow: the landing column is only about half the frame
+     at 900 px, so a text and envelope grid squeezed the headline. */
   :global(body:has([data-landing-ghost-holds])) .hero > [data-block="seal"] {
     display: none;
   }

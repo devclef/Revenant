@@ -70,19 +70,16 @@ describe("RitualSection renders the four ritual step names from BRAND_COPY", () 
 
 /** The text of the 900 px and wider block in landing.module.css. */
 function wideHeroBlock(): string {
-  const start = css.indexOf("  .hero {\n    display: grid;");
+  const start = css.indexOf("  .hero {\n    padding-top: 0;");
   expect(start).toBeGreaterThan(-1);
   return css.slice(start, css.indexOf("  .first {", start));
 }
 
-describe("landing hero two-column layout at 900 px and wider", () => {
-  it("lays the hero out in two columns with the envelope in column 2", () => {
+describe("landing hero flow at 900 px and wider", () => {
+  it("keeps the hero in its single-column flow, with no grid", () => {
     const block = wideHeroBlock();
-    expect(block).toMatch(/\.hero \{\s*display: grid;/);
-    expect(block).toMatch(/\.hero > \* \{\s*grid-column: 1;\s*\}/);
-    expect(block).toMatch(
-      /\.hero > \[data-block="seal"\] \{\s*grid-column: 2;\s*grid-row: 1 \/ -1;\s*\}/,
-    );
+    expect(block).not.toMatch(/display: grid/);
+    expect(block).not.toMatch(/grid-template-columns/);
   });
 
   it("hides the column envelope only when the landing Ghost holds it", () => {
