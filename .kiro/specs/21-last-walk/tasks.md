@@ -255,7 +255,7 @@ Each task is one GitHub issue and one pull request for one role, inside that rol
   - Copy evidence: none (no string changes).
   - Validation: `npx vitest run src/components/landing src/components/ceremony`, then the done check.
 
-- [ ] 10. Landing page wiring, footer spacer, LS1, HC1 and FG1 (A4)
+- [x] 10. Landing page wiring, footer spacer, LS1, HC1 and FG1 (A4)
   - Agent: `platform-dev` · Depends on: 9 · Estimated size: M, ~450 changed lines
   - Follow 'Rules for every task' in tasks.md.
   - Scope: `src/app/page.tsx`, `src/app/globals.css` (only `.site-footer::before` and the #199 rule), `src/lib/landing-backdrop.ts` (only if needed), `tools/qa/layout-check.mjs`, `tools/qa/layout-rules-17.mjs`, `tools/qa/layout-gate-baseline.json` (remove passing entries only), `src/lib/layout-check-fg1-hc1.property.test.ts` (new), `src/test/landing*.test.tsx`, `src/test/footer-layout.test.tsx`, `src/app/page.test.tsx`, `src/lib/layout-check-u8-ls1-p1.test.ts`, `src/components/landing/imports.test.ts` (only removing task 9's temporary exemption).
@@ -266,18 +266,18 @@ Each task is one GitHub issue and one pull request for one role, inside that rol
     2. The footer spacer becomes 2 rem; the #199 case (persona and live flows at 360×640) keeps the footer below all content.
     3. Make LS1 a blocker at 1280×800 and 1440×900, and make its reader (and HC1's) pick the visible `[data-landing-seal]`, not the first in the document. Add HC1 and FG1 (FG1 on every route at 1440×900, 1280×800 and 390×844, and the #199 no-overlap check at 360×640).
   - Acceptance:
-    - [ ] 10.1 Page wiring and the footer spacer
+    - [x] 10.1 Page wiring and the footer spacer
       - `page.test.tsx` and `src/test/landing*.test.tsx`: one ghost pit, the `LandingGhost` and column seals marked so CSS shows one, `data-landing-ghost-holds` present, the noscript rule present. `footer-layout.test.tsx` pins the 2 rem spacer.
       - R9.15 in `src/test/landing.test.tsx` and `src/test/landing-ghost.test.tsx`: "holds no Envelope" changes to the pit holding the `HeroEnvelope` (and still not the Accent link); the one-pit test and the import-graph test (no `eyes.ts`, no `PersonaGhost.tsx` reached from `src/app/page.tsx`) stay as they are.
       - _Requirements: 6.1, 6.4, 6.5_
-    - [ ] 10.2 LS1, HC1 and FG1
+    - [x] 10.2 LS1, HC1 and FG1
       - Failing fixtures: the 1440×900 boxes of `design.md` A4 (seal 740..907, ghost 812..1262 × 115..655 holding nothing, headline to x 860, Footer_Gap 238 px). Passing fixtures: this build's readings. LG1 unchanged.
       - _Requirements: 2.2, 6.6_
-    - [ ] 10.3 Write property test for FG1 and HC1
+    - [x] 10.3 Write property test for FG1 and HC1
       - File: `src/lib/layout-check-fg1-hc1.property.test.ts`.
       - **Property 10: FG1 and HC1 follow their thresholds**
       - **Validates: Requirements 6.2, 6.5, 6.6**
-    - [ ] 10.4 The rows pass on this build, with JavaScript on and off
+    - [x] 10.4 The rows pass on this build, with JavaScript on and off
       - Run the Layout_Check with `--stages landing,demo,persona,live,letter-page` at the four Checked_Sizes and list LS1, HC1, FG1, LG1, R5.4 and H1.6; take one JavaScript-off screenshot of `/` at 1440×900 and describe it in a commit message body.
       - _Requirements: 2.3, 6.2, 6.4, 6.6_
   - Validation: `npx vitest run src/lib src/test src/app`, `LAYOUT_CHECK=1 bash scripts/check.sh`.
