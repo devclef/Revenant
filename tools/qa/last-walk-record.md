@@ -55,7 +55,7 @@ The script does not pace requests, so the walk was sequenced by hand. Client_Lim
 ## Blocker count
 
 - Total: 14 Blocker entries. The count is not zero, so the walk is not clear.
-- Journey_Check: 12 entries (Blockers 1 to 12). Blockers 1 to 4 come from the J6 phone checks, 5 and 6 from the J9 seal step, 7 and 8 from the J11 and J12 reduced-motion runs, 9 from J13, and 10 to 12 from the J14 walks.
+- Journey_Check: 12 entries (Blockers 1 to 12). Blockers 1 to 4 come from the J6 phone checks, 5 and 6 from the J9 seal step, 7 and 8 from the J11 and J12 reduced-motion runs, 9 from J13, and 10 to 12 from the J14 walks. The six J14 walks (three personas at two sizes) map to these three entries: 10 covers us-maya and eu-tomas at 1440x900, 11 covers the same two personas at 390x844, and 12 covers us-priya at both sizes. The reduced-motion J14 pass failed the same six walks, so it adds no new entries.
 - Layout_Check: 2 entries (Blockers 13 and 14). Blocker 13 holds 191 BLOCKER lines and Blocker 14 holds 1, grouped by check ID.
 - Items marked "main?" were not compared with main's baseline in this run, so this record does not say whether they are new.
 
