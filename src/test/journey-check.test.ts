@@ -152,6 +152,6 @@ describe("journey-check J11 and J12 (spec 21 task 13): walk wiring", () => {
     const code = withoutCode();
     expect(code).toContain("for (const variant of LAST_WALK_VARIANTS)");
     expect(code).toContain("checkLastWalk(browser, ctx, variant)");
-    expect(code).toMatch(/\["J2", "J3", "J5", "J6", "J7", "J8", "J9", "J11", "J12"\]/);
+    expect(code).toMatch(/\["J2", "J3", "J5", "J6", "J7", "J8", "J9", "J11", "J12", "J13", "J14"\]/);
   });
 });

@@ -39,6 +39,12 @@
 //                       letter link in a fresh context with the backup key, answer the Remember questions and
 //                       reach the receipts. Writes demo letters to production. Never prints the key.
 //   J12 last-walk       The same walk with "Seal with a backup key instead". Runs only with --require J12.
+//   J13 seal-real       /seal at 1440x900: the Write step, then "Seal with a backup key instead",
+//                       then the Keep step (data-live-step="sealed") with the Letter_Card link.
+//                       Seals one real letter on production. Runs only with --require J13.
+//   J14 readme-walk     The README "Quick walk-through for judges" as written, for us-maya, eu-tomas
+//                       and us-priya at 1440x900 and 390x844, with a screenshot after each step.
+//                       Stores one Opening_Record per walk. Runs only with --require J14.
 //   Q1.2 landing-seal   GET / on production answers 200 and its raw server-rendered
 //                       HTML contains [data-landing-seal] (spec 13 Q1.2, issue #438).
 //                       Fetch only; no browser and no JavaScript.
@@ -62,21 +68,26 @@
 //   --url <origin>      Required. Production origin.
 //   --chromium <path>   Browser binary. Default $CHROMIUM_PATH, then /usr/bin/chromium.
 //   --require <ids>     Checks to run. Default all: J1 to J11 and Q1.2. On-demand checks
-//                       (J12) run only when named here.
+//                       (J12, J13, J14) run only when named here.
+//   JOURNEY_SHOT_DIR    Where J13 and J14 save screenshots. Default: a folder under the OS temp
+//                       directory, outside the repository.
 //   --reveal            Run J2 whatever the hour (the workflow sets it on manual runs
 //                       through GITHUB_EVENT_NAME=workflow_dispatch).
 //   --no-issue          Print results only; do not touch GitHub.
 // Exit: 0 every check passed, 1 a check failed or the GitHub step failed,
 // 2 the check could not start.
 
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { runFontCheck, runPhoneChecks } from "./layout-check.mjs";
 
 export const ALL_CHECKS = ["J1", "J2", "J3", "J4", "J5", "J6", "J7", "J8", "J9", "J10", "J11", "Q1.2"];
 // Checks that never run by default. They run only when named in --require.
-export const ON_DEMAND_CHECKS = ["J12"];
+// J13 and J14 write to production (a real letter, and one Opening_Record per persona walk).
+export const ON_DEMAND_CHECKS = ["J12", "J13", "J14"];
 export const LANDING_SEAL_THRESHOLD = "HTTP 200 and [data-landing-seal] in the server-rendered HTML of /";
 export const PERSONAS_PATH = new URL("../../content/personas/personas.json", import.meta.url);
 export const ENVELOPE_HASH_THRESHOLD = "HTTP 200, status openable, envelopeHash equal to envelope_hash in personas.json";
@@ -727,6 +738,224 @@ async function checkQ12(ctx) {
   ctx.add(res("Q1.2", "/ server-rendered HTML", verdict.status, verdict.measured, verdict.threshold));
 }
 
+// J13 and J14 (spec 21 task 18). Both write to production, so both are on demand.
+export const REAL_LETTER = "Journey check: one short line, sealed on /seal for the last walk.";
+// A real letter must open at least three months after sealing. 100 days is safely past that.
+export const REAL_OPENS_DAYS = 100;
+export const README_WALK_SIZES = ["1440x900", "390x844"];
+// The README "Quick walk-through for judges" names these three personas. Only the two fuel
+// personas have figures, so only they reach the receipts' tamper controls (README step 3).
+export const README_WALK_PERSONAS = [
+  { key: "us-maya", figures: true },
+  { key: "eu-tomas", figures: true },
+  { key: "us-priya", figures: false },
+];
+export const README_WALK_ANSWER = "Journey check answer: a fixed line, typed in the browser.";
+const TAMPER_BUTTON = "Try to tamper with it";
+const SECOND_LAYER_BUTTON = "Also fix the fingerprint";
+const LETTER_LINK_PATH = /^\/l\/([A-Za-z0-9_-]+)$/;
+
+/** The opening date for the real letter: REAL_OPENS_DAYS after `nowMs`, as YYYY-MM-DD (UTC). */
+export function realOpensOn(nowMs = Date.now()) {
+  return new Date(nowMs + REAL_OPENS_DAYS * 86_400_000).toISOString().slice(0, 10);
+}
+
+/** The letter id from a Letter_Card link, or null when the link is not /l/<id>. */
+export function letterIdFromLink(href, origin) {
+  try {
+    const match = LETTER_LINK_PATH.exec(new URL(href, origin).pathname);
+    return match ? match[1] : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Saves one step's screenshot under ctx.shotDir and returns its file name. A failed
+ * save still returns the name, marked, so the record shows which step had no picture.
+ */
+async function stepShot(page, ctx, name) {
+  const file = `${name}.png`;
+  try {
+    mkdirSync(ctx.shotDir, { recursive: true });
+    await page.screenshot({ path: join(ctx.shotDir, file) });
+    return file;
+  } catch {
+    return `${file} (not saved)`;
+  }
+}
+
+/**
+ * J13 (spec 21 task 18): /seal at LAST_WALK_SIZE. Writes one line and one question,
+ * folds the sheet, then seals with "Seal with a backup key instead" and reaches the
+ * Keep step. The backup key is never read or printed, and the backup key card is not
+ * screenshotted, so no key reaches the screenshot folder.
+ */
+async function checkRealSeal(browser, ctx) {
+  const where = `/seal ${LAST_WALK_SIZE} then Keep`;
+  const threshold = "Seal with a backup key instead, then the Keep step (data-live-step=sealed) with a Letter_Card link: one prepare, one seal, no opening request";
+  const requests = { total: 0, letters: 0, openings: 0 };
+  const counts = () => `requests=${requests.total} letters=${requests.letters} openings=${requests.openings}`;
+  const shots = [];
+  const contexts = [];
+  let reached = "open /seal";
+  const finish = (status, measured) => ctx.add(res("J13", where, status, measured, threshold));
+
+  try {
+    const { context, page } = await newPage(browser, ctx.origin, LAST_WALK_SIZE);
+    contexts.push(context);
+    page.on("request", (req) => {
+      requests.total += 1;
+      countWalkRequest(requests, req.method(), req.url());
+    });
+    const r = await page.goto(`${ctx.origin}/seal`, { waitUntil: "load" });
+    if (!r || r.status() !== 200) throw new Error(`HTTP ${r?.status() ?? "none"}`);
+
+    reached = "write";
+    await page.locator('[data-live-step="write"]').first().waitFor({ state: "visible", timeout: LAST_WALK_LIMITS_MS.open });
+    await page.locator("#live-letter").fill(REAL_LETTER);
+    const question = page.locator("[data-question-row]").last().locator("textarea:not([data-answer-input])");
+    if ((await question.count()) > 0 && (await question.inputValue()) === "") await question.fill(LAST_WALK_QUESTION);
+    await fillEmptyAnswers(page.locator("[data-answer-input]"), LAST_WALK_ANSWER);
+    shots.push(await stepShot(page, ctx, `J13-write-${LAST_WALK_SIZE}`));
+
+    reached = "fold";
+    const fold = page.locator("[data-fold-button]").first();
+    await fold.scrollIntoViewIfNeeded();
+    const box = await fold.boundingBox();
+    if (!box) throw new Error("the Fold_Button has no size on screen");
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await sleep(1200);
+    await page.mouse.up();
+
+    reached = "press the seal";
+    await page.locator("[data-seal-step]").first().waitFor({ state: "visible", timeout: LAST_WALK_LIMITS_MS.seal });
+    const opensOn = page.locator("#real-opens-on");
+    if ((await opensOn.count()) > 0) await opensOn.fill(realOpensOn());
+    shots.push(await stepShot(page, ctx, `J13-press-the-seal-${LAST_WALK_SIZE}`));
+
+    reached = "backup fallback";
+    await page.getByRole("button", { name: FALLBACK_BUTTON, exact: true }).first().click({ timeout: LAST_WALK_LIMITS_MS.seal });
+    await page.locator('[data-live-fallback="backup"]').first().waitFor({ state: "visible", timeout: LAST_WALK_LIMITS_MS.seal });
+    reached = "save the key and seal with it";
+    await page.locator('[data-live-fallback="backup"] input[type="checkbox"]').first().check();
+    await page.getByRole("button", { name: SEAL_WITH_KEY, exact: true }).first().click();
+
+    reached = "keep step";
+    await page.locator('[data-live-step="sealed"]').first().waitFor({ state: "attached", timeout: LAST_WALK_LIMITS_MS.created });
+    await page.locator("[data-live-link]").first().waitFor({ state: "attached", timeout: LAST_WALK_LIMITS_MS.seal });
+    const linkText = ((await page.locator("[data-live-link]").first().textContent()) ?? "").trim();
+    const letterId = letterIdFromLink(linkText, ctx.origin);
+    if (!letterId) throw new Error("the Keep step shows no /l/<id> link");
+
+    // The Keep step can show the backup key, so it is not screenshotted.
+    const ok = requests.letters === WALK_LETTER_POSTS && requests.openings === 0;
+    finish(ok ? "pass" : "fail", `keep reached; letter=${letterId}; shots=${shots.join(", ")}; ${counts()}`);
+  } catch (error) {
+    const first = String(error?.message ?? error).split("\n")[0].slice(0, 160);
+    finish("fail", `stopped at "${reached}": ${first}; shots=${shots.join(", ") || "none"}; ${counts()}`);
+  } finally {
+    for (const c of contexts) await c.close().catch(() => {});
+  }
+}
+
+/**
+ * The persona walk's controls, in the order the README gives them: the recall
+ * controls, the seal break, the receipts, then the tamper controls for the figure
+ * personas. Each entry is [label, locator].
+ */
+function readmeControls(page, figures) {
+  const byName = (name) => page.getByRole("button", { name, exact: true }).first();
+  const controls = [
+    [NEXT_QUESTION, byName(NEXT_QUESTION)],
+    [RECORD, byName(RECORD)],
+    [BREAK_SEAL, byName(BREAK_SEAL)],
+    ["See the receipts", page.locator(FIGURES_HOOK).first()],
+    ["See the receipts", page.getByRole("button", { name: FIGURES_LABEL }).first()],
+  ];
+  if (figures) controls.push([TAMPER_BUTTON, byName(TAMPER_BUTTON)], [SECOND_LAYER_BUTTON, byName(SECOND_LAYER_BUTTON)]);
+  return controls;
+}
+
+/**
+ * Walks one persona as the README describes it. Each time the Ceremony reaches a new
+ * Stage it saves one screenshot, and it presses the first visible control in README
+ * order. Returns the Stages seen, the labels pressed and the screenshot names.
+ */
+async function walkReadmePersona(page, ctx, { key, figures }, size) {
+  const stages = [];
+  const pressed = [];
+  const shots = [];
+  let lastStage = null;
+  let idleAtClose = 0;
+  for (let i = 0; i < 40; i += 1) {
+    await sleep(400);
+    const stage = await stageOf(page);
+    if (stage && stage !== lastStage) {
+      // The reader reads the letter before the receipts button is pressed.
+      if (stage === "letter") await sleep(1500);
+      stages.push(stage);
+      shots.push(await stepShot(page, ctx, `J14-${key}-${size}-${String(stages.length).padStart(2, "0")}-${stage}`));
+      lastStage = stage;
+    }
+    if (stage === "recall") await fillEmptyAnswers(page.locator("textarea"), README_WALK_ANSWER);
+    let clicked = false;
+    for (const [label, locator] of readmeControls(page, figures)) {
+      if (await locator.isVisible().catch(() => false)) {
+        await locator.click({ timeout: LAST_WALK_LIMITS_MS.seal });
+        pressed.push(label);
+        clicked = true;
+        break;
+      }
+    }
+    // The tamper controls appear a moment after the close Stage, so the walk
+    // stops only after several idle polls there (about 2 s).
+    idleAtClose = !clicked && stage === "close" ? idleAtClose + 1 : 0;
+    if (idleAtClose >= 5) break;
+  }
+  return { stages, pressed, shots };
+}
+
+/**
+ * J14 (spec 21 task 18): the README "Quick walk-through for judges" for each persona in
+ * README_WALK_PERSONAS at each README_WALK_SIZES. A walk passes when it reaches the
+ * close Stage, presses both tamper controls for a figure persona, and stores exactly
+ * one opening request.
+ */
+async function checkReadmeWalk(browser, ctx) {
+  for (const persona of README_WALK_PERSONAS) {
+    for (const size of README_WALK_SIZES) {
+      const where = `/demo/personas/${persona.key} ${size}`;
+      const threshold = persona.figures
+        ? "README walk: recall, record, break the seal, see the receipts, both tamper controls, close reached, one opening request"
+        : "README walk: recall, record, break the seal, letter, close reached, one opening request";
+      const requests = { total: 0, letters: 0, openings: 0 };
+      const { context, page } = await newPage(browser, ctx.origin, size);
+      page.on("request", (req) => {
+        requests.total += 1;
+        countWalkRequest(requests, req.method(), req.url());
+      });
+      try {
+        const r = await page.goto(`${ctx.origin}/demo/personas/${persona.key}`, { waitUntil: "load" });
+        if (!r || r.status() !== 200) throw new Error(`HTTP ${r?.status() ?? "none"}`);
+        if (!(await waitForFirstStage(page))) throw new Error(`first Stage not reached (data-ceremony=${await stageOf(page)})`);
+        const walk = await walkReadmePersona(page, ctx, persona, size);
+        const reachedClose = walk.stages.includes("close");
+        const tampered = !persona.figures || (walk.pressed.includes(TAMPER_BUTTON) && walk.pressed.includes(SECOND_LAYER_BUTTON));
+        const ok = reachedClose && tampered && requests.openings === WALK_OPENING_POSTS;
+        const measured = `stages=${walk.stages.join(">") || "none"}; pressed=${walk.pressed.join(" | ") || "none"}; shots=${walk.shots.join(", ") || "none"}; requests=${requests.total} openings=${requests.openings}`;
+        ctx.add(res("J14", where, ok ? "pass" : "fail", measured, threshold));
+      } catch (error) {
+        const first = String(error?.message ?? error).split("\n")[0].slice(0, 160);
+        ctx.add(res("J14", where, "fail", `walk error: ${first}; requests=${requests.total} openings=${requests.openings}`, threshold));
+      } finally {
+        await context.close();
+      }
+    }
+  }
+}
+
 export async function main(argv = process.argv.slice(2), env = process.env) {
   let opts;
   try {
@@ -742,6 +971,7 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
   const results = [];
   const ctx = {
     origin: new URL(opts.url).origin,
+    shotDir: env.JOURNEY_SHOT_DIR || join(tmpdir(), "revenant-journey-check"),
     wants: (id) => wanted.has(id),
     add: (r) => {
       results.push(r);
@@ -755,7 +985,7 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
   if (wanted.has("J10")) await checkJ10(ctx);
   if (wanted.has("Q1.2")) await checkQ12(ctx);
 
-  const browserChecks = ["J2", "J3", "J5", "J6", "J7", "J8", "J9", "J11", "J12"].some((id) => wanted.has(id));
+  const browserChecks = ["J2", "J3", "J5", "J6", "J7", "J8", "J9", "J11", "J12", "J13", "J14"].some((id) => wanted.has(id));
   if (browserChecks) {
     const executablePath = opts.chromium ?? env.CHROMIUM_PATH ?? (existsSync("/usr/bin/chromium") ? "/usr/bin/chromium" : undefined);
     let chromium;
@@ -845,6 +1075,8 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
       for (const variant of LAST_WALK_VARIANTS) {
         if (wanted.has(variant.id)) await checkLastWalk(browser, ctx, variant);
       }
+      if (wanted.has("J13")) await checkRealSeal(browser, ctx);
+      if (wanted.has("J14")) await checkReadmeWalk(browser, ctx);
     } finally {
       await browser.close();
     }
