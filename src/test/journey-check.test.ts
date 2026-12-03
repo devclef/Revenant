@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { ALL_CHECKS, evaluateLiveStep } from "../../tools/qa/journey-check.mjs";
+import { ALL_CHECKS, evaluateLiveStep, parseArgs } from "../../tools/qa/journey-check.mjs";
 
 /**
  * Regression guard for tools/qa/journey-check.mjs (issue #401). The persona
@@ -112,6 +112,26 @@ describe("journey-check J9 (spec 12 Q1.8): evaluateLiveStep", () => {
   });
 });
 
+describe("journey-check check list and flags (J13, J14, --reduced-motion, --no-js-shot)", () => {
+  const URL_ARG = ["--url", "https://revenant.devclef.se"];
+
+  it("the default list runs J11 and leaves out the on-demand J13 and J14 writes", () => {
+    expect(ALL_CHECKS).toContain("J11");
+    expect(ALL_CHECKS).not.toContain("J13");
+    expect(ALL_CHECKS).not.toContain("J14");
+  });
+
+  it("the flags default to off and are read by parseArgs", () => {
+    const opts = parseArgs(URL_ARG);
+    expect(opts.reducedMotion).toBe(false);
+    expect(opts.noJsShot).toBe(false);
+    expect(parseArgs([...URL_ARG, "--reduced-motion", "--no-js-shot"])).toMatchObject({
+      reducedMotion: true,
+      noJsShot: true,
+    });
+  });
+});
+
 describe("journey-check J11 and J12 (spec 21 task 13): walk wiring", () => {
   const body = () => functionBody("checkLastWalk");
   const withoutCode = () => source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/.*$/gm, "$1");
@@ -152,6 +172,6 @@ describe("journey-check J11 and J12 (spec 21 task 13): walk wiring", () => {
     const code = withoutCode();
     expect(code).toContain("for (const variant of LAST_WALK_VARIANTS)");
     expect(code).toContain("checkLastWalk(browser, ctx, variant)");
-    expect(code).toMatch(/\["J2", "J3", "J5", "J6", "J7", "J8", "J9", "J11", "J12"\]/);
+    expect(code).toMatch(/\["J2", "J3", "J5", "J6", "J7", "J8", "J9", "J11", "J12", "J13", "J14"\]/);
   });
 });

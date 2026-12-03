@@ -18,8 +18,8 @@ describe("journey-check default checks", () => {
     expect(ALL_CHECKS).not.toContain("J12");
   });
 
-  it("lists J12 as on demand", () => {
-    expect(ON_DEMAND_CHECKS).toEqual(["J12"]);
+  it("lists J12, J13 and J14 as on demand", () => {
+    expect(ON_DEMAND_CHECKS).toEqual(["J12", "J13", "J14"]);
   });
 
   it("a run with no --require uses the default list and leaves out J12", () => {
