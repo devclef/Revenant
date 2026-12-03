@@ -68,6 +68,18 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/*
+ * A Scene is at least one viewport tall, so its content column must be too.
+ * Without this, a short page (the letter-not-found and error pages, /seal) ends
+ * <main> well above the Scene's bottom and leaves the footer after a large
+ * empty band (FG1). The min-height is the Scene's existing viewport floor, not
+ * extra space: the footer stays where the Scene already put it.
+ */
+main {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
 button,
 input,
 select,
@@ -169,6 +181,99 @@ hr {
      alpha like the letter creases (spec 09 L3 retired the old gold rule). */
   border-top: 1px solid rgba(31, 27, 22, 0.2);
   margin: 2.5rem 0;
+}
+
+/*
+ * Landing A4 integration. `LandingBackdrop` renders through the narrow text
+ * column, but its Soil belongs to the Scene: at 900 px and wider the backdrop
+ * is the first viewport's light and Soil, spanning the frame and ending at the
+ * bottom of the Soil band. That keeps the hero's calls to action above the
+ * Soil and puts the band under the Landing_Ghost at the inline end.
+ *
+ * The Ghost holds the Hero_Envelope in the shared held-envelope geometry
+ * (left 18%, top 48%, width 64%). Without it the Hero_Envelope's own column
+ * styles stretch it across the whole Ghost box, so HC1 sees the envelope
+ * outside the Ghost body. The same geometry is used by the opening flow.
+ */
+@media (min-width: 900px) {
+  [data-landing-backdrop] > [aria-hidden="true"]:first-child {
+    top: calc(-1 * 5rem);
+    bottom: auto;
+    left: calc(-1 * (var(--frame-l) + var(--pad)));
+    right: auto;
+    width: 100vw;
+    height: calc(var(--soil-top) + var(--soil-band));
+  }
+
+  [data-landing-ghost-holds] [data-landing-seal] {
+    position: absolute;
+    left: 18%;
+    top: 48%;
+    width: 64%;
+  }
+
+  [data-landing-ghost-holds] [data-landing-seal] > div {
+    width: 100%;
+  }
+}
+
+/*
+ * Below 1440 px the Ghost's body starts closer to the text column. Keep the
+ * first headline line clear of it and keep the calls to action and the quiet
+ * real-seal link above the Soil at 1280x800 and 1366x768. At 1440x900 the
+ * larger type and the regular 1.5rem rhythm already clear both.
+ */
+@media (min-width: 900px) and (max-width: 1439px) {
+  section[data-landing-hero] {
+    gap: 0.75rem;
+  }
+
+  [data-landing-hero] h1 {
+    font-size: min(6vw, 3.75rem);
+  }
+}
+
+/*
+ * Below 900 px the Ghost is hidden, but the landing backdrop still renders
+ * through the narrow column. Anchor it to the Scene's top so the Soil stays at
+ * its designed viewport position instead of following the hero's height (the
+ * quiet real-seal link makes the hero taller). The calls to action stay in the
+ * normal phone flow below 380 px. From 380 px they sit below the Soil, and the
+ * hero keeps enough height for them and for the quiet real-seal link.
+ */
+@media (max-width: 899.98px) {
+  [data-landing-backdrop] > [aria-hidden="true"]:first-child {
+    top: calc(-1 * 6rem);
+    bottom: auto;
+    left: calc(-1 * (var(--frame-l) + var(--pad)));
+    right: auto;
+    width: 100vw;
+    height: 100vh;
+  }
+}
+
+@media (min-width: 380px) and (max-width: 599.98px) {
+  [data-landing-column] [data-block="actions"] {
+    position: absolute;
+    left: 1.25rem;
+    right: 1.25rem;
+    top: calc(var(--soil-top) + var(--soil-band) + 1.5rem - 6rem);
+  }
+
+  [data-landing-column] [data-real-seal] {
+    position: absolute;
+    left: 1.25rem;
+    top: calc(var(--soil-top) + var(--soil-band) + 10.5rem - 6rem);
+    margin: 0;
+  }
+
+  section[data-landing-hero] {
+    min-height: calc(var(--soil-top) + var(--soil-band) + 64px);
+  }
+
+  section[data-landing-hero]:has([data-real-seal]) {
+    min-height: calc(var(--soil-top) + var(--soil-band) + 116px);
+  }
 }
 
 /*

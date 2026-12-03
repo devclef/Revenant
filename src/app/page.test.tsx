@@ -269,6 +269,54 @@ describe("landing heading colour in globals.css (H1)", () => {
   });
 });
 
+describe("landing A4 integration in globals.css", () => {
+  const css = readFileSync(
+    fileURLToPath(new URL("./globals.css", import.meta.url)),
+    "utf8",
+  );
+
+  it("places the held Hero_Envelope in the shared held-envelope geometry", () => {
+    const rule =
+      /\[data-landing-ghost-holds\] \[data-landing-seal\]\s*\{([^}]*)\}/.exec(
+        css,
+      )?.[1] ?? "";
+    expect(rule).toMatch(/position:\s*absolute/);
+    expect(rule).toMatch(/left:\s*18%/);
+    expect(rule).toMatch(/top:\s*48%/);
+    expect(rule).toMatch(/width:\s*64%/);
+  });
+
+  it("spans the landing backdrop across the Scene's first viewport", () => {
+    const rule =
+      /\[data-landing-backdrop\] > \[aria-hidden="true"\]:first-child\s*\{([^}]*)\}/.exec(
+        css,
+      )?.[1] ?? "";
+    expect(rule).toMatch(/width:\s*100vw/);
+    expect(rule).toMatch(
+      /height:\s*calc\(var\(--soil-top\) \+ var\(--soil-band\)\)/,
+    );
+    expect(rule).toMatch(/bottom:\s*auto/);
+  });
+
+  it("tightens the mid-width hero so its controls clear the Soil", () => {
+    expect(css).toMatch(
+      /@media \(min-width: 900px\) and \(max-width: 1439px\) \{\s*section\[data-landing-hero\]\s*\{[^}]*gap:\s*0\.75rem/,
+    );
+    expect(css).toMatch(
+      /\[data-landing-hero\] h1\s*\{[^}]*font-size:\s*min\(6vw, 3\.75rem\)/,
+    );
+  });
+
+  it("anchors the phone backdrop to the Scene and keeps its controls below the Soil", () => {
+    expect(css).toMatch(
+      /@media \(max-width: 899\.98px\) \{\s*\[data-landing-backdrop\] > \[aria-hidden="true"\]:first-child\s*\{[^}]*top:\s*calc\(-1 \* 6rem\)/,
+    );
+    expect(css).toMatch(
+      /@media \(min-width: 380px\) and \(max-width: 599\.98px\) \{\s*\[data-landing-column\] \[data-block="actions"\]\s*\{[^}]*top:\s*calc\(var\(--soil-top\) \+ var\(--soil-band\) \+ 1\.5rem - 6rem\)/,
+    );
+  });
+});
+
 describe("landing page real seal link follows REAL_SEALING (B1)", () => {
   beforeEach(() => {
     vi.stubEnv("RP_ID", "");

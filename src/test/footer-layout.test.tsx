@@ -94,6 +94,16 @@ describe("footer placement in the root layout", () => {
     expect(css).not.toMatch(/\.site-footer::before\s*\{[^}]*height:\s*6rem/);
   });
 
+  it("fills a short Scene's main column so the footer follows the viewport floor", () => {
+    const css = readFileSync(
+      fileURLToPath(new URL("../app/globals.css", import.meta.url)),
+      "utf8",
+    );
+    const rule = /^main\s*\{([^}]*)\}/m.exec(css)?.[1] ?? "";
+    expect(rule).toMatch(/min-height:\s*100vh/);
+    expect(rule).toMatch(/min-height:\s*100dvh/);
+  });
+
   it("keeps the footer in normal flow, so it sits below the content at 360x640", () => {
     // The persona and live flows render their Stage inside the page body
     // before the footer. A pixel measurement needs a browser run, so this
