@@ -153,8 +153,19 @@ describe("--soil-clear reserves the Soil_Band at the Scene bottom (B2.1)", () =>
     );
   });
 
-  it("applies --soil-clear as the bottom padding of the page content", () => {
-    expect(ruleText(".main")).toContain("padding-bottom: var(--soil-clear);");
+  it("applies --soil-clear as the bottom padding of the page content only when the soil strip is drawn", () => {
+    expect(css).toContain(
+      ".scene:has([data-soil-strip]) .main {\n  padding-bottom: var(--soil-clear);\n}",
+    );
+  });
+
+  it("does not reserve the band on the page content unconditionally", () => {
+    expect(ruleText(".main")).not.toContain("padding-bottom");
+  });
+
+  it("renders the soil strip inside the backdrop, which is what the reserve keys on", () => {
+    expect(read("SoilStrip.tsx")).toContain("data-soil-strip");
+    expect(read("SceneBackdrop.tsx")).toContain("<SoilStrip />");
   });
 
   it("uses the same drawn height as the strip, so the reserve tracks the band", () => {
