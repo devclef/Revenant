@@ -230,7 +230,7 @@ Each task is one GitHub issue and one pull request for one role, inside that rol
       - _Requirements: 2.3, 8.7_
   - Validation: `npx vitest run src/lib`, `LAYOUT_CHECK=1 bash scripts/check.sh`.
 
-- [ ] 9. Landing: the ghost holds the envelope; the soil reserve only where soil is drawn (A4)
+- [x] 9. Landing: the ghost holds the envelope; the soil reserve only where soil is drawn (A4)
   - Agent: `frontend-dev` · Depends on: none · Estimated size: M, ~600 changed lines
   - Follow 'Rules for every task' in tasks.md.
   - Scope: `src/components/landing/LandingGhost.tsx` (new), `LandingHero.tsx`, `HeroEnvelope.tsx`, `landing.module.css`, `src/components/ceremony/scene/scene.module.css` (only the `.main` soil reserve), `src/components/ceremony/scene/SceneShell.tsx` (only a `data-soil-bottom` attribute, if used), `src/components/landing/imports.test.ts` (only the temporary `LandingGhost` exemption in step 1a), and the tests named below.
@@ -242,13 +242,13 @@ Each task is one GitHub issue and one pull request for one role, inside that rol
     2. At 900 px and wider, hide the column's `[data-block="seal"]` when `body:has([data-landing-ghost-holds])`. Lay out the hero in two columns, the ghost in the light on a soil strip under it, so the ghost, envelope, h1 and primary button fit the First_Viewport at 1280×800 and 1440×900. Keep "Memory drifts with time." on one line at 1440 px (R5.4), with the text column wide enough that the line ends inside its box and clear of the ghost.
     3. `.main` reserves `--soil-clear` only when the scene draws its soil strip at the page bottom.
   - Acceptance:
-    - [ ] 9.1 `LandingGhost` and the hero layout
+    - [x] 9.1 `LandingGhost` and the hero layout
       - Render and source tests: `LandingGhost` holds the envelope; exactly one visible `[data-landing-seal]` at 900 px and wider with `LandingGhost`, and the column copy shown when `LandingGhost` is absent; the column envelope rule is scoped to 900 px and wider and to `[data-landing-ghost-holds]`; the phone order below 900 px is unchanged; the headline rules keep R5.4's one-line first sentence at 1440 px. `imports.test.ts` passes with only the temporary `LandingGhost.tsx` exemption, and still fails for any other unimported landing file.
       - _Requirements: 6.1, 6.2, 6.3, 6.7_
-    - [ ] 9.2 The soil reserve
+    - [x] 9.2 The soil reserve
       - Source tests: `.main`'s `--soil-clear` padding applies only with a bottom soil strip; `soil-band-position.test.ts` and `flow-fit.test.ts` pass, or change only where they pinned the unconditional reserve.
       - _Requirements: 6.5_
-    - [ ] 9.3 Layout run
+    - [x] 9.3 Layout run
       - The layout run with `--stages landing,demo,persona,live` reports no new blocker; list LG1, LS1, BTN, CTA1, F2, NB1 and R5.4.
       - _Requirements: 2.4_
   - Earlier-spec tests changed or retired: `src/components/landing/imports.test.ts` (the temporary `LandingGhost.tsx` exemption only); landing tests that pin the column envelope at 900 px and wider or the nowrap headline; scene tests that pin the unconditional soil reserve. Name each.
