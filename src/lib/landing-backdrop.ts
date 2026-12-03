@@ -13,8 +13,10 @@
 import { createElement, type ReactNode } from "react";
 
 import { SceneBackdrop } from "@/components/ceremony/scene/SceneBackdrop";
+import { frameLeft, ghostCentreX } from "@/components/ceremony/scene/layout";
 import {
   LANDING_GHOST_PHONE_MAX_PX,
+  LANDING_WIDE_MIN_PX,
   PHONE_BELOW_PX,
 } from "@/components/landing/constants";
 
@@ -75,4 +77,64 @@ export function phoneGhostHeightPx(viewportHeightPx: number): number {
 /** True when a viewport of this width uses the phone placement. */
 export function usesPhoneGhostPlacement(viewportWidthPx: number): boolean {
   return viewportWidthPx < PHONE_BELOW_PX;
+}
+
+/**
+ * Horizontal geometry of the landing hero column and the Landing_Ghost box, in
+ * CSS pixels at a 16 px root. These repeat the rules in
+ * src/components/landing/landing.module.css and scene.module.css. The unit test
+ * in this folder checks the repeated values against the stylesheets.
+ */
+export const LANDING_HERO_MAX_PX = {
+  /** `.hero` max-width below LANDING_WIDE_MIN_PX (40rem). */
+  base: 640,
+  /** `.hero` max-width at LANDING_WIDE_MIN_PX and wider (44rem). */
+  wide: 704,
+} as const;
+
+/** The Scene side padding: clamp(1rem, 3vw, 2.5rem). */
+function scenePadPx(viewportWidthPx: number): number {
+  return Math.min(40, Math.max(16, viewportWidthPx * 0.03));
+}
+
+/**
+ * The Landing_Ghost box's left edge and width. The width is min(50vh, 560px),
+ * or min(44vh, 560px) at LANDING_WIDE_MIN_PX and wider. The centre is the
+ * shared Ghost centre line from scene/layout.ts.
+ */
+export function landingGhostBox(
+  viewportWidthPx: number,
+  viewportHeightPx: number,
+): { left: number; width: number } {
+  const shareVh = viewportWidthPx >= LANDING_WIDE_MIN_PX ? 0.44 : 0.5;
+  const width = Math.min(viewportHeightPx * shareVh, 560);
+  return {
+    left: ghostCentreX(viewportWidthPx) - width / 2,
+    width,
+  };
+}
+
+/** The hero column's left and right edges, from the Scene frame and pad. */
+export function landingHeroBox(viewportWidthPx: number): {
+  left: number;
+  right: number;
+} {
+  const maxWidth =
+    viewportWidthPx >= LANDING_WIDE_MIN_PX
+      ? LANDING_HERO_MAX_PX.wide
+      : LANDING_HERO_MAX_PX.base;
+  const left = frameLeft(viewportWidthPx) + scenePadPx(viewportWidthPx);
+  return { left, right: left + maxWidth };
+}
+
+/**
+ * Horizontal gap between the hero column's right edge and the Landing_Ghost
+ * box's left edge. A negative value means the box overlaps the column.
+ */
+export function landingHeroGhostGap(
+  viewportWidthPx: number,
+  viewportHeightPx: number,
+): number {
+  const ghost = landingGhostBox(viewportWidthPx, viewportHeightPx);
+  return ghost.left - landingHeroBox(viewportWidthPx).right;
 }

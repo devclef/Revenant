@@ -348,3 +348,17 @@ hr {
  * directional colour anywhere (neutrality.md).
  * ---------------------------------------------------------------------------
  */
+
+/*
+ * Landing hero column at 1920 px and wider. The landing module sets the hero to
+ * 52rem here, which put its right edge about 115 px past the left edge of the
+ * Landing_Ghost box at 2560 x 1440 (box left about 1317 px, hero right about
+ * 1432 px). 44rem (704 px) keeps the hero clear of the box at 1920 and 2560 px.
+ * The 1440x900 and 1280x800 layouts are not in this query and do not change.
+ * Pinned by src/lib/landing-backdrop.test.ts.
+ */
+@media (min-width: 1920px) {
+  section[data-landing-hero] {
+    max-width: 44rem;
+  }
+}
