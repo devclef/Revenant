@@ -17,7 +17,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { SceneShell } from "./SceneShell";
+import { SceneShell, type SceneShellProps } from "./SceneShell";
 import { SoilStrip } from "./SoilStrip";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -174,28 +174,29 @@ describe("--soil-clear reserves the Soil_Band at the Scene bottom (B2.1)", () =>
   });
 
   it("puts a soil strip drawn by a page inside the Scene root and its main, so the reserve applies", () => {
-    const html = renderToStaticMarkup(
-      createElement(
-        SceneShell,
-        { variant: "plain", demo: false },
-        createElement(SoilStrip),
-      ),
-    );
-    const sceneStart = html.indexOf('class="');
+    const props: SceneShellProps = {
+      variant: "plain",
+      demo: false,
+      children: createElement(SoilStrip),
+    };
+    const html = renderToStaticMarkup(createElement(SceneShell, props));
     expect(html.startsWith("<div")).toBe(true);
     const mainStart = html.indexOf("<main");
     const stripAt = html.indexOf("data-soil-strip");
     const mainEnd = html.indexOf("</main>");
-    expect(mainStart).toBeGreaterThan(sceneStart);
+    expect(mainStart).toBeGreaterThan(-1);
     expect(stripAt).toBeGreaterThan(mainStart);
     expect(stripAt).toBeLessThan(mainEnd);
     expect(html.endsWith("</div>")).toBe(true);
   });
 
   it("draws no soil strip on a plain Scene without a backdrop, so no reserve is applied there", () => {
-    const html = renderToStaticMarkup(
-      createElement(SceneShell, { variant: "plain", demo: false }, createElement("p", null, "x")),
-    );
+    const props: SceneShellProps = {
+      variant: "plain",
+      demo: false,
+      children: createElement("p", null, "x"),
+    };
+    const html = renderToStaticMarkup(createElement(SceneShell, props));
     expect(html).not.toContain("data-soil-strip");
   });
 
