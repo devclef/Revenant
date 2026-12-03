@@ -123,6 +123,23 @@ describe("landing page hero markup (B1)", () => {
     expect(countOf(render(), `href="${HOW_HREF}"`)).toBe(1);
   });
 
+  it("holds the one ghost pit with the LandingGhost, marked data-landing-ghost-holds", () => {
+    const html = renderPage();
+    expect(countOf(html, "data-ghost-pit")).toBe(1);
+    expect(countOf(html, "data-landing-ghost-holds")).toBe(1);
+    const pitAt = html.indexOf("data-ghost-pit");
+    const heldAt = html.indexOf("data-landing-ghost-holds");
+    const heldSealAt = html.indexOf("data-landing-seal", pitAt);
+    expect(heldAt).toBeGreaterThan(-1);
+    expect(heldSealAt).toBeGreaterThan(pitAt);
+    expect(heldSealAt).toBeLessThan(html.indexOf("data-landing-hero"));
+  });
+
+  it("keeps the noscript rule that stops the Ghost's rise and bob", () => {
+    const noscript = /<noscript>(.*?)<\/noscript>/s.exec(renderPage())?.[1] ?? "";
+    expect(noscript).toContain("[data-ghost-rise],[data-ghost-bob]{animation:none}");
+  });
+
   it("links the GitHub repository exactly once", () => {
     expect(countOf(render(), `href="${GITHUB_HREF}"`)).toBe(1);
   });

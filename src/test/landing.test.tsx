@@ -143,9 +143,9 @@ describe("landing page `/`", () => {
   });
 });
 
-// R9.15: the Landing_Ghost is server-rendered in the backdrop, holds no
-// Envelope, and the landing page's import graph stays clear of the Persona
-// Ghost and the eye module.
+// R9.15: the Landing_Ghost is server-rendered in the backdrop and holds the
+// HeroEnvelope (never the Accent link). The landing page's import graph stays
+// clear of the Persona Ghost and the eye module.
 const SRC_DIR = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SCENE_DIR = join(SRC_DIR, "components", "ceremony", "scene");
 
@@ -231,10 +231,11 @@ describe("landing Ghost in the server HTML (R9.15)", () => {
     expect(html).not.toContain('id="ghost-body-hero"');
   });
 
-  it("holds no Envelope: no data-envelope in the pit, and the Accent link sits outside it", () => {
+  it("holds the HeroEnvelope in the pit, and the Accent link sits outside it", () => {
     const html = decode(renderToStaticMarkup(createElement(Home)));
     const pit = elementAround(html, "data-ghost-pit");
-    expect(pit).not.toContain("data-envelope");
+    expect(pit).toContain("data-landing-ghost-holds");
+    expect(pit).toContain("data-landing-seal");
     expect(pit).not.toContain('href="/demo"');
     const pitStart = html.indexOf(pit);
     const pitEnd = pitStart + pit.length;

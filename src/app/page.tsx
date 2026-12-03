@@ -1,8 +1,8 @@
 import type { CSSProperties } from "react";
 
-import { Ghost } from "@/components/ceremony/scene/Ghost";
 import { SceneShell } from "@/components/ceremony/scene/SceneShell";
 import { CovenStrip } from "@/components/landing/CovenStrip";
+import { LandingGhost } from "@/components/landing/LandingGhost";
 import { LandingHero } from "@/components/landing/LandingHero";
 import { ResurrectionSection } from "@/components/landing/ResurrectionSection";
 import { RitualSection } from "@/components/landing/RitualSection";
@@ -72,7 +72,7 @@ export default function Home() {
         }
       >
         <LandingBackdrop>
-          <Ghost gradientId="ghost-body-landing" />
+          <LandingGhost />
         </LandingBackdrop>
         <div style={HERO_STYLE}>
           <LandingHero

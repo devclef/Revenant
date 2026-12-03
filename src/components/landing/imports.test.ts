@@ -18,12 +18,10 @@ const CODE_EXTENSIONS = [".ts", ".tsx", ".js", ".jsx", ".mjs", ".css"];
 
 /**
  * Temporary exemptions, keyed by the file name under src/components/landing/.
- * Remove an entry once the file is rendered by a route.
+ * Empty: every landing file is rendered by a route. Add an entry only for a
+ * file that is written ahead of its route, and remove it once the route uses it.
  */
-const TEMPORARY_EXEMPTIONS: Record<string, string> = {
-  "LandingGhost.tsx":
-    "task 10 wires it into src/app/page.tsx in place of the backdrop's bare Ghost",
-};
+const TEMPORARY_EXEMPTIONS: Record<string, string> = {};
 
 function isTestFile(path: string): boolean {
   return /\.(test|spec)\.(ts|tsx|js|jsx)$/.test(path);
