@@ -1009,14 +1009,37 @@ def read_verdict(task_id: str, pr_number: int) -> str | None:
     return None
 
 
-def checkout_base(path: Path, token: str, local_branch: str, remote_ref: str) -> None:
+def checkout_base(
+    path: Path,
+    token: str,
+    local_branch: str,
+    remote_ref: str,
+    *,
+    merge_main: bool = False,
+) -> None:
     """Point the clone's HEAD at a fresh local branch for the Task Runner to
-    branch from. The Task Runner creates its worktree from this HEAD."""
+    branch from. The Task Runner creates its worktree from this HEAD.
+
+    A fix run passes ``merge_main=True``: CI tests the PR's merge result, so a
+    failure can come from files that landed on main after the branch was cut.
+    Merging current ``origin/main`` first lets the agent reproduce it. A
+    conflicting merge is aborted and raised; the caller blocks the PR for a
+    human instead of starting a run that cannot reproduce CI.
+    """
     git(path, "fetch", "--prune", "origin", token=token)
     # The clones belong to the dispatcher. Agents leave edits and new files
     # behind, so discard them (no -x: ignored files such as node_modules stay).
     git(path, "checkout", "-f", "-B", local_branch, f"origin/{remote_ref}")
     git(path, "clean", "-fdq")
+    if merge_main:
+        try:
+            git(path, "merge", "--no-edit", "origin/main", token=token)
+        except RuntimeError as exc:
+            try:
+                git(path, "merge", "--abort", token=token)
+            except RuntimeError:
+                pass
+            raise RuntimeError(f"could not merge origin/main: {exc}") from exc
 
 
 # ── Crew Task Runner (gateway loopback API) ──────────────────────────────────
@@ -1503,7 +1526,7 @@ class Tick:
                          if c.get("_trusted") and '"kind": "feedback"' in (c.get("body") or "")), "")
         feedback = _MARKER_RE.sub("", feedback).strip()
         head = self.gh.call("GET", self.gh.r(f"/pulls/{pr['number']}"))["head"]["ref"]
-        checkout_base(DEV_CLONE, self.token, f"fix/issue-{issue_n}", head)
+        checkout_base(DEV_CLONE, self.token, f"fix/issue-{issue_n}", head, merge_main=True)
         task_id = self.crew.start(dev_spec(issue, role, feedback), agent=role, workspace=DEV_CLONE,
                                   name=f"fix-{issue_n}")
         self.gh.remove_label(pr["number"], L_CHANGES)
