@@ -397,7 +397,7 @@ Each task is one GitHub issue and one pull request for one role, inside that rol
       - _Requirements: 18.1, 18.2, 18.3_
   - Validation: `npx vitest run src/lib/figures src/app/api/figures`, then the done check.
 
-- [ ] 17. README, local run, stale docs and records, stale comments (C3, C4, C5, C6)
+- [x] 17. README, local run, stale docs and records, stale comments (C3, C4, C5, C6)
   - Agent: `platform-dev` · Depends on: 14, 15, 16 · Estimated size: M, ~1,500 changed lines (mostly removals)
   - Follow 'Rules for every task' in tasks.md.
   - Scope: `README.md`, remove `docs/writeup-gaps.md` and `docs/video-script.md`, `src/lib/docs-wording.test.ts`, `src/lib/persona-docs.test.ts`, `src/components/reveal/no-fold-scan.test.ts` (shared, edit only), `src/test/persona-dates-guard.test.ts`, `tools/qa/part-d-walk-record.txt`, `tools/qa/patches/spec-12-tasks.evidence.md`, `vitest.config.ts` (comment only), `.gitignore` (comment and dead lines only).
@@ -410,11 +410,11 @@ Each task is one GitHub issue and one pull request for one role, inside that rol
     4. Replace every `/home/...` path in the two `tools/qa` records with `<workspace>/...`, changing nothing else.
     5. Fix the `vitest.config.ts` and `.gitignore` comments.
   - Acceptance:
-    - [ ] 17.1 The local run works on a clean clone
+    - [x] 17.1 The local run works on a clean clone
       - _Requirements: 16.1, 16.2_
-    - [ ] 17.2 README numbers and claims
+    - [x] 17.2 README numbers and claims
       - _Requirements: 15.2, 15.3_
-    - [ ] 17.3 Stale docs, records and comments
+    - [x] 17.3 Stale docs, records and comments
       - `grep -rn '/home/' tools/qa/part-d-walk-record.txt tools/qa/patches/spec-12-tasks.evidence.md` returns nothing.
       - _Requirements: 17.1, 17.4, 18.2_
   - Earlier-spec tests changed or retired: the four tests that read `docs/video-script.md`. Name each.
