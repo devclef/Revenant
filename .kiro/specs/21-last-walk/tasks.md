@@ -104,7 +104,7 @@ Each task is one GitHub issue and one pull request for one role, inside that rol
   - Copy evidence: `node tools/hooks/tone-check.mjs` result for each copy file changed.
   - Validation: `npx vitest run src/components/live src/components/ui src/components/how src/app`, then the done check.
 
-- [ ] 3. Layout_Check: CT1 and UQ1 with the Backup_Key_Card open, and WH1
+- [x] 3. Layout_Check: CT1 and UQ1 with the Backup_Key_Card open, and WH1
   - Agent: `platform-dev` · Depends on: 1, 2 · Estimated size: M, ~400 changed lines
   - Follow 'Rules for every task' in tasks.md.
   - Scope: `tools/qa/layout-check.mjs` (`checkWaitRules` and the new WH1 reader), `tools/qa/layout-rules-17.mjs` (WH1 verdict), `src/lib/layout-check-wait-card.test.ts` (new), `src/lib/layout-check-wh1.test.ts` (new).
@@ -114,13 +114,13 @@ Each task is one GitHub issue and one pull request for one role, inside that rol
     1. `checkWaitRules` walks two more paths at 1440×900 and 390×844: Simulated_Mode (tick the Simulate_Control, two Seal_Button presses), and the virtual-passkey walk with `[data-backup-card="card"]` and `[data-live-backup-offer]` pressed. CT1 and UQ1 run on the Wait_Step of each, with the card in view.
     2. Add WH1: exactly one visible `h1` on the Wait_Step, no visible `h2` before the step content, and `document.activeElement` is that h1 after arrival. Run it on the three Wait paths at both sizes.
   - Acceptance:
-    - [ ] 3.1 CT1 and UQ1 read the open card
+    - [x] 3.1 CT1 and UQ1 read the open card
       - Failing fixtures: card text `rgb(31, 27, 22)` on `rgb(11, 9, 18)` (1.15:1), Demo label 1.96:1, two Demo labels. Passing fixtures: the readings on this branch's build.
       - _Requirements: 2.2, 2.3, 3.3_
-    - [ ] 3.2 WH1
+    - [x] 3.2 WH1
       - Failing fixture: h2 "Wait" at y 187 and h1 at y 240. Passing fixture: one h1 with focus.
       - _Requirements: 2.2, 7.3_
-    - [ ] 3.3 The new paths pass on this build
+    - [x] 3.3 The new paths pass on this build
       - Run `npm run layout-check -- --quiet --only-sizes 1440x900,390x844 --stages live` on a local build with the personas sealed and `RP_ID=localhost`; list the CT1, UQ1 and WH1 lines in a commit message body. None is a blocker.
       - _Requirements: 2.3, 2.4_
   - Validation: `npx vitest run src/lib`, `LAYOUT_CHECK=1 bash scripts/check.sh`.
