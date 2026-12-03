@@ -6,12 +6,24 @@ Never record a passkey, a backup key, letter text or an answer in this file. Rec
 
 ## Run header
 
-- Commit SHA of the code that was walked: (empty until the run)
-- Date and time of the run (UTC): (empty until the run)
+- Commit SHA of the code that was walked: `63e4f7abbeae3f1d571dae5c6a854b5299578303` (from `GET https://revenant.devclef.se/api/health`, read 2026-12-03T15:14:22Z)
+- Image: not returned by `/api/health` (the endpoint returns only `status` and `version`). The image is `ghcr.io/devclef/revenant`; its tag is not recorded here.
+- Version reported by `/api/health`: `ok` status, version `63e4f7abbeae3f1d571dae5c6a854b5299578303`
+- Date and time of the run (UTC): 2026-12-03T15:14:22Z (health read; the walks follow)
 - Origin: https://revenant.devclef.se
 - Journey_Check command, first pass: `node tools/qa/journey-check.mjs --url https://revenant.devclef.se --no-issue --reveal --require J1,J2,J3,J4,J5,J6,J7,J8,J9,J10,J11,J12,J13,J14,Q1.2`
 - Journey_Check command, second pass: `node tools/qa/journey-check.mjs --url https://revenant.devclef.se --no-issue --require J11,J12,J14 --reduced-motion --no-js-shot`
 - Layout_Check sizes: 1440x900 and 390x844
+
+## Client_Limits pacing plan
+
+The walk stays within the per-client limits on the demo seal route, the letter route and the openings route. Each limit is checked by the server, so the walk paces its own requests.
+
+- Demo seals: 10 per 10 minutes
+- Demo seals: 50 per 24 hours
+- Openings: 30 per 10 minutes
+
+A Limited_Response caused by the walk's own pace is re-run after the window and recorded, not counted as a Blocker.
 
 ## Letter sealed by J13
 
