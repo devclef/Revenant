@@ -422,7 +422,7 @@ Each task is one GitHub issue and one pull request for one role, inside that rol
 
 ### Part D: the last walk
 
-- [ ] 18. The last walk on Production, report
+- [x] 18. The last walk on Production, report
   - Agent: `platform-dev` · Depends on: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17 · Estimated size: M, ~500 changed lines
   - Follow 'Rules for every task' in tasks.md.
   - Before this task: the owner has deployed merged `main` to Production and set this issue to `status:ready` (it is held at `status:blocked` until then).
@@ -436,11 +436,11 @@ Each task is one GitHub issue and one pull request for one role, inside that rol
     4. Write `tools/qa/last-walk-record.md`: every step, route, size, motion setting, result and screenshot name, the real letter id J13 sealed, and the Blocker count. Screenshots stay outside the repository. Record no key, letter text or answer.
     5. Update the README result line and recount its repository numbers at this branch's base commit, as in task 17.
   - Acceptance:
-    - [ ] 18.1 J13, J14 and the two options
+    - [x] 18.1 J13, J14 and the two options
       - _Requirements: 20.2, 20.4, 20.5, 20.9_
-    - [ ] 18.2 The walk and its report
+    - [x] 18.2 The walk and its report
       - _Requirements: 20.1, 20.2, 20.3, 20.4, 20.5, 20.6, 20.8, 20.9_
-    - [ ] 18.3 Zero Blockers, or the list of Blockers for the owner
+    - [x] 18.3 Zero Blockers, or the list of Blockers for the owner
       - _Requirements: 20.7_
   - Validation: `npx vitest run src/lib`, then the done check.
 
