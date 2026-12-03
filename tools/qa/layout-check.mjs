@@ -413,6 +413,7 @@ import {
   tb1Failures,
   ttFailures,
   uqFailures,
+  wh1Failures,
 } from "./layout-rules-17.mjs";
 
 // SF1 and TT1 (GitHub issue #587) run on Press the seal at these sizes. Each failure is a BLOCKER.
@@ -1998,38 +1999,171 @@ export async function checkSf1Tt1(page, ctx) {
 // WAIT_RULE_SIZES. Each failure is a BLOCKER.
 export const WAIT_RULE_SIZES = ["1440x900", "390x844"];
 
-async function checkWaitRules(browser, ctx) {
-  if (!WAIT_RULE_SIZES.includes(ctx.size)) return;
-  ctx.rep.log(`UQ1, CT1 and SF1 on the Wait step at ${ctx.size}`);
+// The Wait_Step paths. Each one walks /demo/live to the sealed step, then reads WH1 on arrival.
+// The card column says how the Backup_Key_Card is opened after that reading:
+//   none  the virtual passkey, backup card skipped (no card to open)
+//   offer the virtual passkey, backup card chosen, then [data-live-backup-offer] pressed
+//   open  Simulated_Mode: the card is open from the first Wait render, so there is no offer
+const WAIT_PATHS = [
+  { label: "the virtual passkey walk", passkey: true, card: "none", drive: driveWaitPasskey },
+  { label: "the virtual passkey walk with the backup card", passkey: true, card: "offer", drive: driveWaitVirtualCard },
+  { label: "Simulated_Mode", passkey: false, card: "open", drive: driveWaitSimulated },
+];
+
+// Presses the passkey seal and the passkey setting press, then waits for the sealed step.
+async function pressPasskeySeal(page) {
+  await page.getByRole("button", { name: "Press the seal", exact: true }).click({ timeout: WAIT_MS });
+  await page.locator('[data-press-mode="setting"]').waitFor({ state: "visible", timeout: S16_STEP_MS });
+  await page.locator('[data-press-mode="setting"]').click({ timeout: WAIT_MS });
+  await page.locator('[data-live-step="sealed"]').waitFor({ state: "visible", timeout: S16_STEP_MS });
+}
+
+// Presses [data-live-backup-offer] on the Wait step, so the Backup_Key_Card is in view.
+async function openBackupCard(page) {
+  const offer = page.locator("[data-live-backup-offer]");
+  await offer.click({ timeout: WAIT_MS });
+  await offer.waitFor({ state: "hidden", timeout: WAIT_MS });
+}
+
+async function driveWaitPasskey(page) {
+  await page.locator('[data-backup-card="skip"]').first().click({ timeout: WAIT_MS });
+  await sleep(300);
+  await pressPasskeySeal(page);
+}
+
+async function driveWaitVirtualCard(page) {
+  await page.locator('[data-backup-card="card"]').first().click({ timeout: WAIT_MS });
+  await sleep(300);
+  await pressPasskeySeal(page);
+}
+
+async function driveWaitSimulated(page) {
+  await page.locator("[data-simulate-control] input").check({ timeout: WAIT_MS });
+  await page.locator('[data-backup-card="card"]').first().click({ timeout: WAIT_MS });
+  await sleep(300);
+  await page.locator("[data-seal-button]").click({ timeout: WAIT_MS });
+  await sleep(300);
+  await page.locator("[data-seal-button]").click({ timeout: WAIT_MS });
+  await page.locator('[data-live-step="sealed"]').waitFor({ state: "visible", timeout: S16_STEP_MS });
+}
+
+// WH1 (GitHub issue #712): reads the Wait step's heading structure and focus after arrival. Sends no
+// input. Returns the reading that wh1Failures judges. The step content is [data-card="live-sealed"]
+// in Real_Mode and the SealPage root [data-live-step] in Demo_Mode.
+const READ_WH1 = () => {
+  const visible = (el) => {
+    if (getComputedStyle(el).visibility === "hidden") return false;
+    if (el.getClientRects().length === 0) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  };
+  const round = (n) => Math.round(n * 10) / 10;
+  const h1s = [...document.querySelectorAll("h1")].filter(visible);
+  const h1 = h1s.length === 1 ? h1s[0] : null;
+  // The sealed card is only rendered in Real_Mode. Demo_Mode's Wait step renders LiveWaitStep inside
+  // the SealPage root, so the root's [data-live-step] is the step content in both modes.
+  const content = document.querySelector('[data-card="live-sealed"]') ?? document.querySelector("[data-live-step]");
+  const contentTop = content ? round(content.getBoundingClientRect().top) : null;
+  const h2 = [...document.querySelectorAll("h2")].filter(visible).find((el) => {
+    return contentTop === null || el.getBoundingClientRect().top < contentTop;
+  });
+  const active = document.activeElement;
+  const hasActive = active && active !== document.body && active !== document.documentElement;
+  return {
+    h1Count: h1s.length,
+    h1Top: h1 ? round(h1.getBoundingClientRect().top) : null,
+    activeIsH1: h1 !== null && active === h1,
+    activeTag: hasActive ? active.tagName.toLowerCase() : null,
+    activeId: hasActive && active.id ? active.id : null,
+    activeTop: hasActive ? round(active.getBoundingClientRect().top) : null,
+    contentTop,
+    h2Before: h2
+      ? { text: (h2.textContent || "").trim().slice(0, 60), top: round(h2.getBoundingClientRect().top) }
+      : null,
+  };
+};
+
+async function readWh1Reading(page) {
+  return page.evaluate(READ_WH1);
+}
+
+// The stepper moves focus to the Wait h1 and scrolls the track into view on the step change. Wait
+// for that to finish before WH1 reads, so the row measures the settled step rather than a frame of
+// the transition. A page that never focuses the h1 still gets measured, and WH1 reports it.
+async function waitForWaitHeading(page) {
+  await page.waitForFunction(
+    () => {
+      const visible = (el) => {
+        if (!el) return false;
+        const style = getComputedStyle(el);
+        if (style.display === "none" || style.visibility === "hidden") return false;
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && r.height > 0;
+      };
+      const h1s = [...document.querySelectorAll("h1")].filter(visible);
+      const h1 = h1s.length === 1 ? h1s[0] : null;
+      if (h1 === null || document.activeElement !== h1) return false;
+      const r = h1.getBoundingClientRect();
+      return r.top >= 0 && r.bottom <= window.innerHeight;
+    },
+    null,
+    { timeout: WAIT_MS },
+  ).catch(() => {});
+}
+
+async function walkWaitPath(browser, ctx, path) {
+  const header = `UQ1, CT1 and SF1 on the Wait step at ${ctx.size}`;
+  ctx.rep.log(path.passkey && path.label === WAIT_PATHS[0].label ? header : `${header} through ${path.label}`);
   const context = await browser.newContext({ viewport: { width: ctx.w, height: ctx.h }, reducedMotion: "reduce" });
   try {
     const page = await newPage(context);
     try {
-      const cdp = await context.newCDPSession(page);
-      await cdp.send("WebAuthn.enable");
-      await cdp.send("WebAuthn.addVirtualAuthenticator", {
-        options: { protocol: "ctap2", transport: "internal", hasResidentKey: true, hasUserVerification: true, isUserVerified: true, hasPrf: true, automaticPresenceSimulation: true },
-      });
+      if (path.passkey) {
+        const cdp = await context.newCDPSession(page);
+        await cdp.send("WebAuthn.enable");
+        await cdp.send("WebAuthn.addVirtualAuthenticator", {
+          options: { protocol: "ctap2", transport: "internal", hasResidentKey: true, hasUserVerification: true, isUserVerified: true, hasPrf: true, automaticPresenceSimulation: true },
+        });
+      }
       // A walk that does not reach Wait fails all three rules. As a guard() note it hid the
       // D2 regression: the gate's server had no RP_ID, /demo/live showed its unavailable state,
       // and CT1, UQ1 and SF1 on Wait never measured anything.
       try {
         await s16LiveToSeal(page, ctx.base, { figure: false });
-        await page.locator('[data-backup-card="skip"]').first().click({ timeout: WAIT_MS });
-        await sleep(300);
-        await page.getByRole("button", { name: "Press the seal", exact: true }).click({ timeout: WAIT_MS });
-        await page.locator('[data-press-mode="setting"]').waitFor({ state: "visible", timeout: S16_STEP_MS });
-        await page.locator('[data-press-mode="setting"]').click({ timeout: WAIT_MS });
-        await page.locator('[data-live-step="sealed"]').waitFor({ state: "visible", timeout: S16_STEP_MS });
+        await path.drive(page);
       } catch (error) {
         const where = await page.locator("[data-live-step]").first().getAttribute("data-live-step", { timeout: 1000 }).catch(() => null);
-        const why = `${String(error?.message ?? error).split("\n")[0]} (data-live-step=${where ?? "none"})`;
-        for (const [id, check] of [["UQ1", "unique-demo-label-and-seal"], ["CT1", "text-contrast"], ["SF1", "panel-fills-surface"]]) {
+        // Playwright's call log says why an action failed (for example "intercepts pointer events"
+        // or "not visible"). Keep those lines, not only the first line of the error.
+        const lines = String(error?.message ?? error).split("\n").map((l) => l.trim());
+        const cause = lines.filter((l) => /intercepts|not visible|outside of the viewport|not stable|not enabled|resolved to|waiting for locator/.test(l)).slice(0, 3);
+        // What the page shows when the walk stops: the Keep section's buttons and the backup-card markers.
+        const dom = await page
+          .evaluate(() => ({
+            keepButtons: [...document.querySelectorAll("[data-live-keep-section] button")].map((b) => (b.textContent || "").trim().slice(0, 40)),
+            backupCards: document.querySelectorAll("[data-backup-card]").length,
+            backupCard: document.querySelectorAll("[data-card='backup-key']").length,
+          }))
+          .catch(() => null);
+        const shown = dom ? ` (Keep buttons: ${JSON.stringify(dom.keepButtons)}; backup-card markers: ${dom.backupCards}; backup key cards: ${dom.backupCard})` : "";
+        const why = `${lines[0]}${cause.length ? ` [${cause.join("; ")}]` : ""} (data-live-step=${where ?? "none"})${shown}`;
+        for (const [id, check] of [["UQ1", "unique-demo-label-and-seal"], ["CT1", "text-contrast"], ["SF1", "panel-fills-surface"], ["WH1", "wait-heading-focus"]]) {
           ctx.rep.add("blocker", id, `${id} the Wait step was not reached at ${ctx.size}, so nothing was measured: ${why}. Want: the virtual-passkey walk reaches [data-live-step="sealed"].`, check);
         }
         return;
       }
       await sleep(800);
+      await waitForWaitHeading(page);
+
+      // WH1 reads the step on arrival, before a reader opens the backup card. Opening the card
+      // moves focus to its own control and scrolls the page; that is a later action, not the
+      // Wait_Step arrival the row checks.
+      const wh = wh1Failures(await readWh1Reading(page));
+      for (const f of wh) ctx.rep.add("blocker", "WH1", f.message, f.check);
+      if (wh.length === 0) ctx.rep.add("ok", "WH1", `one h1 holds focus and no h2 sits above the step on the Wait step at ${ctx.size}`);
+
+      if (path.card === "offer") await openBackupCard(page);
+      await sleep(300);
 
       const uq = uqFailures(await readUq1Reading(page));
       for (const f of uq) ctx.rep.add("blocker", "UQ1", f.message, f.check);
@@ -2048,6 +2182,11 @@ async function checkWaitRules(browser, ctx) {
   } finally {
     await context.close();
   }
+}
+
+async function checkWaitRules(browser, ctx) {
+  if (!WAIT_RULE_SIZES.includes(ctx.size)) return;
+  for (const path of WAIT_PATHS) await walkWaitPath(browser, ctx, path);
 }
 
 function checkSoil(page, ctx) {

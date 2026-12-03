@@ -665,10 +665,11 @@ export async function readTt1Reading(page) {
 }
 
 // UQ1 (GitHub issue #589, spec 17 unique-quiet rules): one "Demo" label and one wax seal on the Wait
-// step's first screen. The reading is { demoLabels, seals }: demoLabels counts visible [data-demo-label]
-// elements plus the Top_Bar "Demo" chip (a leaf element whose text is "Demo" and that carries no
-// [data-demo-label]); seals counts visible [data-wax-seal] elements whose rect meets the first viewport.
-// Any count other than 1 is a failure.
+// step. The reading is { demoLabels, seals }: demoLabels counts visible [data-demo-label] elements
+// plus the Top_Bar "Demo" chip (a leaf element whose text is "Demo" and that carries no
+// [data-demo-label]); seals counts visible [data-wax-seal] elements on the step. The count is over
+// the document, not only the first viewport: opening the Backup_Key_Card scrolls the envelope's seal
+// above the fold, and the step still has exactly one seal. Any count other than 1 is a failure.
 export const UQ1_WANT = 1;
 
 /**
@@ -702,9 +703,10 @@ export function uqFailures(reading) {
 }
 
 /**
- * Script run inside the page. Counts visible Demo labels, the Top_Bar Demo chip and wax seals in the
- * first viewport. Visible means laid out (a client rect with width and height) and not hidden by
- * visibility. Sends no input.
+ * Script run inside the page. Counts visible Demo labels, the Top_Bar Demo chip and wax seals on
+ * the step. Visible means laid out (a client rect with width and height) and not hidden by
+ * visibility. Seals are counted across the document, so a reader who has scrolled the open
+ * Backup_Key_Card into view still gets the one envelope seal. Sends no input.
  */
 const READ_UQ1 = (demoLabel) => {
   const visible = (el) => {
@@ -723,12 +725,7 @@ const READ_UQ1 = (demoLabel) => {
       !el.closest("[data-demo-label]") &&
       visible(el),
   ).length;
-  const viewportHeight = window.innerHeight;
-  const seals = [...document.querySelectorAll("[data-wax-seal]")].filter((el) => {
-    if (!visible(el)) return false;
-    const r = el.getBoundingClientRect();
-    return r.bottom > 0 && r.top < viewportHeight;
-  }).length;
+  const seals = [...document.querySelectorAll("[data-wax-seal]")].filter(visible).length;
   return { demoLabels: labels + chips, seals };
 };
 
@@ -736,6 +733,50 @@ const READ_UQ1 = (demoLabel) => {
 export async function readUq1Reading(page) {
   return page.evaluate(READ_UQ1, "Demo");
 }
+
+// WH1 (GitHub issue #712): on the Wait step the page has exactly one visible h1, no visible h2 sits
+// above the step content, and document.activeElement is that h1 after arrival. The reading is
+// { h1Count, h1Top, activeIsH1, activeTag, activeId, activeTop, contentTop, h2Before }:
+//   h1Count      number of visible h1 elements.
+//   h1Top        top of the single h1 in CSS pixels, or null when there is not exactly one.
+//   activeIsH1   true when document.activeElement is the single visible h1.
+//   activeTag    tag name of document.activeElement (lower case), or null.
+//   activeId     id of document.activeElement, or null.
+//   activeTop    top of document.activeElement in CSS pixels, or null.
+//   contentTop   top of the step content ([data-card="live-sealed"]) in CSS pixels, or null.
+//   h2Before     { text, top } for the first visible h2 whose top is above the step content, or null.
+// Every failure names the offending value and its y position. The reader is readWh1Reading in layout-check.mjs.
+
+/**
+ * WH1 failures for one reading. An empty array means one visible h1, no visible h2 above the step
+ * content, and focus on that h1.
+ */
+export function wh1Failures(reading) {
+  const failures = [];
+  const fail = (message) => failures.push({ id: "WH1", check: "wait-heading-focus", message: `WH1 ${message}` });
+  const count = reading?.h1Count;
+  if (typeof count !== "number" || !Number.isFinite(count)) {
+    return [{ id: "WH1", check: "wait-heading-focus", message: "WH1 no h1 count to measure." }];
+  }
+  if (count !== 1) {
+    fail(`${count} visible h1 elements, want 1.`);
+  }
+  if (typeof reading.contentTop !== "number" || !Number.isFinite(reading.contentTop)) {
+    fail("no step content ([data-card=\"live-sealed\"]) to measure against.");
+  }
+  const h2 = reading.h2Before;
+  if (h2 && typeof h2.top === "number") {
+    fail(`visible h2 "${h2.text}" at y ${Math.round(h2.top)} sits above the step content at y ${Math.round(reading.contentTop ?? 0)}, want none.`);
+  }
+  if (reading.activeIsH1 !== true) {
+    const who = reading.activeTag ? `${reading.activeTag}${reading.activeId ? `#${reading.activeId}` : ""}` : "nothing";
+    const where = typeof reading.activeTop === "number" ? ` at y ${Math.round(reading.activeTop)}` : "";
+    const h1 = typeof reading.h1Top === "number" ? ` (the h1 is at y ${Math.round(reading.h1Top)})` : "";
+    fail(`document.activeElement is ${who}${where}, want the single h1${h1}.`);
+  }
+  return failures;
+}
+
 // TB1 (GitHub issue #715, spec 21 Requirement 5, design A3): one Top_Bar on every route and state.
 // Each reading is one route and state at one Checked_Size:
 //   { route, state, size, topbar, wordmark, controls, motion, demoChip, demoLabels, strays }
