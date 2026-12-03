@@ -54,9 +54,10 @@ The script does not pace requests, so the walk was sequenced by hand. Client_Lim
 
 ## Blocker count
 
-- Blockers from the first pass: the Journey_Check failures listed as Blockers 1 to 6 (J6 and J9), plus the Layout_Check blockers 13 and 14 from the later runs.
-- Blockers from the second pass (reduced motion): 2 J11/J12 failures and 6 J14 failures.
-- Total blockers: see the list below. The layout blockers are grouped by ID.
+- Total: 14 Blocker entries. The count is not zero, so the walk is not clear.
+- Journey_Check: 12 entries (Blockers 1 to 12). Blockers 1 to 4 come from the J6 phone checks, 5 and 6 from the J9 seal step, 7 and 8 from the J11 and J12 reduced-motion runs, 9 from J13, and 10 to 12 from the J14 walks.
+- Layout_Check: 2 entries (Blockers 13 and 14). Blocker 13 holds 191 BLOCKER lines and Blocker 14 holds 1, grouped by check ID.
+- Items marked "main?" were not compared with main's baseline in this run, so this record does not say whether they are new.
 
 ### Blocker list for the owner
 

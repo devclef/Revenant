@@ -30,7 +30,7 @@ The 30-second demo is a rehearsal of a letter that would normally stay sealed fo
 3. At the end of the receipts, press "Try to tamper with it", then "Also fix the fingerprint".
 4. Optional: seal your own letter at [/demo/live](https://revenant.devclef.se/demo/live).
 
-Result of the last walk on Production: [tools/qa/last-walk-record.md](tools/qa/last-walk-record.md). That record is not filled in yet.
+Result of the last walk on Production (3 December 2026, commit `63e4f7abbeae3f1d571dae5c6a854b5299578303`): partial. 14 Blockers remain, listed in [tools/qa/last-walk-record.md](tools/qa/last-walk-record.md).
 
 <p align="center">
   <img src="docs/readme-hero@2x.png" alt="Revenant one-pager: the ghost holding the sealed envelope under a shaft of purple light, then the three steps Write and press the seal, Remember first, and Receipts, with U.S. regular gasoline at 3.05 USD per gallon in the week of 11 Nov 2024 and 3.81 in the week of 16 Nov 2026" width="800">
@@ -91,17 +91,17 @@ So before the seal breaks, you remember first. You write what you think you answ
 
 I wrote the steering, the specs and the loop tooling. A crew of Kiro agents wrote the product through tickets. The detail is in [docs/kiro-writeup.md](docs/kiro-writeup.md). That write-up has not been updated to these counts yet.
 
-Repository counts were taken with git at base commit `bf9c9bcc8bb0522eb6057ef2660fd1705b033aa8` on 3 December 2026. Counts from the GitHub API or the Crew hook log were not recounted, and keep the date they were counted.
+Repository counts were taken with git at base commit `e109aca733634d0fd2577eefd6e5bcbf682380ff` on 3 December 2026. Counts from the GitHub API or the Crew hook log were not recounted, and keep the date they were counted.
 
-Commands for the git counts (run from the repository root, with `B=bf9c9bcc8bb0522eb6057ef2660fd1705b033aa8`):
+Commands for the git counts (run from the repository root, with `B=e109aca733634d0fd2577eefd6e5bcbf682380ff`):
 
 - 22 spec folders: `git ls-tree -d --name-only $B .kiro/specs/ | wc -l`
 - 8 steering docs: `git ls-tree --name-only $B .kiro/steering/ | wc -l`
 - 5 agents: `git ls-tree --name-only $B .kiro/agents/ | grep -c '\.json$'`
 - 4 hooks: `git ls-tree --name-only $B .kiro/hooks/ | wc -l`
 - 2 agents with Playwright MCP: `git show $B:.kiro/agents/<name>.json` for each agent file, then check which have a `playwright` entry under `mcpServers` (frontend-dev and qa)
-- 85 property test files: `git ls-tree -r --name-only $B | grep -c '\.property\.test\.ts$'`
-- 379 non-merge commits not ending in a PR number: `git log --no-merges --format=%s $B | grep -vcE '\(#[0-9]+\)$'`
+- 86 property test files: `git ls-tree -r --name-only $B | grep -c '\.property\.test\.ts$'`
+- 383 non-merge commits not ending in a PR number: `git log --no-merges --format=%s $B | grep -vcE '\(#[0-9]+\)$'`
 
 | Kiro feature | What it did here | Where to look | Number |
 |---|---|---|---|
@@ -111,7 +111,7 @@ Commands for the git counts (run from the repository root, with `B=bf9c9bcc8bb05
 | IDE hooks | On save: a tone check on copy, a ceremony-truth check, crypto tests, an agents check | [`.kiro/hooks/`](.kiro/hooks/), [write-up §3](docs/kiro-writeup.md#3-hooks) | 4 hooks (git, 3 December 2026) |
 | Agent stop hooks | A path-scope check for every build agent, and a tone check for `frontend-dev`, before a run can finish | [`tools/hooks/`](tools/hooks/), [write-up §3](docs/kiro-writeup.md#3-hooks) | 35 scope blocks and 5 tone blocks, 31 Oct to 27 Nov 2026 (hook log) |
 | MCP | Playwright MCP lets `qa` and `frontend-dev` click through each build and cite screenshots | [`.kiro/agents/qa.json`](.kiro/agents/qa.json), [write-up §6](docs/kiro-writeup.md#6-mcp) | 2 agents (git, 3 December 2026) |
-| Property-based tests | fast-check properties for the adapters, the change formula, the sealed format and the ceremony | [write-up §7](docs/kiro-writeup.md#7-property-based-testing) | 85 files (git, 3 December 2026) |
+| Property-based tests | fast-check properties for the adapters, the change formula, the sealed format and the ceremony | [write-up §7](docs/kiro-writeup.md#7-property-based-testing) | 86 files (git, 3 December 2026) |
 | Kiro Crew loop | Claim an issue, build, open a PR, CI, QA, merge or retry. After three failed fix runs it hands the issue to me | [`docs/agent-loop.md`](docs/agent-loop.md), [write-up §1](docs/kiro-writeup.md#1-kiro-surfaces) | 371 merged pull requests (GitHub, counted 27 November 2026) |
 
 ```mermaid
@@ -168,7 +168,7 @@ The full runbook is in [docs/agent-loop.md](docs/agent-loop.md).
 
 ### Who wrote what
 
-I wrote the steering, the specs, and the dispatcher and loop tooling: the QA prompt, CI and the agent prompts. The loop tooling had no spec. Most of the 379 non-merge commits on the base commit whose subject does not end in a pull request number are that direct work, with spec and steering changes (git, 3 December 2026). The role agents wrote the product: 292 of the 371 merged pull requests came from an agent branch (GitHub, counted 27 November 2026). Eleven issues reached `status:blocked` and came back to me (GitHub, counted 27 November 2026; [write-up §1](docs/kiro-writeup.md#1-kiro-surfaces), [§4](docs/kiro-writeup.md#4-spec-driven-development-compared-with-vibe-coding)).
+I wrote the steering, the specs, and the dispatcher and loop tooling: the QA prompt, CI and the agent prompts. The loop tooling had no spec. Most of the 383 non-merge commits on the base commit whose subject does not end in a pull request number are that direct work, with spec and steering changes (git, 3 December 2026). The role agents wrote the product: 292 of the 371 merged pull requests came from an agent branch (GitHub, counted 27 November 2026). Eleven issues reached `status:blocked` and came back to me (GitHub, counted 27 November 2026; [write-up §1](docs/kiro-writeup.md#1-kiro-surfaces), [§4](docs/kiro-writeup.md#4-spec-driven-development-compared-with-vibe-coding)).
 
 ## Known limits
 
