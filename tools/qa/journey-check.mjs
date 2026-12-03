@@ -74,6 +74,10 @@
 //   --reveal            Run J2 whatever the hour (the workflow sets it on manual runs
 //                       through GITHUB_EVENT_NAME=workflow_dispatch).
 //   --no-issue          Print results only; do not touch GitHub.
+//   --reduced-motion    Emulate prefers-reduced-motion: reduce in every browser context.
+//   --no-js-shot        Skip the JavaScript-disabled screenshot of / (saved under JOURNEY_SHOT_DIR).
+// After the checks the runner prints one TALLY line per section that sent demo requests
+// (J2, J11, J12, J13, J14), counting its letter and opening requests against the Client_Limits.
 // Exit: 0 every check passed, 1 a check failed or the GitHub step failed,
 // 2 the check could not start.
 
@@ -161,6 +165,25 @@ export function countWalkRequest(counts, method, url) {
 /** Whether one walk made exactly one prepare, one seal and one opening request. */
 export function walkCountsOk(counts) {
   return counts.letters === WALK_LETTER_POSTS && counts.openings === WALK_OPENING_POSTS;
+}
+
+// Client_Limits (tech.md, spec 21): the per-client limits on the letter and openings routes.
+export const CLIENT_LIMITS = {
+  seals: "10 seals per 10 minutes and 50 per 24 hours",
+  openings: "30 openings per 10 minutes",
+};
+
+/**
+ * One TALLY line: how many demo requests a section sent. Letter requests count the
+ * prepare and the seal together, so they are an upper bound on seals. Pure.
+ */
+export function tallyLine(section, counts) {
+  return `TALLY ${section} letter requests (prepare and seal)=${counts.letters} against ${CLIENT_LIMITS.seals}; openings=${counts.openings} against ${CLIENT_LIMITS.openings}`;
+}
+
+/** Stores one section's demo request counts on the run context, for the summary. */
+export function recordTally(ctx, section, counts) {
+  ctx.tally.push({ section, letters: counts.letters, openings: counts.openings });
 }
 export const EVIDENCE_SIZES = ["2560x1440", "1366x800", "1280x800", "390x844", "360x640"];
 export const PHONE_SIZES = ["390x844", "360x640"];
@@ -293,7 +316,15 @@ export function planJourneyIssue(results, openIssue, runAtIso) {
 }
 
 export function parseArgs(argv) {
-  const opts = { url: null, chromium: null, require: [...ALL_CHECKS], reveal: false, issue: true };
+  const opts = {
+    url: null,
+    chromium: null,
+    require: [...ALL_CHECKS],
+    reveal: false,
+    issue: true,
+    reducedMotion: false,
+    noJsShot: false,
+  };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     const take = () => {
@@ -307,16 +338,28 @@ export function parseArgs(argv) {
     else if (arg === "--require") opts.require = take().split(",").map((s) => s.trim().toUpperCase()).filter(Boolean);
     else if (arg === "--reveal") opts.reveal = true;
     else if (arg === "--no-issue") opts.issue = false;
+    else if (arg === "--reduced-motion") opts.reducedMotion = true;
+    else if (arg === "--no-js-shot") opts.noJsShot = true;
     else throw new Error(`unknown option ${arg}`);
   }
   if (!opts.url) throw new Error("--url is required");
   return opts;
 }
 
-/** A page whose requests to any origin but `origin` are aborted (A6.5). */
-async function newPage(browser, origin, size) {
+/**
+ * A page whose requests to any origin but `origin` are aborted (A6.5). `motion` is
+ * the prefers-reduced-motion emulation ("reduce" or "no-preference"); `javaScript`
+ * false disables JavaScript for the context.
+ */
+async function newPage(browser, origin, size, motion = "no-preference", javaScript = true) {
   const [width, height] = parseSize(size);
-  const context = await browser.newContext({ viewport: { width, height }, isMobile: width < 600, hasTouch: width < 600 });
+  const context = await browser.newContext({
+    viewport: { width, height },
+    isMobile: width < 600,
+    hasTouch: width < 600,
+    reducedMotion: motion,
+    javaScriptEnabled: javaScript,
+  });
   await context.route("**/*", (route) => {
     const url = route.request().url();
     if (url.startsWith("data:") || url.startsWith("blob:") || new URL(url).origin === origin) return route.continue();
@@ -477,7 +520,7 @@ async function liveStepSnapshot(page, errors) {
  */
 async function checkLiveWalk(browser, ctx) {
   for (const size of LIVE_WALK_SIZES) {
-    const { context, page } = await newPage(browser, ctx.origin, size);
+    const { context, page } = await newPage(browser, ctx.origin, size, ctx.motion);
     const errors = [];
     page.on("console", (msg) => {
       if (msg.type() === "error") errors.push(msg.text());
@@ -542,6 +585,7 @@ async function checkLastWalk(browser, ctx, variant) {
   let reached = "open /demo/live";
   const finish = (status, measured) => {
     ctx.add(res(id, where, status, redactKey(measured, key), redactKey(threshold, key)));
+    recordTally(ctx, id, requests);
   };
   const counts = () => `requests=${requests.total} letters=${requests.letters} openings=${requests.openings}`;
   const watch = (page) =>
@@ -551,7 +595,7 @@ async function checkLastWalk(browser, ctx, variant) {
     });
 
   try {
-    const main = await newPage(browser, ctx.origin, LAST_WALK_SIZE);
+    const main = await newPage(browser, ctx.origin, LAST_WALK_SIZE, ctx.motion);
     contexts.push(main.context);
     const { page } = main;
     watch(page);
@@ -612,7 +656,7 @@ async function checkLastWalk(browser, ctx, variant) {
     await page.locator('[data-live-countdown="ready"]').first().waitFor({ state: "visible", timeout: LAST_WALK_LIMITS_MS.countdown });
 
     reached = "open the letter link";
-    const opened = await newPage(browser, ctx.origin, LAST_WALK_SIZE);
+    const opened = await newPage(browser, ctx.origin, LAST_WALK_SIZE, ctx.motion);
     contexts.push(opened.context);
     const letter = opened.page;
     watch(letter);
@@ -799,10 +843,13 @@ async function checkRealSeal(browser, ctx) {
   const shots = [];
   const contexts = [];
   let reached = "open /seal";
-  const finish = (status, measured) => ctx.add(res("J13", where, status, measured, threshold));
+  const finish = (status, measured) => {
+    ctx.add(res("J13", where, status, measured, threshold));
+    recordTally(ctx, "J13", requests);
+  };
 
   try {
-    const { context, page } = await newPage(browser, ctx.origin, LAST_WALK_SIZE);
+    const { context, page } = await newPage(browser, ctx.origin, LAST_WALK_SIZE, ctx.motion);
     contexts.push(context);
     page.on("request", (req) => {
       requests.total += 1;
@@ -931,7 +978,7 @@ async function checkReadmeWalk(browser, ctx) {
         ? "README walk: recall, record, break the seal, see the receipts, both tamper controls, close reached, one opening request"
         : "README walk: recall, record, break the seal, letter, close reached, one opening request";
       const requests = { total: 0, letters: 0, openings: 0 };
-      const { context, page } = await newPage(browser, ctx.origin, size);
+      const { context, page } = await newPage(browser, ctx.origin, size, ctx.motion);
       page.on("request", (req) => {
         requests.total += 1;
         countWalkRequest(requests, req.method(), req.url());
@@ -950,9 +997,35 @@ async function checkReadmeWalk(browser, ctx) {
         const first = String(error?.message ?? error).split("\n")[0].slice(0, 160);
         ctx.add(res("J14", where, "fail", `walk error: ${first}; requests=${requests.total} openings=${requests.openings}`, threshold));
       } finally {
+        recordTally(ctx, "J14", requests);
         await context.close();
       }
     }
+  }
+}
+
+/**
+ * Screenshot of / at 1440x900 with JavaScript disabled, saved under ctx.shotDir. It is
+ * evidence, not a gate: a failure prints a note and never fails the run. Runs only
+ * with the page sweep, and only unless --no-js-shot is given.
+ */
+async function jsOffShot(browser, ctx) {
+  const where = `/ ${LAST_WALK_SIZE} javaScriptEnabled=false`;
+  const threshold = "screenshot saved from the server-rendered page";
+  let context;
+  try {
+    const made = await newPage(browser, ctx.origin, LAST_WALK_SIZE, ctx.motion, false);
+    context = made.context;
+    const r = await made.page.goto(`${ctx.origin}/`, { waitUntil: "load" });
+    if (!r || r.status() !== 200) throw new Error(`HTTP ${r?.status() ?? "none"}`);
+    mkdirSync(ctx.shotDir, { recursive: true });
+    const file = `js-off-${LAST_WALK_SIZE}.png`;
+    await made.page.screenshot({ path: join(ctx.shotDir, file) });
+    ctx.add(res("JS-off", where, "note", `shot=${file}`, threshold));
+  } catch (error) {
+    ctx.add(res("JS-off", where, "note", `screenshot not taken: ${String(error?.message ?? error).split("\n")[0]}`, threshold));
+  } finally {
+    await context?.close().catch(() => {});
   }
 }
 
@@ -972,6 +1045,8 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
   const ctx = {
     origin: new URL(opts.url).origin,
     shotDir: env.JOURNEY_SHOT_DIR || join(tmpdir(), "revenant-journey-check"),
+    motion: opts.reducedMotion ? "reduce" : "no-preference",
+    tally: [],
     wants: (id) => wanted.has(id),
     add: (r) => {
       results.push(r);
@@ -1004,7 +1079,7 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
       const sweep = ["J2", "J3", "J5", "J6", "J7", "J8"].some((id) => wanted.has(id));
       for (const size of sweep ? EVIDENCE_SIZES : []) {
         for (const route of plain) {
-          const { context, page } = await newPage(browser, ctx.origin, size);
+          const { context, page } = await newPage(browser, ctx.origin, size, ctx.motion);
           try {
             const r = await page.goto(`${ctx.origin}${route}`, { waitUntil: "load" });
             if (!r || r.status() !== 200) {
@@ -1030,7 +1105,7 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
         for (const key of PERSONAS) {
           const route = `/demo/personas/${key}`;
           if (doReveal && size === REVEAL_SIZE) continue;
-          const { context, page } = await newPage(browser, ctx.origin, size);
+          const { context, page } = await newPage(browser, ctx.origin, size, ctx.motion);
           try {
             const r = await page.goto(`${ctx.origin}${route}`, { waitUntil: "load" });
             if (!r || r.status() !== 200 || !(await waitForFirstStage(page))) {
@@ -1051,10 +1126,16 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
           }
         }
       }
+      if (sweep && !opts.noJsShot) await jsOffShot(browser, ctx);
       if (doReveal) {
         for (const key of PERSONAS) {
           const route = `/demo/personas/${key}`;
-          const { context, page } = await newPage(browser, ctx.origin, REVEAL_SIZE);
+          const { context, page } = await newPage(browser, ctx.origin, REVEAL_SIZE, ctx.motion);
+          const requests = { total: 0, letters: 0, openings: 0 };
+          page.on("request", (req) => {
+            requests.total += 1;
+            countWalkRequest(requests, req.method(), req.url());
+          });
           try {
             await personaReveal(page, ctx, key, REVEAL_SIZE, async (stage) => {
               await sleep(stage === "recall" ? 2600 : 800);
@@ -1067,6 +1148,7 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
           } catch (error) {
             ctx.add(res("J2", `${route} ${REVEAL_SIZE}`, "fail", `walk error: ${String(error?.message ?? error).split("\n")[0]}`, "close reached"));
           } finally {
+            recordTally(ctx, "J2", requests);
             await context.close();
           }
         }
@@ -1084,6 +1166,7 @@ export async function main(argv = process.argv.slice(2), env = process.env) {
 
   const failed = results.filter((r) => r.status === "fail").length;
   console.log(`\nChecks: ${results.length}. Failed: ${failed}. Notes: ${results.filter((r) => r.status === "note").length}.`);
+  for (const entry of ctx.tally) console.log(tallyLine(entry.section, entry));
   let issueCode = 0;
   if (opts.issue) issueCode = await manageIssue(results, runAtIso, env);
   return failed || issueCode ? 1 : 0;
