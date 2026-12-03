@@ -24,7 +24,7 @@ DESCRIPTIONS = {
 COMMON_SHELL = [
     "npm *", "npx *", "node *", "bash scripts/check.sh*",
     "git status*", "git diff*", "git log*", "git show*", "git add *", "git commit *",
-    "git rev-parse*", "git ls-files*", "ls*", "mkdir *", "pwd",
+    "git merge*", "git rev-parse*", "git ls-files*", "ls*", "mkdir *", "pwd",
 ]
 CONTAINER_SHELL = ["docker run*", "docker rm*", "docker stop*", "docker logs*"]
 EXTRA_SHELL = {
