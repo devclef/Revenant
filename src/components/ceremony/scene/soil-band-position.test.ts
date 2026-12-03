@@ -13,7 +13,12 @@
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+
+import { SceneShell } from "./SceneShell";
+import { SoilStrip } from "./SoilStrip";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const read = (name: string) => readFileSync(resolve(here, name), "utf8");
@@ -166,6 +171,32 @@ describe("--soil-clear reserves the Soil_Band at the Scene bottom (B2.1)", () =>
   it("renders the soil strip inside the backdrop, which is what the reserve keys on", () => {
     expect(read("SoilStrip.tsx")).toContain("data-soil-strip");
     expect(read("SceneBackdrop.tsx")).toContain("<SoilStrip />");
+  });
+
+  it("puts a soil strip drawn by a page inside the Scene root and its main, so the reserve applies", () => {
+    const html = renderToStaticMarkup(
+      createElement(
+        SceneShell,
+        { variant: "plain", demo: false },
+        createElement(SoilStrip),
+      ),
+    );
+    const sceneStart = html.indexOf('class="');
+    expect(html.startsWith("<div")).toBe(true);
+    const mainStart = html.indexOf("<main");
+    const stripAt = html.indexOf("data-soil-strip");
+    const mainEnd = html.indexOf("</main>");
+    expect(mainStart).toBeGreaterThan(sceneStart);
+    expect(stripAt).toBeGreaterThan(mainStart);
+    expect(stripAt).toBeLessThan(mainEnd);
+    expect(html.endsWith("</div>")).toBe(true);
+  });
+
+  it("draws no soil strip on a plain Scene without a backdrop, so no reserve is applied there", () => {
+    const html = renderToStaticMarkup(
+      createElement(SceneShell, { variant: "plain", demo: false }, createElement("p", null, "x")),
+    );
+    expect(html).not.toContain("data-soil-strip");
   });
 
   it("uses the same drawn height as the strip, so the reserve tracks the band", () => {
