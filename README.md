@@ -87,18 +87,20 @@ So before the seal breaks, you remember first. You write what you think you answ
 
 ## Built with Kiro
 
-I wrote the steering, the specs and the loop tooling. A crew of Kiro agents wrote the product through tickets. The detail, with the command behind every number, is in [docs/kiro-writeup.md](docs/kiro-writeup.md). Numbers were counted at `main` commit `0371699` on 27 November 2026.
+I wrote the steering, the specs and the loop tooling. A crew of Kiro agents wrote the product through tickets. The detail, with the command behind every number, is in [docs/kiro-writeup.md](docs/kiro-writeup.md).
+
+Repository counts were taken with git at base commit `bf9c9bcc8bb0522eb6057ef2660fd1705b033aa8` on 3 December 2026. Counts from the GitHub API or the Crew hook log were not recounted, and keep the date they were counted.
 
 | Kiro feature | What it did here | Where to look | Number |
 |---|---|---|---|
-| Specs | Requirements, design and tasks per feature. One task is one GitHub issue and one pull request | [`.kiro/specs/`](.kiro/specs/), [write-up §4](docs/kiro-writeup.md#4-spec-driven-development-compared-with-vibe-coding) | 21 spec folders |
-| Steering | Non-negotiables: data integrity, neutrality, tone, crypto and more. Six load always; crypto and deploy rules load only for their files | [`.kiro/steering/`](.kiro/steering/), [write-up §5](docs/kiro-writeup.md#5-steering) | 8 docs |
-| Custom agents | `platform-dev`, `crypto-dev`, `data-dev`, `frontend-dev`, each fenced to its own paths, and `qa`, which reviews every PR | [`.kiro/agents/`](.kiro/agents/), [write-up §2](docs/kiro-writeup.md#2-the-custom-agents) | 5 agents |
-| IDE hooks | On save: a tone check on copy, a ceremony-truth check, crypto tests, an agents check | [`.kiro/hooks/`](.kiro/hooks/), [write-up §3](docs/kiro-writeup.md#3-hooks) | 4 hooks |
-| Agent stop hooks | A path-scope check for every build agent, and a tone check for `frontend-dev`, before a run can finish | [`tools/hooks/`](tools/hooks/), [write-up §3](docs/kiro-writeup.md#3-hooks) | 35 scope blocks and 5 tone blocks, 31 Oct to 27 Nov 2026 |
-| MCP | Playwright MCP lets `qa` and `frontend-dev` click through each build and cite screenshots | [`.kiro/agents/qa.json`](.kiro/agents/qa.json), [write-up §6](docs/kiro-writeup.md#6-mcp) | 2 agents |
-| Property-based tests | fast-check properties for the adapters, the change formula, the sealed format and the ceremony | [write-up §7](docs/kiro-writeup.md#7-property-based-testing) | 106 files |
-| Kiro Crew loop | Claim an issue, build, open a PR, CI, QA, merge or retry. After three failed fix runs it hands the issue to me | [`docs/agent-loop.md`](docs/agent-loop.md), [write-up §1](docs/kiro-writeup.md#1-kiro-surfaces) | 371 merged pull requests |
+| Specs | Requirements, design and tasks per feature. One task is one GitHub issue and one pull request | [`.kiro/specs/`](.kiro/specs/), [write-up §4](docs/kiro-writeup.md#4-spec-driven-development-compared-with-vibe-coding) | 22 spec folders (git, 3 December 2026) |
+| Steering | Non-negotiables: data integrity, neutrality, tone, crypto and more. Six load always; crypto and deploy rules load only for their files | [`.kiro/steering/`](.kiro/steering/), [write-up §5](docs/kiro-writeup.md#5-steering) | 8 docs (git, 3 December 2026) |
+| Custom agents | `platform-dev`, `crypto-dev`, `data-dev`, `frontend-dev`, each fenced to its own paths, and `qa`, which reviews every PR | [`.kiro/agents/`](.kiro/agents/), [write-up §2](docs/kiro-writeup.md#2-the-custom-agents) | 5 agents (git, 3 December 2026) |
+| IDE hooks | On save: a tone check on copy, a ceremony-truth check, crypto tests, an agents check | [`.kiro/hooks/`](.kiro/hooks/), [write-up §3](docs/kiro-writeup.md#3-hooks) | 4 hooks (git, 3 December 2026) |
+| Agent stop hooks | A path-scope check for every build agent, and a tone check for `frontend-dev`, before a run can finish | [`tools/hooks/`](tools/hooks/), [write-up §3](docs/kiro-writeup.md#3-hooks) | 35 scope blocks and 5 tone blocks, 31 Oct to 27 Nov 2026 (hook log) |
+| MCP | Playwright MCP lets `qa` and `frontend-dev` click through each build and cite screenshots | [`.kiro/agents/qa.json`](.kiro/agents/qa.json), [write-up §6](docs/kiro-writeup.md#6-mcp) | 2 agents (git, 3 December 2026) |
+| Property-based tests | fast-check properties for the adapters, the change formula, the sealed format and the ceremony | [write-up §7](docs/kiro-writeup.md#7-property-based-testing) | 85 files (git, 3 December 2026) |
+| Kiro Crew loop | Claim an issue, build, open a PR, CI, QA, merge or retry. After three failed fix runs it hands the issue to me | [`docs/agent-loop.md`](docs/agent-loop.md), [write-up §1](docs/kiro-writeup.md#1-kiro-surfaces) | 371 merged pull requests (GitHub, counted 27 November 2026) |
 
 ```mermaid
 flowchart TB
@@ -154,7 +156,7 @@ The full runbook is in [docs/agent-loop.md](docs/agent-loop.md).
 
 ### Who wrote what
 
-I wrote the steering, the specs, and the dispatcher and loop tooling: the QA prompt, CI and the agent prompts. The loop tooling had no spec. Most of the 99 commits that did not come through a ticket pull request are that direct work, with spec and steering changes. The role agents wrote the product: 292 of the 371 merged pull requests came from an agent branch. Eleven issues reached `status:blocked` and came back to me ([write-up §1](docs/kiro-writeup.md#1-kiro-surfaces), [§4](docs/kiro-writeup.md#4-spec-driven-development-compared-with-vibe-coding)).
+I wrote the steering, the specs, and the dispatcher and loop tooling: the QA prompt, CI and the agent prompts. The loop tooling had no spec. Most of the 379 non-merge commits on the base commit whose subject does not end in a pull request number are that direct work, with spec and steering changes (git, 3 December 2026). The role agents wrote the product: 292 of the 371 merged pull requests came from an agent branch (GitHub, counted 27 November 2026). Eleven issues reached `status:blocked` and came back to me (GitHub, counted 27 November 2026; [write-up §1](docs/kiro-writeup.md#1-kiro-surfaces), [§4](docs/kiro-writeup.md#4-spec-driven-development-compared-with-vibe-coding)).
 
 ## Known limits
 
