@@ -87,9 +87,19 @@ So before the seal breaks, you remember first. You write what you think you answ
 
 ## Built with Kiro
 
-I wrote the steering, the specs and the loop tooling. A crew of Kiro agents wrote the product through tickets. The detail, with the command behind every number, is in [docs/kiro-writeup.md](docs/kiro-writeup.md).
+I wrote the steering, the specs and the loop tooling. A crew of Kiro agents wrote the product through tickets. The detail is in [docs/kiro-writeup.md](docs/kiro-writeup.md). That write-up has not been updated to these counts yet.
 
 Repository counts were taken with git at base commit `bf9c9bcc8bb0522eb6057ef2660fd1705b033aa8` on 3 December 2026. Counts from the GitHub API or the Crew hook log were not recounted, and keep the date they were counted.
+
+Commands for the git counts (run from the repository root, with `B=bf9c9bcc8bb0522eb6057ef2660fd1705b033aa8`):
+
+- 22 spec folders: `git ls-tree -d --name-only $B .kiro/specs/ | wc -l`
+- 8 steering docs: `git ls-tree --name-only $B .kiro/steering/ | wc -l`
+- 5 agents: `git ls-tree --name-only $B .kiro/agents/ | grep -c '\.json$'`
+- 4 hooks: `git ls-tree --name-only $B .kiro/hooks/ | wc -l`
+- 2 agents with Playwright MCP: `git show $B:.kiro/agents/<name>.json` for each agent file, then check which have a `playwright` entry under `mcpServers` (frontend-dev and qa)
+- 85 property test files: `git ls-tree -r --name-only $B | grep -c '\.property\.test\.ts$'`
+- 379 non-merge commits not ending in a PR number: `git log --no-merges --format=%s $B | grep -vcE '\(#[0-9]+\)$'`
 
 | Kiro feature | What it did here | Where to look | Number |
 |---|---|---|---|
