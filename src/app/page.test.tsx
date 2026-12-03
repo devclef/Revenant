@@ -315,6 +315,13 @@ describe("landing A4 integration in globals.css", () => {
       /@media \(min-width: 380px\) and \(max-width: 599\.98px\) \{\s*\[data-landing-column\] \[data-block="actions"\]\s*\{[^}]*top:\s*calc\(var\(--soil-top\) \+ var\(--soil-band\) \+ 1\.5rem - 6rem\)/,
     );
   });
+
+  it("caps the wide headline so its nowrap first line clears the Ghost body", () => {
+    const wide = css.slice(css.indexOf("@media (min-width: 1920px)"));
+    expect(wide).toMatch(
+      /\[data-landing-hero\] h1\s*\{[^}]*font-size:\s*4\.25rem/,
+    );
+  });
 });
 
 describe("landing page real seal link follows REAL_SEALING (B1)", () => {
