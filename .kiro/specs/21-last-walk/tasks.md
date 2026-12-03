@@ -345,7 +345,7 @@ Each task is one GitHub issue and one pull request for one role, inside that rol
 
 ### Part C: evidence and paperwork
 
-- [ ] 14. Property_Tags on every property test (C2)
+- [x] 14. Property_Tags on every property test (C2)
   - Agent: `platform-dev` · Depends on: none · Estimated size: M, ~300 changed lines (comments)
   - Follow 'Rules for every task' in tasks.md.
   - Scope: comment lines in every untagged `src/**/*.test.ts(x)` that uses `fc.assert` or is named `*.property.test.*` (shared), the rename of `src/components/ceremony/timings.property.test.ts` to `timings.test.ts`, `src/lib/property-tags.test.ts` (new).
@@ -356,10 +356,10 @@ Each task is one GitHub issue and one pull request for one role, inside that rol
     2. Rename `timings.property.test.ts` to `timings.test.ts`.
     3. `property-tags.test.ts` parses every `.kiro/specs/*/design.md` property heading (both the `### Property N: <title>` form and spec 17's `Property N: Bug Condition - <title>` form) and fails for a `*.property.test.*` file with no valid tag and not on its exemption list, and for a tag whose spec or title does not exist. The exemption list names each file with its reason; keep it as short as the evidence allows.
   - Acceptance:
-    - [ ] 14.1 Tags added and the rename
+    - [x] 14.1 Tags added and the rename
       - The commit body lists each file with the tag added, and states before and after counts with their commands (`git ls-files 'src/**/*.property.test.*' | wc -l`, and the tag grep from `design.md`).
       - _Requirements: 14.1, 14.2, 14.3, 14.5_
-    - [ ] 14.2 The tag scan
+    - [x] 14.2 The tag scan
       - _Requirements: 14.4_
   - Validation: `npx vitest run`, then the done check.
 
