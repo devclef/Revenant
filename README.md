@@ -174,14 +174,43 @@ These are also stated on [How it is sealed](https://revenant.devclef.se/how-it-i
 
 TypeScript, Next.js (App Router), PostgreSQL with Drizzle, WebCrypto and WebAuthn in the browser, Zod, Vitest with fast-check. One Docker image (`ghcr.io/devclef/revenant`) and a Helm chart with its own Postgres in `deploy/helm/revenant`.
 
+Run these steps in order from the repository root. They need Node.js 22 (the line the Dockerfile uses), npm, and Docker.
+
 ```bash
-npm install
-cp .env.example .env      # set DATABASE_URL
-npm run db:migrate && npm run dev
-./scripts/check.sh        # lint, typecheck and tests, as CI runs them
+# 1. Install the pinned dependencies from package-lock.json
+npm ci
+
+# 2. Start a throwaway Postgres for local use only (no password, bound to localhost)
+docker run -d --name revenant-postgres -p 5432:5432 \
+  -e POSTGRES_HOST_AUTH_METHOD=trust -e POSTGRES_DB=revenant postgres:16
+
+# 3. Create .env from the example, then set these names in it (see the list below)
+cp .env.example .env
+
+# 4. Export the variables in .env to the shell, migrate the database,
+#    and build the app with the persona letters sealed
+set -a && . ./.env && set +a
+npm run db:migrate
+npm run build && npm run seal-personas
+
+# 5. Start the app on http://localhost:3000
+RP_ID=localhost APP_ORIGIN=http://localhost:3000 REAL_SEALING=on npm start
 ```
 
+The variables in `.env.example` are `APP_VERSION`, `DATABASE_URL`, `RP_ID`, `APP_ORIGIN`, `REAL_SEALING`, `FIGURES_SOURCE`, `GITHUB_TOKEN`, `GITHUB_REPOSITORY` and `FRESHNESS_ASSIGNEE`. For a local run, set these in `.env`:
+
+- `DATABASE_URL=postgres://postgres@localhost:5432/revenant`
+- `RP_ID=localhost`
+- `APP_ORIGIN=http://localhost:3000`
+- `REAL_SEALING=on` (needed for `/seal`)
+
+The other variables are for the deployment and the CI freshness check, and the local run does not need them. The `.env` file is ignored by git, so the values you set stay on your machine.
+
+Then open `http://localhost:3000/demo/personas/us-maya` for the first persona letter, or `http://localhost:3000/demo/live` for the 30-second demo.
+
 Passkeys need HTTPS on their domain, or `localhost`. Production runs at `revenant.devclef.se` on a self-hosted RKE2 cluster via Fleet.
+
+Before a change is committed, run `./scripts/check.sh`, which runs lint, typecheck and tests as CI does.
 
 ## License
 
