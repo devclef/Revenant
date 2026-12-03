@@ -237,7 +237,8 @@ Each task is one GitHub issue and one pull request for one role, inside that rol
   - Out of scope: `src/app/page.tsx` and `src/app/globals.css` (task 10), the landing copy, the button set and order, the phone layout below 900 px, `/demo`.
   - Design sections: "A4: the landing hero and the band above the footer", fix part 1.
   - Steps:
-    1. `LandingGhost` renders the ghost holding `HeroEnvelope` through `PersonaGhost`'s held-envelope slot, marked `data-landing-ghost-holds`, so exactly one `[data-landing-seal]` is visible at every width.
+    1. `LandingGhost` renders the ghost holding `HeroEnvelope` in the held slot of the shared drawing `Ghost` (`src/components/ceremony/scene/Ghost.tsx`: its `children` render in `.heldSlot`, the same slot `PersonaGhost` passes its Envelope through), with `gradientId="ghost-body-landing"`, marked `data-landing-ghost-holds`, so exactly one `[data-landing-seal]` is visible at every width. `LandingGhost` is a server component: no `"use client"`, no `PersonaGhost`, no `eyes.ts`, no ceremony providers (R9.15 keeps `src/app/page.tsx`'s import graph clear of `PersonaGhost.tsx` and `eyes.ts`).
+    1a. Do not render `LandingGhost` from `LandingHero` or any other component. Only `src/app/page.tsx` renders it, in place of the backdrop's bare `Ghost`, and that is task 10. Until task 10, `/` renders exactly as on `main` (the column envelope stays visible, because the hide rule needs `[data-landing-ghost-holds]` on the page), and `src/test/landing*.test.tsx` and `src/app/page.test.tsx` pass unchanged. Test `LandingGhost` on its own in `src/components/landing/LandingGhost.test.tsx`.
     2. At 900 px and wider, hide the column's `[data-block="seal"]` when `body:has([data-landing-ghost-holds])`. Lay out the hero in two columns, the ghost in the light on a soil strip under it, so the ghost, envelope, h1 and primary button fit the First_Viewport at 1280×800 and 1440×900. Keep "Memory drifts with time." on one line at 1440 px (R5.4), with the text column wide enough that the line ends inside its box and clear of the ghost.
     3. `.main` reserves `--soil-clear` only when the scene draws its soil strip at the page bottom.
   - Acceptance:
@@ -267,6 +268,7 @@ Each task is one GitHub issue and one pull request for one role, inside that rol
   - Acceptance:
     - [ ] 10.1 Page wiring and the footer spacer
       - `page.test.tsx` and `src/test/landing*.test.tsx`: one ghost pit, the `LandingGhost` and column seals marked so CSS shows one, `data-landing-ghost-holds` present, the noscript rule present. `footer-layout.test.tsx` pins the 2 rem spacer.
+      - R9.15 in `src/test/landing.test.tsx` and `src/test/landing-ghost.test.tsx`: "holds no Envelope" changes to the pit holding the `HeroEnvelope` (and still not the Accent link); the one-pit test and the import-graph test (no `eyes.ts`, no `PersonaGhost.tsx` reached from `src/app/page.tsx`) stay as they are.
       - _Requirements: 6.1, 6.4, 6.5_
     - [ ] 10.2 LS1, HC1 and FG1
       - Failing fixtures: the 1440×900 boxes of `design.md` A4 (seal 740..907, ghost 812..1262 × 115..655 holding nothing, headline to x 860, Footer_Gap 238 px). Passing fixtures: this build's readings. LG1 unchanged.
@@ -282,7 +284,7 @@ Each task is one GitHub issue and one pull request for one role, inside that rol
 
 ### Part B: availability through judging
 
-- [ ] 11. Client_Limits on prepare and seal (B1)
+- [x] 11. Client_Limits on prepare and seal (B1)
   - Agent: `crypto-dev` · Depends on: none · Estimated size: M, ~350 changed lines
   - Follow 'Rules for every task' in tasks.md.
   - Scope: `src/lib/letter-store/rate-limit.ts` (new), `src/lib/letter-store/http.ts` (only an optional headers argument on `json()`), `src/app/api/letters/demo/prepare/route.ts`, `src/app/api/letters/demo/seal/route.ts`, `src/app/api/letters/prepare/route.ts`, `src/app/api/letters/seal/route.ts`, and the tests named below.
@@ -292,10 +294,10 @@ Each task is one GitHub issue and one pull request for one role, inside that rol
     1. Write `rate-limit.ts` as in the design, with a server-only guard like `clock.ts`, the buckets `prepare`, `demoSeal` and `realSeal`, `LIMITED_RESPONSE`, `clientKey` and `resetLimiterForTests`.
     2. Each route reads `clientKey(request.headers)`, checks `allows` first, answers the Limited_Response when it is false, and calls `record` only on its success response.
   - Acceptance:
-    - [ ] 11.1 The limiter and the four routes
+    - [x] 11.1 The limiter and the four routes
       - Route tests (with `X-Forwarded-For` set): the 21st prepare from one key in 10 minutes gets the Limited_Response with `Retry-After` and writes no draft; a request with no forwarding header is never limited; a different key still prepares; a rejected request (400, 409, 429 from a cap) does not count; the global caps still answer as before. Existing route tests call `resetLimiterForTests()` and pass unchanged. `no-console.test.ts` covers `rate-limit.ts` and the four routes.
       - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.6, 10.7_
-    - [ ] 11.2 Write property tests for the limiter and the key
+    - [x] 11.2 Write property tests for the limiter and the key
       - File: `src/lib/letter-store/rate-limit.property.test.ts`, two `it` blocks.
       - **Property 6: The limiter never admits more than its windows allow**
       - **Property 7: The Client_Key is the address the nearest proxy wrote**
@@ -303,7 +305,7 @@ Each task is one GitHub issue and one pull request for one role, inside that rol
   - Earlier-spec tests changed or retired: none expected; route tests gain only the reset. Name any other.
   - Validation: `npx vitest run src/lib/letter-store src/app/api/letters`, `LAYOUT_CHECK=1 bash scripts/check.sh` and `npm run live-walk` against a local build, with the count of 429 responses seen (0 expected) in a commit message body; then the done check.
 
-- [ ] 12. Openings bounded per client and per letter (B2)
+- [x] 12. Openings bounded per client and per letter (B2)
   - Agent: `crypto-dev` · Depends on: 11 · Estimated size: S, ~250 changed lines
   - Follow 'Rules for every task' in tasks.md.
   - Scope: `src/app/api/openings/route.ts`, `src/lib/letter-store/rate-limit.ts` (the openings buckets), `src/lib/letter-store/queries.ts` (only `findLetter` returning the letter kind), and the tests named below.
@@ -313,17 +315,17 @@ Each task is one GitHub issue and one pull request for one role, inside that rol
     1. Check `openingsClient` before reading the body. After the ciphertext is decoded and the letter is found and openable, check the byte buckets for the client and the letter (persona or other) and `openingsLetter` for live and real letters. Answer the Limited_Response when any is reached.
     2. After a successful insert, `record` every checked bucket, with the ciphertext byte count for byte buckets.
   - Acceptance:
-    - [ ] 12.1 The route and its limits
+    - [x] 12.1 The route and its limits
       - Route tests: 31 posts in 10 minutes from one key, the 11th record in an hour for one live letter, and a persona letter over 8 MiB in 24 hours each get the Limited_Response and insert nothing; a 404, 403 or 413 does not count; `route.test.ts` and `leak.test.ts` pass with the reset added.
       - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.5_
-    - [ ] 12.2 Write property test for the openings budgets
+    - [x] 12.2 Write property test for the openings budgets
       - File: `src/lib/letter-store/openings-limit.property.test.ts`.
       - **Property 8: Opening records stay inside their budgets**
       - **Validates: Requirements 11.1, 11.2, 11.3**
   - Earlier-spec tests changed or retired: none expected. Name any other.
   - Validation: `npx vitest run src/lib/letter-store src/app/api/openings`, then the done check.
 
-- [ ] 13. Journey_Check J11 and J12 (B3)
+- [x] 13. Journey_Check J11 and J12 (B3)
   - Agent: `platform-dev` · Depends on: none · Estimated size: M, ~400 changed lines
   - Follow 'Rules for every task' in tasks.md.
   - Scope: `tools/qa/journey-check.mjs`, `src/lib/qa-journey-check*.test.ts`, `src/test/journey-check.test.ts`.
@@ -333,10 +335,10 @@ Each task is one GitHub issue and one pull request for one role, inside that rol
     1. Add J11 to `ALL_CHECKS` (the default list). Add J12 to a new `ON_DEMAND_CHECKS` list that `--require` accepts but the default does not include.
     2. Implement both walks as in the design, copying the selectors from the Live_Walk with a comment naming their source.
   - Acceptance:
-    - [ ] 13.1 J11 and J12
+    - [x] 13.1 J11 and J12
       - Pure tests: argument parsing (J12 only with `--require`), the result line format, and a scan that no output, screenshot name or issue text built by J11 or J12 contains the key variable.
       - _Requirements: 12.1, 12.2, 12.3, 12.5_
-    - [ ] 13.2 Run against a local build and Production
+    - [x] 13.2 Run against a local build and Production
       - Run `node tools/qa/journey-check.mjs --url http://localhost:<port> --no-issue --require J11,J12` against a local build with `RP_ID=localhost`, then `--url https://revenant.devclef.se --no-issue --require J11` once. List both result lines and the request count per run in a commit message body.
       - _Requirements: 12.1, 12.4_
   - Validation: `npx vitest run src/lib`, then the done check.
@@ -361,7 +363,7 @@ Each task is one GitHub issue and one pull request for one role, inside that rol
       - _Requirements: 14.4_
   - Validation: `npx vitest run`, then the done check.
 
-- [ ] 15. Frontend cleanup: dead reveal modules, owner-check files, copy-test records (C5, C6)
+- [x] 15. Frontend cleanup: dead reveal modules, owner-check files, copy-test records (C5, C6)
   - Agent: `frontend-dev` · Depends on: none · Estimated size: M, ~1,200 removed lines
   - Follow 'Rules for every task' in tasks.md.
   - Scope: remove `src/components/reveal/Fingerprint.tsx`, `AuthorTestimony.tsx`, `RememberedAnswers.tsx`, `StagePanel.tsx` with their own tests; the `reveal.module.css` rules only they use; `src/components/live/owner-check.md`, `owner-check-pr.md`, `owner-check-shots/`; rewrite `content/personas/letters/eu-copy-test.md`, `us-copy-test.md`, `us-priya-copy-test.md`; update the tests named below.
@@ -372,16 +374,16 @@ Each task is one GitHub issue and one pull request for one role, inside that rol
     2. Remove the owner-check files.
     3. Apply the `neutrality.md` copy test to each persona's current letter, questions, sealed answers and recollections. Record each row's result, "Applied by frontend-dev on <date>", no real person's name, and nothing about the opening event or date spec 18 replaced.
   - Acceptance:
-    - [ ] 15.1 Dead modules removed
+    - [x] 15.1 Dead modules removed
       - `npm run build` succeeds; the commit body lists every removed file and class and the grep that shows no importer.
       - _Requirements: 18.1, 18.3_
-    - [ ] 15.2 Owner-check files removed and copy-test records current
+    - [x] 15.2 Owner-check files removed and copy-test records current
       - `retired-phrases.test.ts` and `persona-dates-guard.test.ts` pass; a grep for "Result: pending" and for the removed name in `content/` returns nothing.
       - _Requirements: 17.2, 17.3_
   - Earlier-spec tests changed or retired: the tests named in step 1 and the four removed modules' own tests. Name each.
   - Validation: `npx vitest run src/components`, then the done check.
 
-- [ ] 16. Data cleanup: `merge.ts` and the `respond.ts` comment (C6)
+- [x] 16. Data cleanup: `merge.ts` and the `respond.ts` comment (C6)
   - Agent: `data-dev` · Depends on: none · Estimated size: S, ~150 removed lines
   - Follow 'Rules for every task' in tasks.md.
   - Scope: remove `src/lib/figures/merge.ts`, `merge.test.ts`, `merge.property.test.ts`; the comment at `src/app/api/figures/respond.ts:62`.
@@ -391,7 +393,7 @@ Each task is one GitHub issue and one pull request for one role, inside that rol
     1. Prove `mergeLoadedFigures` has no non-test importer, then remove the three files.
     2. Rewrite the `respond.ts` comment to say a failed read answers 200 with the bundled fallback and `no-store`, and 500 only when no series has a bundled figure.
   - Acceptance:
-    - [ ] 16.1 `merge.ts` removed and the comment true
+    - [x] 16.1 `merge.ts` removed and the comment true
       - _Requirements: 18.1, 18.2, 18.3_
   - Validation: `npx vitest run src/lib/figures src/app/api/figures`, then the done check.
 

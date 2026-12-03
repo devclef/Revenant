@@ -38,6 +38,12 @@ import {
   json,
 } from "@/lib/letter-store/http";
 import { SEAL_BODY_MAX_CHARS } from "@/lib/letter-store/live-constants";
+import {
+  LIMITED_RESPONSE,
+  REAL_SEAL_BUCKET,
+  clientKey,
+  limiter,
+} from "@/lib/letter-store/rate-limit";
 import { storeRealLetter } from "@/lib/letter-store/real";
 import {
   LetterStoreError,
@@ -78,6 +84,13 @@ const STORE_ERROR_RESPONSE: Partial<
 export async function POST(request: Request): Promise<Response> {
   if (!realSealingOn()) {
     return json(404, REAL_SEALING_OFF);
+  }
+
+  // Client_Limit: checked before the body is read. A request with no proxy
+  // address skips the limit entirely.
+  const key = clientKey(request.headers);
+  if (key !== null && !limiter.allows(REAL_SEAL_BUCKET, key, Date.now())) {
+    return json(429, LIMITED_RESPONSE.body, LIMITED_RESPONSE.headers);
   }
 
   try {
@@ -141,6 +154,8 @@ export async function POST(request: Request): Promise<Response> {
     });
     // Check (6) proved the recomputed hash equals `submittedHash`, so that is the
     // stored value.
+    // Only a successful seal counts against the limit.
+    if (key !== null) limiter.record(REAL_SEAL_BUCKET, key, Date.now());
     return json(201, {
       letterId: stored.letterId,
       sealedAt: stored.sealedAt.toISOString(),

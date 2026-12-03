@@ -23,6 +23,7 @@ import {
   encodeBase64url,
   envelopeHash,
 } from "@/lib/seal-format";
+import { resetLimiterForTests } from "@/lib/letter-store/rate-limit";
 
 // feature-flags.ts imports `server-only`, which throws outside a server bundle.
 vi.mock("server-only", () => ({}));
@@ -97,6 +98,7 @@ beforeEach(() => {
   process.env.REAL_SEALING = "on";
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(NOW_MS);
+  resetLimiterForTests();
   storeRealLetterSpy.mockReset();
   storeRealLetterSpy.mockResolvedValue({
     letterId: ID,
@@ -290,5 +292,58 @@ describe("POST /api/letters/seal: store errors and success", () => {
     const text = await res.text();
     expect(JSON.parse(text)).toEqual({ error: "internal" });
     expect(text).not.toContain("MARKER-9931");
+  });
+});
+
+describe("POST /api/letters/seal: Client_Limit", () => {
+  /** A valid real seal from one proxy address, or with no address when omitted. */
+  async function sealFrom(address?: string): Promise<Request> {
+    const headers: Record<string, string> = { "content-type": "application/json" };
+    if (address !== undefined) headers["x-forwarded-for"] = address;
+    return new Request(URL_UNDER_TEST, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(await validBody(realEnvelope(EARLIEST_MS))),
+    });
+  }
+
+  it("the 6th real seal from one key in an hour gets 429 with Retry-After and stores nothing", async () => {
+    for (let i = 0; i < 5; i++) {
+      expect((await POST(await sealFrom("203.0.113.7"))).status).toBe(201);
+    }
+    storeRealLetterSpy.mockClear();
+
+    const res = await POST(await sealFrom("203.0.113.7"));
+    expect(res.status).toBe(429);
+    expect(res.headers.get("Retry-After")).toBe("600");
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
+    expect(await res.json()).toEqual({ error: "busy" });
+    expect(storeRealLetterSpy).not.toHaveBeenCalled();
+  });
+
+  it("a request without the forwarding header is never limited", async () => {
+    for (let i = 0; i < 6; i++) {
+      expect((await POST(await sealFrom())).status).toBe(201);
+    }
+  });
+
+  it("a different key still seals after one key is limited", async () => {
+    for (let i = 0; i < 5; i++) {
+      await POST(await sealFrom("203.0.113.7"));
+    }
+    expect((await POST(await sealFrom("203.0.113.7"))).status).toBe(429);
+    expect((await POST(await sealFrom("198.51.100.9"))).status).toBe(201);
+  });
+
+  it("rejected requests do not count against the limit", async () => {
+    for (let i = 0; i < 6; i++) {
+      const bad = new Request(URL_UNDER_TEST, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-forwarded-for": "203.0.113.7" },
+        body: "not json",
+      });
+      expect((await POST(bad)).status).toBe(400);
+    }
+    expect((await POST(await sealFrom("203.0.113.7"))).status).toBe(201);
   });
 });

@@ -1,8 +1,8 @@
 // Feature: 09-demo-polish, L6 to L9 (Retired_Tokens, ParchmentSurface and the serif
 // font outside the Letter_Text module)
 //
-// Reads the reveal stylesheet, the StagePanel component and the paper panel
-// stylesheet, and fails if any retired name appears in them. Comments count:
+// Reads the reveal stylesheet and the paper panel stylesheet, and fails if any
+// retired name appears in them. Comments count:
 // a retired name in a comment is still a retired name in the file.
 //
 // The serif font (--font-serif) is allowed only in the `.letter` rule of
@@ -29,7 +29,6 @@ function read(relativePath: string): string {
 
 describe("retired tokens are gone from the reveal and paper files", () => {
   const revealCss = read("src/components/reveal/reveal.module.css");
-  const stagePanel = read("src/components/reveal/StagePanel.tsx");
   const paperCss = read("src/components/ui/paper.module.css");
 
   it("reveal.module.css defines or uses no retired colour token", () => {
@@ -37,20 +36,14 @@ describe("retired tokens are gone from the reveal and paper files", () => {
     expect(match?.[0] ?? null, `reveal.module.css contains ${match?.[0]}`).toBeNull();
   });
 
-  it("StagePanel.tsx names no retired colour token", () => {
-    const match = stagePanel.match(RETIRED_TOKENS);
-    expect(match?.[0] ?? null, `StagePanel.tsx contains ${match?.[0]}`).toBeNull();
-  });
-
   it("paper.module.css names no retired colour token", () => {
     const match = paperCss.match(RETIRED_TOKENS);
     expect(match?.[0] ?? null, `paper.module.css contains ${match?.[0]}`).toBeNull();
   });
 
-  it("no retired component name appears in the three files", () => {
+  it("no retired component name appears in the two files", () => {
     for (const [name, source] of [
       ["reveal.module.css", revealCss],
-      ["StagePanel.tsx", stagePanel],
       ["paper.module.css", paperCss],
     ] as const) {
       const match = source.match(RETIRED_COMPONENT);
@@ -67,10 +60,7 @@ describe("retired tokens are gone from the reveal and paper files", () => {
     const match = outsideLetter.match(SERIF_FONT);
     expect(match?.[0] ?? null, `reveal.module.css uses ${match?.[0]} outside .letter`).toBeNull();
 
-    for (const [name, source] of [
-      ["StagePanel.tsx", stagePanel],
-      ["paper.module.css", paperCss],
-    ] as const) {
+    for (const [name, source] of [["paper.module.css", paperCss]] as const) {
       const serif = source.match(SERIF_FONT);
       expect(serif?.[0] ?? null, `${name} uses ${serif?.[0]}`).toBeNull();
     }

@@ -57,6 +57,7 @@ function sealedRow(overrides: Partial<LetterRow> = {}): LetterRow {
     opensAt: new Date("2027-02-01T00:00:00.000Z"),
     serverSecret: Buffer.alloc(32, 7),
     demo: false,
+    kind: "real",
     dbNow: new Date("2026-11-15T09:30:00.000Z"),
     ...overrides,
   };
