@@ -4,11 +4,15 @@
 
 Never record a passkey, a backup key, letter text or an answer in this file. Record only the ids, sizes, motion settings, results and screenshot names.
 
+## Production build
+
+- Source: `GET https://revenant.devclef.se/api/health`, read 2026-12-03T15:14:22Z (UTC)
+- Commit SHA of the code that was walked: `63e4f7abbeae3f1d571dae5c6a854b5299578303`
+- Version reported by `/api/health`: `ok` status, version `63e4f7abbeae3f1d571dae5c6a854b5299578303`
+- Image: not returned by `/api/health` (the endpoint returns only `status` and `version`). The image is `ghcr.io/devclef/revenant`; its tag is not recorded here.
+
 ## Run header
 
-- Commit SHA of the code that was walked: `63e4f7abbeae3f1d571dae5c6a854b5299578303` (from `GET https://revenant.devclef.se/api/health`, read 2026-12-03T15:14:22Z)
-- Image: not returned by `/api/health` (the endpoint returns only `status` and `version`). The image is `ghcr.io/devclef/revenant`; its tag is not recorded here.
-- Version reported by `/api/health`: `ok` status, version `63e4f7abbeae3f1d571dae5c6a854b5299578303`
 - Date and time of the run (UTC): 2026-12-03T15:14:22Z (health read; the walks follow)
 - Origin: https://revenant.devclef.se
 - Journey_Check command, first pass: `node tools/qa/journey-check.mjs --url https://revenant.devclef.se --no-issue --reveal --require J1,J2,J3,J4,J5,J6,J7,J8,J9,J10,J11,J12,J13,J14,Q1.2`
