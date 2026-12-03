@@ -53,10 +53,19 @@
 //                             at least 160 px (1440) and 120 px (390) wide, and the seal, the
 //                             Break the seal hold control ([data-seal-button]) and any Skip
 //                             control are inside the viewport (spec 13 U8.1 to U8.3).
-//   LS1   landing-seal        / at 1440x900 and 390x844: [data-landing-seal] is at least 160 px
-//                             (1440) and 120 px (390) wide, inside the First_Viewport, and the h1
-//                             and the primary call to action are inside it (spec 13 L1.1 to L1.3).
+//   LS1   landing-seal        / at 1440x900, 1280x800 and 390x844: the visible [data-landing-seal] is at
+//                             least 160 px (1440, 1280) and 120 px (390) wide, inside the First_Viewport,
+//                             and the h1 and the primary call to action are inside it (spec 13 L1.1 to
+//                             L1.3). A BLOCKER at 1280x800 and 1440x900 only (spec 21 requirement 6).
 //                             The row is LS1 because L1 is already the line-labels row.
+//   HC1   hero-holds          / at 1440x900 and 1280x800, where the Landing_Ghost is drawn: the visible
+//                             [data-landing-seal] lies inside the Ghost_Body_Box (the ghost less the G1
+//                             margins), its seal lies inside it, and no h1 line box meets it or the body
+//                             box (spec 21 requirement 6, design A4). Always a BLOCKER.
+//   FG1   footer-gap         every route at 1440x900, 1280x800 and 390x844: the Footer_Gap, from the
+//                             bottom of <main> (or the soil strip if lower) to the footer's first text
+//                             line, is at most 64 px. At 360x640 the footer sits below all content, with
+//                             no overlap (issue #199). Always a BLOCKER (spec 21 requirement 5).
 //   P1    press-envelope      /demo/live seal step at 1440x900 and 390x844: the Press_Envelope is the
 //                             largest element, a focusable button of at least 44x44 px, and the
 //                             Press_Envelope and at most one Seal_Button inside [data-press-column]
@@ -381,10 +390,17 @@ import {
   CT1_SIZES,
   CW1_SIZES,
   cwFailures,
+  FG1_GAP_SIZES,
+  FG1_MAX_GAP_PX,
+  FG1_OVERLAP_SIZES,
+  fg1Failures,
   frFailures,
   goFailures,
+  HC1_SIZES,
+  hc1Failures,
   lcFailures,
   lcTrackFailures,
+  LS1_MIN_PX,
   readCt1Failures,
   readFr1Reading,
   readGo1Soil,
@@ -393,6 +409,7 @@ import {
   readTt1Reading,
   readUq1Reading,
   sfFailures,
+  specBlockerAt,
   tb1Failures,
   ttFailures,
   uqFailures,
@@ -2265,12 +2282,51 @@ async function checkTicks(page, ctx) {
   ctx.rep.add(r.overlaps.length ? "polish" : "ok", "T2", detail, "tick-labels");
 }
 
+// FG1 (spec 21 requirement 5): the Footer_Gap is the distance from the bottom of <main> (its reserved
+// padding included) or of the soil strip, whichever is lower, to the footer's first line of text. The
+// footer box is also read, so the #199 overlap case can be checked at 360x640.
+const FG1_READ = () => {
+  const footer = document.querySelector("footer");
+  if (!footer) return { missing: true };
+  const main = document.querySelector("main");
+  let contentBottom = main ? main.getBoundingClientRect().bottom : null;
+  const soil = document.querySelector("[data-soil-strip]");
+  if (contentBottom !== null && soil && soil.getClientRects().length > 0) {
+    contentBottom = Math.max(contentBottom, soil.getBoundingClientRect().bottom);
+  }
+  const range = document.createRange();
+  range.selectNodeContents(footer);
+  const tops = [...range.getClientRects()].filter((r) => r.width > 0 && r.height > 0).map((r) => r.top);
+  return { missing: false, contentBottom, footerTop: footer.getBoundingClientRect().top, firstTextTop: tops.length ? Math.min(...tops) : null };
+};
+
+// Reports FG1 for the footer as read. The Footer_Gap is checked at FG1_GAP_SIZES, and the #199
+// overlap at FG1_OVERLAP_SIZES. Other sizes get no row.
+function checkFooterGap(ctx, r) {
+  const checkGap = FG1_GAP_SIZES.includes(ctx.size);
+  const checkOverlap = FG1_OVERLAP_SIZES.includes(ctx.size);
+  if (!checkGap && !checkOverlap) return;
+  if (r.missing || r.contentBottom === null) {
+    report(ctx, result("FG1", "footer-gap", "missing", "no <footer> or no <main> on this page, so FG1 was not measured"));
+    return;
+  }
+  const gap = r.firstTextTop === null ? null : r.firstTextTop - r.contentBottom;
+  const overlaps = r.footerTop < r.contentBottom - 0.5;
+  const problems = fg1Failures({ gap, overlaps, checkGap, checkOverlap });
+  const shownGap = gap === null ? "none" : `${Math.round(gap * 10) / 10}px`;
+  const threshold = checkGap ? `Footer_Gap<=${FG1_MAX_GAP_PX}px (FG1)` : "footer below all content, no overlap (#199)";
+  const detail = `Footer_Gap=${shownGap} overlap=${overlaps ? "yes" : "no"} viewport=${ctx.size} threshold=${threshold}${problems.length ? ` (${problems.join("; ")})` : ""}`;
+  report(ctx, result("FG1", "footer-gap", problems.length ? "fail" : "pass", detail));
+}
+
 async function checkFooter(page, ctx) {
   const before = await page.evaluate(() => window.scrollY);
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   await sleep(150);
   const r = await page.evaluate(FT1_READ);
+  const g = await page.evaluate(FG1_READ);
   await page.evaluate((y) => window.scrollTo(0, y), before);
+  checkFooterGap(ctx, g);
   if (r.missing) {
     ctx.rep.add("note", "FT1", "no <footer> on this page", "footer");
     return;
@@ -2446,7 +2502,8 @@ const result = (id, name, status, detail) => ({ id, name, status, detail });
 
 function report(ctx, r) {
   if (!r) return;
-  const level = r.status === "pass" ? "ok" : r.status === "missing" ? "note" : ctx.required.has(r.id) || SPEC15_CHECKS.includes(r.id) || S20_CHECKS.includes(r.id) ? "blocker" : "polish";
+  const blocks = ctx.required.has(r.id) || SPEC15_CHECKS.includes(r.id) || S20_CHECKS.includes(r.id) || specBlockerAt(r.id, ctx.size);
+  const level = r.status === "pass" ? "ok" : r.status === "missing" ? "note" : blocks ? "blocker" : "polish";
   ctx.rep.add(level, r.id, r.detail, r.name);
 }
 
@@ -3098,6 +3155,7 @@ async function landing(context, ctx) {
       await guard(ctx, "NT1", () => checkNeutrality(page, ctx));
       await guard(ctx, "CTA1", () => checkLandingCtas(page, ctx));
       await guard(ctx, "LS1", () => checkLandingSeal(page, ctx));
+      await guard(ctx, "HC1", () => checkLandingHolds(page, ctx));
       await guard(ctx, "H1.6", () => checkLandingSections(page, ctx));
       await guard(ctx, "LF1", () => checkLandingHalves(page, ctx));
       await guard(ctx, "LF2", () => checkRitualCards(page, ctx));
@@ -3726,13 +3784,14 @@ const U8_READ = () => {
   return { seal: seal ? box(seal) : null, hold: hold ? box(hold) : null, skips };
 };
 
-// LS1: the landing seal, h1 and primary call to action, in the page.
+// LS1: the landing seal, h1 and primary call to action, in the page. The seal is the visible
+// [data-landing-seal]: at 900 px and wider the column copy is hidden and stays in the markup.
 const LS1_READ = () => {
   const box = (el) => {
     const r = el.getBoundingClientRect();
     return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width };
   };
-  const seal = document.querySelector("[data-landing-seal]");
+  const seal = [...document.querySelectorAll("[data-landing-seal]")].find((el) => el.getClientRects().length > 0) ?? null;
   const h1 = document.querySelector("h1");
   const cta = document.querySelector('[data-cta="primary"]');
   return { seal: seal ? box(seal) : null, h1: h1 ? box(h1) : null, cta: cta ? box(cta) : null };
@@ -3815,16 +3874,50 @@ async function checkBreakSeal(page, ctx) {
 }
 
 async function checkLandingSeal(page, ctx) {
-  const minWidth = sealMinPx(ctx.w);
+  const minWidth = LS1_MIN_PX[ctx.w] ?? null;
   if (minWidth === null) return;
   const r = await page.evaluate(LS1_READ);
   if (!r.seal) {
-    report(ctx, result("LS1", "landing-seal", "missing", "not on this build: no [data-landing-seal]"));
+    report(ctx, result("LS1", "landing-seal", "missing", "not on this build: no visible [data-landing-seal]"));
     return;
   }
   const problems = landingSealFailures({ seal: r.seal, h1: r.h1, cta: r.cta, minWidth, w: ctx.w, h: ctx.h });
   const detail = `width=${r.seal.width.toFixed(1)}px viewport=${ctx.size} threshold=width>=${minWidth}px (L1.2), seal, h1 and primary call to action inside the First_Viewport (L1.1, L1.3)${problems.length ? ` (${problems.join("; ")})` : ""}`;
   report(ctx, result("LS1", "landing-seal", problems.length ? "fail" : "pass", detail));
+}
+
+// HC1 (spec 21 requirement 6, design A4): the visible Hero_Envelope ([data-landing-seal]) lies inside the
+// Landing_Ghost body box, its seal lies inside it, and no h1 line box meets the envelope or the body box.
+// The ghost is the [data-ghost-pit] drawing ([data-ghost-box]), as LG1 reads it. Null when not drawn.
+const HC1_READ = () => {
+  const box = (r) => ({ left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height });
+  const shown = (el) => el.getClientRects().length > 0;
+  const envelopeEl = [...document.querySelectorAll("[data-landing-seal]")].find(shown) ?? null;
+  const sealEl = envelopeEl ? envelopeEl.querySelector("svg") : null;
+  const pit = document.querySelector("[data-ghost-pit]");
+  const ghostEl = pit ? pit.querySelector("[data-ghost-box]") ?? pit : null;
+  const headlines = [];
+  const h1 = document.querySelector("h1");
+  if (h1) {
+    const range = document.createRange();
+    range.selectNodeContents(h1);
+    for (const r of range.getClientRects()) if (r.width > 0 && r.height > 0) headlines.push(box(r));
+  }
+  return {
+    envelope: envelopeEl ? box(envelopeEl.getBoundingClientRect()) : null,
+    seal: sealEl && shown(sealEl) ? box(sealEl.getBoundingClientRect()) : null,
+    ghost: ghostEl && shown(ghostEl) ? box(ghostEl.getBoundingClientRect()) : null,
+    headlines,
+  };
+};
+
+async function checkLandingHolds(page, ctx) {
+  if (!HC1_SIZES.includes(ctx.size)) return;
+  const r = await page.evaluate(HC1_READ);
+  const problems = hc1Failures(r);
+  const at = (rect) => (rect ? `${Math.round(rect.left)}..${Math.round(rect.right)} x ${Math.round(rect.top)}..${Math.round(rect.bottom)}px` : "none");
+  const detail = `envelope=${at(r.envelope)} ghost=${at(r.ghost)} viewport=${ctx.size} threshold=envelope inside the Ghost_Body_Box, seal inside the envelope, no headline line box on either (HC1.1 to HC1.3)${problems.length ? ` (${problems.join("; ")})` : ""}`;
+  report(ctx, result("HC1", "hero-holds", problems.length ? "fail" : "pass", detail));
 }
 
 // P1: a fresh /demo/live, the text typed and Next pressed until the seal step, then one

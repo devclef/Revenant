@@ -8,6 +8,11 @@ import {
   sealMinPx,
   u8Failures,
 } from "../../tools/qa/layout-check.mjs";
+import {
+  LS1_BLOCKER_SIZES,
+  LS1_MIN_PX,
+  specBlockerAt,
+} from "../../tools/qa/layout-rules-17.mjs";
 
 /**
  * Unit tests for the U8, LS1 and P1 layout rows (spec 13) in tools/qa/layout-check.mjs.
@@ -333,5 +338,39 @@ describe("failure messages name their requirement ID (U8, L1, P1)", () => {
     for (const f of failures) {
       expect(f).toMatch(/^(U8|L1|P1)\.\d+ /);
     }
+  });
+});
+
+describe("LS1 sizes and blocker wiring (spec 21 requirement 6)", () => {
+  it("measures the landing seal at 1280, the First_Viewport size, with the same 160 px minimum as 1440", () => {
+    expect(LS1_MIN_PX[1280]).toBe(160);
+    expect(LS1_MIN_PX[1440]).toBe(160);
+    expect(LS1_MIN_PX[390]).toBe(120);
+    expect((LS1_MIN_PX as Record<number, number | undefined>)[1366]).toBeUndefined();
+  });
+
+  it("blocks at 1280x800 and 1440x900 only", () => {
+    expect(LS1_BLOCKER_SIZES).toEqual(["1280x800", "1440x900"]);
+    expect(specBlockerAt("LS1", "1280x800")).toBe(true);
+    expect(specBlockerAt("LS1", "1440x900")).toBe(true);
+  });
+
+  it("stays polish at 390x844 and 360x640", () => {
+    expect(specBlockerAt("LS1", "390x844")).toBe(false);
+    expect(specBlockerAt("LS1", "360x640")).toBe(false);
+  });
+
+  it("fails a 1280 landing seal that is outside the First_Viewport and names L1.1", () => {
+    const failures = landingSealFailures({
+      seal: { ...rect(1200, 80, 160, 160), width: 160 },
+      h1: rect(100, 300, 600, 80),
+      cta: rect(100, 420, 200, 48),
+      minWidth: LS1_MIN_PX[1280],
+      w: 1280,
+      h: 800,
+    });
+    expect(failures).toEqual([
+      "L1.1 landing seal is not inside the First_Viewport",
+    ]);
   });
 });
