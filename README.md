@@ -30,6 +30,8 @@ The 30-second demo is a rehearsal of a letter that would normally stay sealed fo
 3. At the end of the receipts, press "Try to tamper with it", then "Also fix the fingerprint".
 4. Optional: seal your own letter at [/demo/live](https://revenant.devclef.se/demo/live).
 
+Result of the last walk on Production: [tools/qa/last-walk-record.md](tools/qa/last-walk-record.md). That record is not filled in yet.
+
 <p align="center">
   <img src="docs/readme-hero@2x.png" alt="Revenant one-pager: the ghost holding the sealed envelope under a shaft of purple light, then the three steps Write and press the seal, Remember first, and Receipts, with U.S. regular gasoline at 3.05 USD per gallon in the week of 11 Nov 2024 and 3.81 in the week of 16 Nov 2026" width="800">
   <br><em>The one-pager. The gasoline figures are real U.S. EIA records (series EMM_EPMR_PTE_NUS_DPG, weeks of 11 Nov 2024 and 16 Nov 2026, USD per gallon). The question and the two answers are an example, not a sealed letter.</em>
