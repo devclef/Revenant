@@ -233,17 +233,17 @@ Each task is one GitHub issue and one pull request for one role, inside that rol
 - [ ] 9. Landing: the ghost holds the envelope; the soil reserve only where soil is drawn (A4)
   - Agent: `frontend-dev` · Depends on: none · Estimated size: M, ~600 changed lines
   - Follow 'Rules for every task' in tasks.md.
-  - Scope: `src/components/landing/LandingGhost.tsx` (new), `LandingHero.tsx`, `HeroEnvelope.tsx`, `landing.module.css`, `src/components/ceremony/scene/scene.module.css` (only the `.main` soil reserve), `src/components/ceremony/scene/SceneShell.tsx` (only a `data-soil-bottom` attribute, if used), and the tests named below.
+  - Scope: `src/components/landing/LandingGhost.tsx` (new), `LandingHero.tsx`, `HeroEnvelope.tsx`, `landing.module.css`, `src/components/ceremony/scene/scene.module.css` (only the `.main` soil reserve), `src/components/ceremony/scene/SceneShell.tsx` (only a `data-soil-bottom` attribute, if used), `src/components/landing/imports.test.ts` (only the temporary `LandingGhost` exemption in step 1a), and the tests named below.
   - Out of scope: `src/app/page.tsx` and `src/app/globals.css` (task 10), the landing copy, the button set and order, the phone layout below 900 px, `/demo`.
   - Design sections: "A4: the landing hero and the band above the footer", fix part 1.
   - Steps:
     1. `LandingGhost` renders the ghost holding `HeroEnvelope` in the held slot of the shared drawing `Ghost` (`src/components/ceremony/scene/Ghost.tsx`: its `children` render in `.heldSlot`, the same slot `PersonaGhost` passes its Envelope through), with `gradientId="ghost-body-landing"`, marked `data-landing-ghost-holds`, so exactly one `[data-landing-seal]` is visible at every width. `LandingGhost` is a server component: no `"use client"`, no `PersonaGhost`, no `eyes.ts`, no ceremony providers (R9.15 keeps `src/app/page.tsx`'s import graph clear of `PersonaGhost.tsx` and `eyes.ts`).
-    1a. Do not render `LandingGhost` from `LandingHero` or any other component. Only `src/app/page.tsx` renders it, in place of the backdrop's bare `Ghost`, and that is task 10. Until task 10, `/` renders exactly as on `main` (the column envelope stays visible, because the hide rule needs `[data-landing-ghost-holds]` on the page), and `src/test/landing*.test.tsx` and `src/app/page.test.tsx` pass unchanged. Test `LandingGhost` on its own in `src/components/landing/LandingGhost.test.tsx`.
+    1a. Do not render `LandingGhost` from `LandingHero` or any other component. Only `src/app/page.tsx` renders it, in place of the backdrop's bare `Ghost`, and that is task 10. Until task 10, `/` renders exactly as on `main` (the column envelope stays visible, because the hide rule needs `[data-landing-ghost-holds]` on the page), and `src/test/landing*.test.tsx` and `src/app/page.test.tsx` pass unchanged. Test `LandingGhost` on its own in `src/components/landing/LandingGhost.test.tsx`. `src/components/landing/imports.test.ts` requires every landing file to be reached from a route, which task 9 must not do: add one temporary exemption for `LandingGhost.tsx`, with the reason `task 10 wires it into src/app/page.tsx`, and keep every other landing file covered. Task 10 removes the exemption.
     2. At 900 px and wider, hide the column's `[data-block="seal"]` when `body:has([data-landing-ghost-holds])`. Lay out the hero in two columns, the ghost in the light on a soil strip under it, so the ghost, envelope, h1 and primary button fit the First_Viewport at 1280×800 and 1440×900. Keep "Memory drifts with time." on one line at 1440 px (R5.4), with the text column wide enough that the line ends inside its box and clear of the ghost.
     3. `.main` reserves `--soil-clear` only when the scene draws its soil strip at the page bottom.
   - Acceptance:
     - [ ] 9.1 `LandingGhost` and the hero layout
-      - Render and source tests: `LandingGhost` holds the envelope; exactly one visible `[data-landing-seal]` at 900 px and wider with `LandingGhost`, and the column copy shown when `LandingGhost` is absent; the column envelope rule is scoped to 900 px and wider and to `[data-landing-ghost-holds]`; the phone order below 900 px is unchanged; the headline rules keep R5.4's one-line first sentence at 1440 px.
+      - Render and source tests: `LandingGhost` holds the envelope; exactly one visible `[data-landing-seal]` at 900 px and wider with `LandingGhost`, and the column copy shown when `LandingGhost` is absent; the column envelope rule is scoped to 900 px and wider and to `[data-landing-ghost-holds]`; the phone order below 900 px is unchanged; the headline rules keep R5.4's one-line first sentence at 1440 px. `imports.test.ts` passes with only the temporary `LandingGhost.tsx` exemption, and still fails for any other unimported landing file.
       - _Requirements: 6.1, 6.2, 6.3, 6.7_
     - [ ] 9.2 The soil reserve
       - Source tests: `.main`'s `--soil-clear` padding applies only with a bottom soil strip; `soil-band-position.test.ts` and `flow-fit.test.ts` pass, or change only where they pinned the unconditional reserve.
@@ -251,18 +251,18 @@ Each task is one GitHub issue and one pull request for one role, inside that rol
     - [ ] 9.3 Layout run
       - The layout run with `--stages landing,demo,persona,live` reports no new blocker; list LG1, LS1, BTN, CTA1, F2, NB1 and R5.4.
       - _Requirements: 2.4_
-  - Earlier-spec tests changed or retired: landing tests that pin the column envelope at 900 px and wider or the nowrap headline; scene tests that pin the unconditional soil reserve. Name each.
+  - Earlier-spec tests changed or retired: `src/components/landing/imports.test.ts` (the temporary `LandingGhost.tsx` exemption only); landing tests that pin the column envelope at 900 px and wider or the nowrap headline; scene tests that pin the unconditional soil reserve. Name each.
   - Copy evidence: none (no string changes).
   - Validation: `npx vitest run src/components/landing src/components/ceremony`, then the done check.
 
 - [ ] 10. Landing page wiring, footer spacer, LS1, HC1 and FG1 (A4)
   - Agent: `platform-dev` · Depends on: 9 · Estimated size: M, ~450 changed lines
   - Follow 'Rules for every task' in tasks.md.
-  - Scope: `src/app/page.tsx`, `src/app/globals.css` (only `.site-footer::before` and the #199 rule), `src/lib/landing-backdrop.ts` (only if needed), `tools/qa/layout-check.mjs`, `tools/qa/layout-rules-17.mjs`, `tools/qa/layout-gate-baseline.json` (remove passing entries only), `src/lib/layout-check-fg1-hc1.property.test.ts` (new), `src/test/landing*.test.tsx`, `src/test/footer-layout.test.tsx`, `src/app/page.test.tsx`, `src/lib/layout-check-u8-ls1-p1.test.ts`.
+  - Scope: `src/app/page.tsx`, `src/app/globals.css` (only `.site-footer::before` and the #199 rule), `src/lib/landing-backdrop.ts` (only if needed), `tools/qa/layout-check.mjs`, `tools/qa/layout-rules-17.mjs`, `tools/qa/layout-gate-baseline.json` (remove passing entries only), `src/lib/layout-check-fg1-hc1.property.test.ts` (new), `src/test/landing*.test.tsx`, `src/test/footer-layout.test.tsx`, `src/app/page.test.tsx`, `src/lib/layout-check-u8-ls1-p1.test.ts`, `src/components/landing/imports.test.ts` (only removing task 9's temporary exemption).
   - Out of scope: the landing components (task 9), every other page's markup.
   - Design sections: "A4", fix part 2, Property 10.
   - Steps:
-    1. `page.tsx` passes `<LandingGhost/>` as the backdrop's child in place of the bare `Ghost`; the `<noscript>` rule still settles the ghost.
+    1. `page.tsx` passes `<LandingGhost/>` as the backdrop's child in place of the bare `Ghost`; the `<noscript>` rule still settles the ghost. Remove the temporary `LandingGhost.tsx` exemption from `src/components/landing/imports.test.ts`, so the guard again proves every landing file is reached from a route.
     2. The footer spacer becomes 2 rem; the #199 case (persona and live flows at 360×640) keeps the footer below all content.
     3. Make LS1 a blocker at 1280×800 and 1440×900, and make its reader (and HC1's) pick the visible `[data-landing-seal]`, not the first in the document. Add HC1 and FG1 (FG1 on every route at 1440×900, 1280×800 and 390×844, and the #199 no-overlap check at 360×640).
   - Acceptance:

@@ -70,6 +70,7 @@
           "git diff*",
           "git log*",
           "git show*",
+          "git merge*",
           "git rev-parse*",
           "git ls-files*",
           "ls*",

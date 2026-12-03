@@ -43,6 +43,20 @@ class Models(unittest.TestCase):
             text = json.dumps(ga.build(role, OWNERSHIP), indent=2) + "\n"
             self.assertEqual((ROOT / ".kiro/agents" / f"{role}.json").read_text(), text)
 
+    def test_fix_runs_can_merge_current_main(self):
+        # CI tests the PR's merge result. A fix run that starts from an old PR
+        # head cannot reproduce a failure caused by a file main added later.
+        for role in ga.DESCRIPTIONS:
+            rules = ga.build(role, OWNERSHIP)["permissions"]["rules"]
+            shell = next(
+                rule["match"] for rule in rules
+                if rule["capability"] == "shell" and rule["effect"] == "allow"
+            )
+            self.assertIn("git merge*", shell, role)
+        common = (ROOT / ".kiro/agents/prompts/common.md").read_text()
+        self.assertIn("git merge --no-edit origin/main", common)
+        self.assertIn("CI tests the PR's merge result", common)
+
 
 if __name__ == "__main__":
     unittest.main()
