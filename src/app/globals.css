@@ -189,7 +189,7 @@ hr {
 .site-footer::before {
   content: "";
   display: block;
-  height: 6rem;
+  height: 2rem;
 }
 
 /*

@@ -90,7 +90,33 @@ describe("footer placement in the root layout", () => {
     const rule = /\.site-footer\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
     expect(rule).toMatch(/position:\s*relative/);
     expect(rule).toMatch(/z-index:\s*0/);
-    expect(css).toMatch(/\.site-footer::before\s*\{[^}]*height:\s*6rem/);
+    expect(css).toMatch(/\.site-footer::before\s*\{[^}]*height:\s*2rem/);
+    expect(css).not.toMatch(/\.site-footer::before\s*\{[^}]*height:\s*6rem/);
+  });
+
+  it("keeps the footer in normal flow, so it sits below the content at 360x640", () => {
+    // The persona and live flows render their Stage inside the page body
+    // before the footer. A pixel measurement needs a browser run, so this
+    // pins the rules that put the footer below all content: the footer
+    // wrapper is in flow (no absolute or fixed positioning) and the spacer
+    // is a block of fixed height, not an overlay.
+    const css = readFileSync(
+      fileURLToPath(new URL("../app/globals.css", import.meta.url)),
+      "utf8",
+    );
+    const wrapper = /\.site-footer\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
+    expect(wrapper).not.toMatch(/position:\s*(absolute|fixed)/);
+    expect(css).toMatch(
+      /\.site-footer::before\s*\{[^}]*display:\s*block[^}]*height:\s*2rem/,
+    );
+  });
+
+  it("places the footer after the Stage in the root layout", async () => {
+    const html = await layoutMarkup();
+    const body = /<body>(.*)<\/body>/s.exec(html)?.[1] ?? "";
+    expect(body.indexOf('data-ceremony="scene"')).toBeLessThan(
+      body.indexOf("<footer"),
+    );
   });
 
   it("carries the How link and the GitHub source link", async () => {
