@@ -836,3 +836,96 @@ export function tb1Failures(readings) {
   }
   return failures;
 }
+// Spec 21 requirement 6 (design A4, issue #719): the rows LS1, HC1 and FG1 on the landing page and
+// the footer. LS1 (the landing seal inside the First_Viewport) is measured in layout-check.mjs, with
+// its own minimum widths. The pure rules for HC1 and FG1 and the blocker classification live here.
+
+// LS1 (L1.2) minimum landing seal width. Measured at the sizes LS1 runs at (1440 and 390 as before,
+// and 1280, the First_Viewport size added by spec 21).
+export const LS1_MIN_PX = { 1440: 160, 1280: 160, 390: 120 };
+// LS1 blocks at these sizes only (spec 21 requirement 6). Elsewhere a failure is polish.
+export const LS1_BLOCKER_SIZES = ["1280x800", "1440x900"];
+
+// HC1 runs where the Landing_Ghost is drawn (LG1 hides it below 900 px). It always blocks.
+export const HC1_SIZES = ["1440x900", "1280x800"];
+const HC1_TOLERANCE_PX = 0.5;
+
+// The Ghost_Body_Box: the drawing's box less the G1 margins (12% each side, 15.5% top, 12% bottom).
+export function ghostBodyBox(box) {
+  const width = box.right - box.left;
+  const height = box.bottom - box.top;
+  return {
+    left: box.left + 0.12 * width,
+    right: box.right - 0.12 * width,
+    top: box.top + 0.155 * height,
+    bottom: box.bottom - 0.12 * height,
+  };
+}
+
+/** True when inner lies inside outer, allowing HC1_TOLERANCE_PX of slack on every edge. */
+function hc1Inside(inner, outer) {
+  return (
+    inner.left >= outer.left - HC1_TOLERANCE_PX &&
+    inner.right <= outer.right + HC1_TOLERANCE_PX &&
+    inner.top >= outer.top - HC1_TOLERANCE_PX &&
+    inner.bottom <= outer.bottom + HC1_TOLERANCE_PX
+  );
+}
+
+/** True when two rects overlap by more than an edge touch. */
+function hc1Meets(a, b) {
+  return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+}
+
+/**
+ * HC1 failures. envelope is the visible [data-landing-seal] (the Hero_Envelope), seal is the wax
+ * seal inside it, ghost is the Landing_Ghost's drawn box, headlines are the h1's line boxes. Each
+ * rect is { left, top, right, bottom } in CSS px, or null when it was not measured. Pure. An empty
+ * array passes: the envelope lies inside the ghost body box, the seal lies inside the envelope, and
+ * no headline line box meets the envelope or the body box.
+ */
+export function hc1Failures({ envelope, seal, ghost, headlines }) {
+  if (!isMeasuredRect(envelope)) return ["HC1.1 no visible [data-landing-seal] to measure"];
+  if (!isMeasuredRect(ghost)) return ["HC1.1 no Landing_Ghost box to measure"];
+  const body = ghostBodyBox(ghost);
+  const out = [];
+  if (!hc1Inside(envelope, body)) out.push("HC1.1 Hero_Envelope is not inside the Landing_Ghost body box");
+  if (!isMeasuredRect(seal)) out.push("HC1.2 no seal to measure inside the Hero_Envelope");
+  else if (!hc1Inside(seal, envelope)) out.push("HC1.2 seal is not inside the Hero_Envelope");
+  const lines = Array.isArray(headlines) ? headlines.filter(isMeasuredRect) : [];
+  if (lines.some((line) => hc1Meets(line, envelope))) out.push("HC1.3 a headline line box meets the Hero_Envelope");
+  if (lines.some((line) => hc1Meets(line, body))) out.push("HC1.3 a headline line box meets the Landing_Ghost body box");
+  return out;
+}
+
+// FG1 (spec 21 requirement 5): the Footer_Gap on every route at these sizes is at most FG1_MAX_GAP_PX.
+export const FG1_MAX_GAP_PX = 64;
+export const FG1_GAP_SIZES = ["1440x900", "1280x800", "390x844"];
+// At 360 x 640 FG1 checks only the #199 case: the footer sits below all page content, with no overlap.
+export const FG1_OVERLAP_SIZES = ["360x640"];
+
+/**
+ * FG1 failures for one reading. gap is the distance in CSS px from the bottom of the page's content
+ * box (the bottom of <main>, which includes its reserved padding) to the top of the footer's first
+ * line of text, or null when it was not measured. overlaps is true when the footer box starts above
+ * the content box bottom. checkGap and checkOverlap pick the checks for the size. Pure.
+ */
+export function fg1Failures({ gap, overlaps, checkGap, checkOverlap }) {
+  const out = [];
+  if (checkOverlap && overlaps) out.push("FG1 (#199) the footer overlaps the page content");
+  if (checkGap) {
+    if (gap === null || gap === undefined || Number.isNaN(gap)) out.push("FG1 no Footer_Gap to measure (no footer text or no <main>)");
+    else if (gap > FG1_MAX_GAP_PX) out.push(`FG1 Footer_Gap is ${round(gap)} px, need at most ${FG1_MAX_GAP_PX} px`);
+  }
+  return out;
+}
+
+/**
+ * Whether a row that is not always a blocker blocks at this size. HC1 and FG1 always block (their
+ * sizes are set where they run). LS1 blocks only at LS1_BLOCKER_SIZES. Pure.
+ */
+export function specBlockerAt(id, size) {
+  if (id === "HC1" || id === "FG1") return true;
+  if (id === "LS1") return LS1_BLOCKER_SIZES.includes(size);
+  return false;
+}

@@ -90,7 +90,43 @@ describe("footer placement in the root layout", () => {
     const rule = /\.site-footer\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
     expect(rule).toMatch(/position:\s*relative/);
     expect(rule).toMatch(/z-index:\s*0/);
-    expect(css).toMatch(/\.site-footer::before\s*\{[^}]*height:\s*6rem/);
+    expect(css).toMatch(/\.site-footer::before\s*\{[^}]*height:\s*2rem/);
+    expect(css).not.toMatch(/\.site-footer::before\s*\{[^}]*height:\s*6rem/);
+  });
+
+  it("fills a short Scene's main column so the footer follows the viewport floor", () => {
+    const css = readFileSync(
+      fileURLToPath(new URL("../app/globals.css", import.meta.url)),
+      "utf8",
+    );
+    const rule = /^main\s*\{([^}]*)\}/m.exec(css)?.[1] ?? "";
+    expect(rule).toMatch(/min-height:\s*100vh/);
+    expect(rule).toMatch(/min-height:\s*100dvh/);
+  });
+
+  it("keeps the footer in normal flow, so it sits below the content at 360x640", () => {
+    // The persona and live flows render their Stage inside the page body
+    // before the footer. A pixel measurement needs a browser run, so this
+    // pins the rules that put the footer below all content: the footer
+    // wrapper is in flow (no absolute or fixed positioning) and the spacer
+    // is a block of fixed height, not an overlay.
+    const css = readFileSync(
+      fileURLToPath(new URL("../app/globals.css", import.meta.url)),
+      "utf8",
+    );
+    const wrapper = /\.site-footer\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
+    expect(wrapper).not.toMatch(/position:\s*(absolute|fixed)/);
+    expect(css).toMatch(
+      /\.site-footer::before\s*\{[^}]*display:\s*block[^}]*height:\s*2rem/,
+    );
+  });
+
+  it("places the footer after the Stage in the root layout", async () => {
+    const html = await layoutMarkup();
+    const body = /<body>(.*)<\/body>/s.exec(html)?.[1] ?? "";
+    expect(body.indexOf('data-ceremony="scene"')).toBeLessThan(
+      body.indexOf("<footer"),
+    );
   });
 
   it("carries the How link and the GitHub source link", async () => {
@@ -101,3 +137,69 @@ describe("footer placement in the root layout", () => {
     expect(FOOTER_SOURCE_URL).toBe(GITHUB_URL);
   });
 });
+
+// The viewport check needs a running app and a Chromium binary. It runs when
+// FOOTER_BROWSER_BASE (for example http://localhost:3000) is set, and uses
+// FOOTER_BROWSER_CHROMIUM as the browser path when that is set. The persona
+// and live pages need no database to render their Stage and footer.
+describe.skipIf(!process.env.FOOTER_BROWSER_BASE)(
+  "footer below all content at 360x640 (browser)",
+  () => {
+    const base = process.env.FOOTER_BROWSER_BASE ?? "";
+    const paths = ["/demo/live", "/demo/personas/us-maya"];
+
+    for (const path of paths) {
+      it(`sits below every text block and control on ${path}`, async () => {
+        const { chromium } = await import("playwright-core");
+        const browser = await chromium.launch({
+          executablePath: process.env.FOOTER_BROWSER_CHROMIUM,
+          args: ["--no-sandbox"],
+        });
+        try {
+          const page = await browser.newPage({
+            viewport: { width: 360, height: 640 },
+          });
+          await page.goto(new URL(path, base).toString(), {
+            waitUntil: "load",
+            timeout: 120_000,
+          });
+          await page.waitForTimeout(4_000);
+
+          const measured = await page.evaluate(() => {
+            const footer = document.querySelector("footer");
+            if (footer === null) return null;
+            let contentBottom = 0;
+            for (const el of document.querySelectorAll("body *")) {
+              if (el.closest("footer") !== null) continue;
+              const style = getComputedStyle(el);
+              if (style.display === "none" || style.visibility === "hidden") {
+                continue;
+              }
+              const hasText = [...el.childNodes].some(
+                (node) => node.nodeType === 3 && (node.textContent ?? "").trim(),
+              );
+              const isControl = /^(BUTTON|A|INPUT|LABEL|SELECT|TEXTAREA)$/.test(
+                el.tagName,
+              );
+              if (!hasText && !isControl) continue;
+              const box = el.getBoundingClientRect();
+              if (box.width === 0 || box.height === 0) continue;
+              contentBottom = Math.max(contentBottom, box.bottom);
+            }
+            return {
+              footerTop: footer.getBoundingClientRect().top,
+              contentBottom,
+            };
+          });
+
+          expect(measured).not.toBeNull();
+          expect(measured?.footerTop ?? 0).toBeGreaterThanOrEqual(
+            measured?.contentBottom ?? Infinity,
+          );
+        } finally {
+          await browser.close();
+        }
+      }, 150_000);
+    }
+  },
+);

@@ -30,7 +30,16 @@ export const LANDING_NOSCRIPT_STYLE =
   "[data-ghost-rise],[data-ghost-bob]{animation:none}";
 
 export function LandingBackdrop({ children }: { children?: ReactNode }) {
-  return createElement(SceneBackdrop, null, children);
+  // `display: contents` keeps SceneBackdrop's two layers in the landing
+  // column's layout, while the marker gives the page-level CSS one stable hook
+  // for the backdrop. The landing backdrop must span the Scene, not the narrow
+  // text column it is rendered through; the Ghost layer is already placed
+  // against the viewport by scene.module.css.
+  return createElement(
+    "div",
+    { "data-landing-backdrop": "", style: { display: "contents" } },
+    createElement(SceneBackdrop, null, children),
+  );
 }
 
 /**
