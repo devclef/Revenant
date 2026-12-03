@@ -123,8 +123,7 @@ describe("hold model transitions", () => {
   });
 });
 
-// Feature: 05-reveal-ceremony, Property 5: The hold sends exactly one ADVANCE,
-// and only when complete.
+// Feature: 05-reveal-ceremony, Property 5: The hold sends exactly one ADVANCE, and only when complete
 describe("Property 5: the hold sends exactly one ADVANCE, only when complete", () => {
   type Event =
     | { kind: "press"; now: number }

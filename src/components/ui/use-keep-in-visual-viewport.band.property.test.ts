@@ -1,4 +1,4 @@
-// Feature: 16-remember-first, Property 2: the kept box lands in the band.
+// Feature: 16-remember-first, Property 2: The kept box lands in the band
 // Validates requirements 1.6 and 1.7. The band runs from the visual viewport's
 // top plus KEEP_TOP_CLEAR_PX to its bottom less KEEP_BOTTOM_CLEAR_PX. A kept box
 // that fits the band ends inside it; a taller box aligns its top edge to the band.

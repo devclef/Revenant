@@ -1,4 +1,4 @@
-// Feature: 03-persona-demo, Property 20
+// Feature: 03-persona-demo, Property 20: A rise and a fall render the same markup
 //
 // Property: a figure that ROSE and one that FELL render structurally identical
 // ChangeLine markup. The only differences allowed are the numeric magnitude,
@@ -160,6 +160,7 @@ function normalise(
   return out;
 }
 
+// Feature: 03-persona-demo, Property 20: A rise and a fall render the same markup
 describe("Property 20: a rise and a fall render the same markup (R11.8, R16.4)", () => {
   it("renders structurally identical markup except for magnitude, direction word and sign", () => {
     fc.assert(
@@ -372,6 +373,7 @@ function renderEntry(
   return renderToStaticMarkup(createElement(FigureEntry, props));
 }
 
+// Feature: 05-reveal-ceremony, Property 11: The line's range comes from then and now only
 describe("Property 11: the line's range comes from then and now only (R12.2)", () => {
   it("gives every Mark the same range, padding and then and now positions", () => {
     fc.assert(
@@ -415,6 +417,7 @@ describe("Property 11: the line's range comes from then and now only (R12.2)", (
   });
 });
 
+// Feature: 05-reveal-ceremony, Property 12: A Mark outside the range sits at an edge that looks the same on both sides
 describe("Property 12: a Mark outside the range sits at an edge that looks the same on both sides (R12.3)", () => {
   it("puts both out-of-range Marks on an edge, with identical markup otherwise", () => {
     fc.assert(

@@ -50,6 +50,7 @@ const actionArb: fc.Arbitrary<StepperAction> = fc.oneof(
   fc.constant({ type: "SEALED" } satisfies StepperAction),
 );
 
+// Feature: 09-demo-polish, Property 11: Back keeps the draft, and nothing goes back after the seal
 describe("Property 11: Back keeps the draft; nothing goes back after the seal", () => {
   it("the draft matches the oracle before the seal, and is empty with no way back after it", () => {
     fc.assert(

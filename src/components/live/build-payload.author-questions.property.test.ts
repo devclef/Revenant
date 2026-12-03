@@ -91,6 +91,7 @@ function checkSealedOrder(
   expect(new Set(ids).size).toBe(ids.length);
 }
 
+// Feature: 10-own-questions, Property 4: Author_Questions are sealed as v1 text questions, first
 describe("Property 4: Author_Questions are sealed as v1 text questions, first", () => {
   it("passes payloadV2Schema, with the author text first and the generator's q-questions after it", () => {
     fc.assert(

@@ -99,6 +99,7 @@ function writeInput(selfReported: readonly SelfReportedRow[]) {
   };
 }
 
+// Feature: 12-submission-polish, Property 6: A blank own-number row changes nothing, and a partly filled one blocks
 describe("Property 6: a blank own-number row changes nothing", () => {
   it("is recognised as blank exactly when the oracle says so", () => {
     fc.assert(
@@ -189,6 +190,7 @@ describe("Property 6: a blank own-number row changes nothing", () => {
   });
 });
 
+// Feature: 12-submission-polish, Property 6: A blank own-number row changes nothing, and a partly filled one blocks
 describe("Property 6: a partly filled row blocks sealing", () => {
   it("blocks sealing for any partly filled row", () => {
     fc.assert(

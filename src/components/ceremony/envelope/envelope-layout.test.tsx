@@ -27,6 +27,7 @@ const render = (
     createElement(Envelope, { state: "closed", layout, persona: p }),
   );
 
+// Feature: 07-judge-journey, Property 21: The narrow Envelope_Front holds only the two date lines (example test)
 describe("Envelope — narrow front holds only the two date lines (Property 21)", () => {
   it("renders exactly two data-date lines and no demo note", () => {
     const html = render("narrow", persona());
@@ -66,6 +67,7 @@ describe("Envelope — accessibility and the front", () => {
   });
 });
 
+// Feature: 07-judge-journey, Property 18: The Envelope looks the same for every letter (fast-check, extends spec 05 Property 3)
 describe("Envelope — the front is identical for every letter (Property 18)", () => {
   it("renders the same front markup for any persona with the same dates shape", () => {
     fc.assert(

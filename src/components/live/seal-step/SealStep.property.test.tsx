@@ -55,6 +55,7 @@ function sentencesOf(text: string): string[] {
     .filter((sentence) => sentence.length > 0);
 }
 
+// Feature: 16-remember-first, Property 12: Press the seal shows each sentence once
 describe("Seal step text (spec 16, Property 12)", () => {
   it("shows the warning once, Revenant demo once, and no sentence twice", () => {
     fc.assert(

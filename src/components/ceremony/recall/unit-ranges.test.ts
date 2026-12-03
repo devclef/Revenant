@@ -118,6 +118,7 @@ describe("displayUnitFor and the rescale note (C8) — examples", () => {
 });
 
 // Property 2: The Recall_Scale range depends only on the exact displayed unit.
+// Feature: 08-judge-polish, Property 2: The Recall_Scale range depends only on the exact unit string
 describe("Property 2: the range depends only on the exact unit string", () => {
   const keys = Object.keys(UNIT_RANGE_TABLE);
 
@@ -156,6 +157,7 @@ describe("Property 2: the range depends only on the exact unit string", () => {
 });
 
 // C8.2: the display unit depends only on the exact sealed unit string.
+// Feature: 09-demo-polish, Property 8: The display rescale is exact and keyed on the unit
 describe("C8.2: the display unit depends only on the exact sealed unit string", () => {
   it("any sealed unit other than the EUR per 1,000 litres string is shown as sealed", () => {
     fc.assert(

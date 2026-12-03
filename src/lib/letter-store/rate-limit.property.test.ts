@@ -1,10 +1,12 @@
 // Property tests for the Client_Limit limiter and the Client_Key rule.
 //
-// Feature: spec 21, Part B (Client_Limits on prepare and seal)
-// - Property 6: over random request sequences the limiter never admits more
-//   than its window allows per key and bucket.
-// - Property 7: clientKey returns the address the nearest proxy wrote in
-//   X-Forwarded-For, for random header lists.
+// Feature: 21-last-walk, Property 6: The limiter never admits more than its windows allow
+// Feature: 21-last-walk, Property 7: The Client_Key is the address the nearest proxy wrote
+//
+// Property 6: over random request sequences the limiter never admits more
+// than its window allows per key and bucket.
+// Property 7: clientKey returns the address the nearest proxy wrote in
+// X-Forwarded-For, for random header lists.
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 

@@ -4,8 +4,6 @@
 // returns a spy whose `transaction`/`execute` record every call. The property
 // below proves that a hash mismatch is rejected before any database access, so
 // the spy must observe zero calls.
-//
-// Feature: 02-sealed-letters, Property 19
 
 import fc from "fast-check";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -90,6 +88,7 @@ const serverSecretArb = fc
   .uint8Array({ minLength: 32, maxLength: 32 })
   .map((bytes) => new Uint8Array(bytes));
 
+// Feature: 02-sealed-letters, Property 19: Store rejects mismatched hashes before touching the database
 describe("storePersonaLetter — hash mismatch (Property 19)", () => {
   beforeEach(() => {
     transactionSpy.mockClear();

@@ -1,4 +1,4 @@
-// Property 8: opening records stay inside their budgets.
+// Feature: 21-last-walk, Property 8: Opening records stay inside their budgets
 // Validates Requirements 11.1, 11.2 and 11.3 (spec 21, Part B).
 //
 // Random sequences of openings are run through the limiter. Only the records the

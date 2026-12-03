@@ -1,4 +1,4 @@
-// Feature: 20-easier-sealing-and-receipts (Part C), Property 3.
+// Feature: 20-easier-sealing-and-receipts, Property 3: The Seal_Button and the wax agree, and the label follows the Seal_State
 //
 // For any label, blocked state and status-line id, the Seal_Button is a native
 // button that is never disabled, points at the status line, reports its
@@ -29,6 +29,7 @@ const TAGS: readonly PressStatusTag[] = [
 const labelArb = fc.stringMatching(/^[A-Za-z][A-Za-z ]{0,30}[A-Za-z]$/);
 const lineIdArb = fc.stringMatching(/^[a-z][a-z0-9-]{0,20}$/);
 
+// Feature: 20-easier-sealing-and-receipts, Property 3: The Seal_Button and the wax agree, and the label follows the Seal_State
 describe("Property 3: the Seal_Button is a native button with aria-disabled and no pointer handlers", () => {
   it("renders a type=button with the label, the status-line reference and aria-disabled for any input", () => {
     fc.assert(
@@ -110,6 +111,7 @@ describe("Property 3: the Seal_Button is a native button with aria-disabled and 
 // Seal_Button label follows the Seal_State and the Simulated_Mode flag. A false
 // flag gives the passkey label, and a true flag gives the simulated label only
 // in write and creating.
+// Feature: 20-easier-sealing-and-receipts, Property 3: The Seal_Button and the wax agree, and the label follows the Seal_State
 describe("Property 3: the Seal_Button label follows the Seal_State and the simulated flag", () => {
   it("gives the passkey label with simulated false and no flag, and the simulated label in write and creating when true", () => {
     fc.assert(

@@ -246,6 +246,7 @@ function ceremonySources(): Array<{ path: string; text: string }> {
 
 // --- Property 19 -------------------------------------------------------------
 
+// Feature: 05-reveal-ceremony, Property 19: Every gesture has a plain control
 describe("Property 19: every gesture has a plain control (R11.1, R11.4)", () => {
   it("gives every pointer-gesture file a key handler or a button in the same file", () => {
     const sources = ceremonySources();
@@ -313,6 +314,7 @@ describe("Property 19: every gesture has a plain control (R11.1, R11.4)", () => 
   });
 });
 
+// Feature: 05-reveal-ceremony, Property 19: Every gesture has a plain control
 describe("Property 19: every running sequence has a visible Skip (R6.3)", () => {
   it("shows exactly one Skip while a sequence runs and none while none does", () => {
     fc.assert(
@@ -356,6 +358,7 @@ describe("Property 19: every running sequence has a visible Skip (R6.3)", () => 
 
 // --- Property 20 -------------------------------------------------------------
 
+// Feature: 05-reveal-ceremony, Property 20: Calm_Mode starts no animation
 describe("Property 20: Calm_Mode starts no animation (R11.2, R11.3)", () => {
   it("plans an empty Seal_Break in calm, and four steps in full motion", () => {
     expect(planSealBreak({ calm: true }).steps).toHaveLength(0);
@@ -438,6 +441,7 @@ function renderWithStubs(
   }
 }
 
+// Feature: 05-reveal-ceremony, Property 21: The same render on the server and the client
 describe("Property 21: the same render on the server and the client (R17.3, R8.4)", () => {
   beforeEach(() => {
     vi.stubGlobal(

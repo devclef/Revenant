@@ -23,6 +23,7 @@ import {
 
 const stepArb: fc.Arbitrary<LiveStep> = fc.constantFrom(...LIVE_STEPS);
 
+// Feature: 14-write-desk, Property 1: The Step_Track marks one current step
 describe("Property 1: the Step_Track marks one current step", () => {
   // Validates Requirements 2.2 and 2.6: for any step count from 1 to 6 and any
   // current step inside it, exactly one entry is current, at that step's index.

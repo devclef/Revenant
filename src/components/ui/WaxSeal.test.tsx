@@ -46,6 +46,7 @@ const renderSeal = (size?: number): string =>
 
 const PERSONA_KEYS = ["us-maya", "eu-lotta", "se-erik", "us-dana"] as const;
 
+// Feature: 05-reveal-ceremony, Property 4: A seal's pattern depends only on the persona key
 describe("WaxSeal — the Blank_Signet is one markup for every persona key (Property 18, R10.10)", () => {
   // Without a hash the seal takes no letter-specific input, so the Blank_Signet
   // is the same markup for every persona key. Spec 13 U1.3 keeps this.

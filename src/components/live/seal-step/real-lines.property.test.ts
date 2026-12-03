@@ -37,6 +37,7 @@ const flagArb = fc.option(fc.boolean(), { nil: undefined });
 
 const DEMO_WORD = /demo/i;
 
+// Feature: 19-real-sealing-stepper, Property 6: Real seal-step lines change only where specified and never name the demo
 describe("pressStatusLine real inputs (spec 19, Property 6)", () => {
   it("differs from the Demo_Mode line only for a write state with a choice and an unset date", () => {
     fc.assert(
@@ -84,6 +85,7 @@ describe("pressStatusLine real inputs (spec 19, Property 6)", () => {
   });
 });
 
+// Feature: 19-real-sealing-stepper, Property 6: Real seal-step lines change only where specified and never name the demo
 describe("sealStepsView real inputs (spec 19, Property 6)", () => {
   it("changes only the two first-press hints, never the states or the second hint", () => {
     fc.assert(

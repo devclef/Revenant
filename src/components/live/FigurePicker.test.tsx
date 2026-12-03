@@ -263,6 +263,7 @@ function decimalOf(thousandths: number): string {
   return `${Math.floor(thousandths / 1000)}.${String(thousandths % 1000).padStart(3, "0")}`;
 }
 
+// Feature: 12-submission-polish, Property 8: The picker shows the Receipt_Card's number and changes no stored value
 describe("FigurePicker property: picker value matches the Receipt_Card", () => {
   it("shows the same value and unit as the Receipt_Card for any published value", () => {
     fc.assert(
@@ -326,6 +327,7 @@ describe("FigurePicker property: picker value matches the Receipt_Card", () => {
   });
 });
 
+// Feature: 12-submission-polish, Property 8: The picker shows the Receipt_Card's number and changes no stored value
 describe("FigurePicker property: no stored value changes", () => {
   it("leaves the FigureDetail exactly as given after rendering", () => {
     fc.assert(
@@ -362,6 +364,7 @@ describe("FigurePicker property: no stored value changes", () => {
   });
 });
 
+// Feature: 12-submission-polish, Property 10: The Picker_Note appears once, or not at all
 describe("FigurePicker property: Picker_Note appears once or not at all", () => {
   const NOTE = escapeHtml(LIVE_COPY.pickerNote);
 

@@ -1,5 +1,5 @@
-// Feature: 09-demo-polish, Property 4: the reveal shows the sealed figure and
-// exactly one now outcome (issue #339, X3).
+// Feature: 11-any-letter, Property 4: The Reveal shows the sealed figure and exactly one now outcome
+// (issue #339, X3).
 //
 // For any Figures_API state, FiguresThenNow always draws the sealed then figure
 // with its own period. For the now side it draws exactly one outcome: the

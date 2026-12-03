@@ -17,6 +17,7 @@ function v1Accepts(value: string): boolean {
   }).success;
 }
 
+// Feature: 10-own-questions, Property 10: The Recall_Record_V2 schema accepts exactly the valid records
 describe("numberAnswerSchema — parity with the v1 number answer", () => {
   const examples: string[] = [
     "0",

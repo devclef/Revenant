@@ -92,6 +92,7 @@ function opArb(n: number): fc.Arbitrary<Op> {
   );
 }
 
+// Feature: 07-judge-journey, Property 3: Paging never changes the Recall_Record (fast-check)
 describe("Property 3: paging never changes the Recall_Record (fast-check)", () => {
   it("drafts from visit order equal drafts from payload order, and paging sends no event", () => {
     fc.assert(
@@ -183,6 +184,7 @@ describe("Property 3: paging never changes the Recall_Record (fast-check)", () =
 
 // --- Property 6 (recall) ----------------------------------------------------
 
+// Feature: 07-judge-journey, Property 6: Every Flow state and local view maps to exactly one Stage (fast-check)
 describe("Property 6 (recall): the recall states map to the recall Stage (fast-check)", () => {
   const RECALL_STATES: FlowState[] = [
     { tag: "recall", opened: {} as Opened, drafts: {}, invalid: [] },
@@ -204,6 +206,7 @@ describe("Property 6 (recall): the recall states map to the recall Stage (fast-c
 
 // --- Property 14 ------------------------------------------------------------
 
+// Feature: 07-judge-journey, Property 14: The Recall_Pager shows one question with the right controls (fast-check)
 describe("Property 14: the Recall_Pager shows one question with the right controls (fast-check)", () => {
   it("renders the question at the index, the counter and the controls for its position", () => {
     fc.assert(

@@ -126,6 +126,7 @@ const rectArb = fc
   })
   .map(({ left, top, width, height }) => ({ left, top, right: left + width, bottom: top + height }));
 
+// Feature: 17-screen-layout-fixes, Property 1: Bug Condition - Screens render without the seven layout defects
 describe("GO1 property: failure exactly when the rects intersect", () => {
   it("goFailures fails if and only if the text rect and Ghost rect strictly intersect", () => {
     fc.assert(

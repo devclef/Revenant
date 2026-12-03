@@ -14,6 +14,7 @@ import { sealReducer, type FallbackOrigin, type SealState } from "./seal-machine
 const originArb = fc.constantFrom<FallbackOrigin>("cannot_lock", "seal_step");
 const passkeyArb = fc.boolean();
 
+// Feature: 20-easier-sealing-and-receipts, Property 7: Backup-only start and decline follow the origin
 describe("Property 7: backup-only start and decline follow the origin", () => {
   it("a Seal_Step start from write always enters fallback_key with no passkey", () => {
     fc.assert(

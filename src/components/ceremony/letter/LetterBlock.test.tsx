@@ -128,6 +128,7 @@ const letterText = fc
   .array(codePoint, { minLength: 1, maxLength: 5000 })
   .map((points) => String.fromCodePoint(...points));
 
+// Feature: 07-judge-journey, Property 17: The letter is shown verbatim with nothing against it (fast-check, extends spec 03 Property 18)
 describe("Property 17: the letter is shown verbatim with nothing against it (R13.3, R13.4, R13.7)", () => {
   it("shows any 1 to 5,000 code point letter once, as the only text of one paragraph", () => {
     fc.assert(

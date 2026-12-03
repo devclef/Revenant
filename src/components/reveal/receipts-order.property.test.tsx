@@ -224,6 +224,7 @@ function orderOf(markup: string): string[] {
 const pickedArb = fc.subarray([...ELIGIBLE], { minLength: 1 });
 const directionArb = fc.constantFrom<Direction>(...DIRECTIONS);
 
+// Feature: 16-remember-first, Property 8: The receipts order does not depend on direction
 describe("Property 8: the receipts order does not depend on direction", () => {
   it("renders the same block order for every direction, for any figure set", () => {
     fc.assert(

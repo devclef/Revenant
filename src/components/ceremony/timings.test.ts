@@ -33,6 +33,7 @@ import {
 // are under 3000 ms (R18.4). Every break step ends inside the readable time, so
 // the letter is never read while a step is still moving.
 
+// Feature: 07-judge-journey, Property 7: Timing bounds hold as sums of constants (example test)
 describe("Property 7: break timing bounds hold as sums of constants (R18.4)", () => {
   const HOLD_TO_READABLE_MS = UNFOLD_AT_MS + UNFOLD_MS;
   const BUTTON_TO_READABLE_MS = SEAL_SHORT_MS + UNFOLD_AT_MS + UNFOLD_MS;
@@ -60,6 +61,7 @@ describe("Property 7: break timing bounds hold as sums of constants (R18.4)", ()
   });
 });
 
+// Feature: 07-judge-journey, Property 7: Timing bounds hold as sums of constants (example test)
 describe("Property 7: the break CSS equals its constants (R18.4, design.md \"Constants\")", () => {
   const sceneCss = readFileSync(
     fileURLToPath(new URL("./scene/scene.module.css", import.meta.url)),

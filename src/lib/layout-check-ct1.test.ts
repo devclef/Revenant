@@ -241,6 +241,7 @@ describe("relative luminance", () => {
   });
 });
 
+// Feature: 17-screen-layout-fixes, Property 1: Bug Condition - Screens render without the seven layout defects
 describe("property: CT1 agrees with the WCAG formula", () => {
   const channel = fc.integer({ min: 0, max: 255 });
   const colour = fc.tuple(channel, channel, channel);

@@ -1,4 +1,4 @@
-// Feature: 13-the-seal, Property 9 and Property 10 (spec 13, A2.1 to A2.5, Q2.3).
+// Feature: 13-the-seal, Property 9: A tampered copy is always refused and the stored envelope never changes
 //
 // One fixture envelope is sealed once per file with the real `sealLetter` and
 // the published demo key, in Node WebCrypto. The properties then vary the
@@ -90,7 +90,7 @@ function sourceFor(stored: EnvelopeV1): TamperSource {
   };
 }
 
-// Feature: 13-the-seal, Property 9
+// Feature: 13-the-seal, Property 9: A tampered copy is always refused and the stored envelope never changes
 describe("Property 9: a tampered copy is always refused and the stored envelope never changes", () => {
   it("refuses every one-byte change, and leaves the stored envelope deep-equal and frozen", async () => {
     const { openLetter } = await import("@/lib/crypto/open");
@@ -131,7 +131,7 @@ describe("Property 9: a tampered copy is always refused and the stored envelope 
   });
 });
 
-// Feature: 13-the-seal, Property 10
+// Feature: 13-the-seal, Property 10: The Tamper_Control result is what `openLetter` returned
 describe("Property 10: the Tamper_Control result is what openLetter returned", () => {
   it("gives exactly the result openLetter returns for the same changed copy", async () => {
     const { openLetter } = await import("@/lib/crypto/open");

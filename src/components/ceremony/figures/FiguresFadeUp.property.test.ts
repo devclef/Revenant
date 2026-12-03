@@ -1,4 +1,4 @@
-// Feature: 07-judge-journey, Property 4
+// Feature: 07-judge-journey, Property 4: The figures sequence takes the same time for 1 to 6 figures
 //
 // Property 4: the figures sequence takes the same time for 1 to 6 figures.
 // For any figure count from 1 to 6, the FiguresFadeUp plan's total equals the
@@ -18,6 +18,7 @@ import type { MotionMode } from "../motion";
 const motion = fc.constantFrom<MotionMode>("full", "light", "calm");
 const count = fc.integer({ min: 1, max: MAX_FIGURES });
 
+// Feature: 07-judge-journey, Property 4: The figures sequence takes the same time for 1 to 6 figures (fast-check)
 describe("Property 4: the figures sequence takes the same time for 1 to 6 figures", () => {
   it("the total is 780 ms in full motion and 0 in Calm, whatever the count", () => {
     fc.assert(

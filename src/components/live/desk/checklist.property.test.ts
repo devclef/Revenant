@@ -70,6 +70,7 @@ function expectedReceipt(figures: number, own: boolean): string {
   return parts.length === 0 ? "none yet" : parts.join(" · ");
 }
 
+// Feature: 14-write-desk, Property 7: The checklist states exactly what is in the envelope
 describe("Property 7: the checklist states exactly what is in the envelope", () => {
   it("counts the words, the filled question rows, the distinct figures and the own number", () => {
     fc.assert(

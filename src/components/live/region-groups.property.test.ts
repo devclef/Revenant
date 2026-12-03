@@ -44,6 +44,7 @@ const seriesArb: fc.Arbitrary<PickableSeries> = fc.record({
 const indexed = (list: readonly PickableSeries[]) =>
   list.map((s, i) => ({ s, i }));
 
+// Feature: 12-submission-polish, Property 11: Every pickable figure is in exactly one region group, in a fixed order
 describe("Property 11: every pickable figure is in exactly one region group, in a fixed order", () => {
   it("places each series with a heading in exactly one group, and no other", () => {
     fc.assert(

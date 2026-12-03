@@ -286,7 +286,7 @@ const nonLetterId = fc
   .string()
   .filter((s) => !/^[A-Za-z0-9_-]{21}[AQgw]$/.test(s));
 
-// Feature: 02-sealed-letters, Property 16: the server clock alone decides
+// Feature: 02-sealed-letters, Property 16: The server clock decides the letter and secret responses
 // sealed vs openable, and a client-supplied time is irrelevant.
 describe("Property 16 — the server clock decides GET /api/letters/[id]", () => {
   it("returns exactly the sealed or openable key set by dbNow>=opensAt, ignoring any client time", async () => {
@@ -334,7 +334,7 @@ describe("Property 16 — the server clock decides GET /api/letters/[id]", () =>
   });
 });
 
-// Feature: 02-sealed-letters, Property 17: malformed and unknown IDs are
+// Feature: 02-sealed-letters, Property 17: 404s are indistinguishable
 // indistinguishable — byte-identical 404 body and headers, nothing queried for
 // a malformed ID.
 describe("Property 17 — 404s are indistinguishable on GET /api/letters/[id]", () => {

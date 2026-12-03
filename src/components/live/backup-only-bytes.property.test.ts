@@ -193,6 +193,7 @@ async function runPath(
   };
 }
 
+// Feature: 20-easier-sealing-and-receipts, Property 10: Both backup-only paths seal the same bytes
 describe("Property 10: both backup-only paths seal the same bytes", () => {
   it("the Seal_Step start and the cannot_lock fallback produce identical envelopes", async () => {
     await fc.assert(

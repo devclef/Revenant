@@ -102,6 +102,7 @@ describe("TB1 on the design A3 fixture (unfixed)", () => {
   });
 });
 
+// Feature: 21-last-walk, Property 9: TB1 fails exactly on a moved Top_Bar
 describe("TB1 property: fails exactly on a moved Top_Bar", () => {
   const routeCount = fc.integer({ min: 2, max: 7 });
 

@@ -75,6 +75,7 @@ const sealEventArb: fc.Arbitrary<SealEvent> = fc.oneof(
   fc.constant<SealEvent>({ type: "FALLBACK_DECLINE" }),
 );
 
+// Feature: 13-the-seal, Property 7: The seal machine accepts each press only in its source state and allows at most two prompts
 describe("Property 7: the seal machine accepts each press only in its source state and allows at most two prompts", () => {
   // Feature: 13-the-seal, Property 7: The seal machine accepts each press only in its source state and allows at most two prompts
   it("ignores CREATE_PRESS outside write and CONFIRM_PRESS outside created, and enters creating or confirming at most twice between returns to write", () => {
@@ -180,6 +181,7 @@ function draftWriteProblems(draft: WriteDraft) {
   });
 }
 
+// Feature: 13-the-seal, Property 8: The press is enabled only when the backup choice is made and the input is valid
 describe("Property 8: the press is enabled only when the backup choice is made and the input is valid", () => {
   // Feature: 13-the-seal, Property 8: The press is enabled only when the backup choice is made and the input is valid
   it("canPress is true if and only if a backup choice is set and validateWrite reports no write problem", () => {

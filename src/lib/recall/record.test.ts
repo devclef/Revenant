@@ -133,6 +133,7 @@ const validRecordArb = (
     .tuple(...ids.map((id) => answerForArb(id)))
     .map((answers) => ({ version: 1 as const, answers: [...answers] }));
 
+// Feature: 03-persona-demo, Property 10: The Recall_Record schema accepts exactly the valid records
 describe("Property 10: The Recall_Record schema accepts exactly the valid records", () => {
   it("accepts any record with exactly one valid entry per id", () => {
     fc.assert(
@@ -296,6 +297,7 @@ const invalidTextArb: fc.Arbitrary<string> = anyTextArb.filter(
   (s) => !/^[0-9]+(\.[0-9]+)?$/.test(s.trim()) || s.trim().length === 0 || s.trim().length > 40,
 );
 
+// Feature: 03-persona-demo, Property 12: Drafts become records only as typed
 describe("Property 12: Drafts become records only as typed", () => {
   it("no_answer wins regardless of text; valid text becomes the trimmed number; everything else is invalid; drafts are unchanged", () => {
     const draftArb = fc.record({

@@ -84,6 +84,7 @@ function significantDigits(value: string): number {
   return trimmed.length === 0 ? 0 : trimmed.length;
 }
 
+// Feature: 03-persona-demo, Property 1: The change is exact and leaves its inputs alone
 describe("computeChange — exactness and no mutation (R12.1,4,5,6,7,10)", () => {
   it("property 1: difference is the exact now − then and inputs are untouched", () => {
     fc.assert(
@@ -118,6 +119,7 @@ describe("computeChange — exactness and no mutation (R12.1,4,5,6,7,10)", () =>
   });
 });
 
+// Feature: 03-persona-demo, Property 2: A rise and its mirror-image fall differ only in sign
 describe("computeChange — symmetry and trailing zeros (R12.7)", () => {
   it("property 2: a rise and its mirror-image fall differ only in sign", () => {
     fc.assert(
@@ -201,6 +203,7 @@ describe("computeChange — symmetry and trailing zeros (R12.7)", () => {
   });
 });
 
+// Feature: 03-persona-demo, Property 4: The percentage carries at least ten significant digits
 describe("computeChange — percent precision (R12.5)", () => {
   it("property 4: a non-null percent carries at least 10 significant digits or is exact", () => {
     fc.assert(
@@ -223,6 +226,7 @@ describe("computeChange — percent precision (R12.5)", () => {
   });
 });
 
+// Feature: 03-persona-demo, Property 5: Non-comparable pairs are reported with the first failing field
 describe("computeChange — comparability priority (R12.2,3,8,11)", () => {
   it("property 5: non-comparable pairs report the first failing field in order", () => {
     const order = [

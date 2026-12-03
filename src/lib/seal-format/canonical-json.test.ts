@@ -82,7 +82,7 @@ function reorderKeys(value: unknown, rng: () => number): unknown {
   return value;
 }
 
-// Feature: 02-sealed-letters, Property 5: canonicalisation is idempotent and
+// Feature: 02-sealed-letters, Property 5: Canonical JSON is order- and whitespace-independent
 // independent of key insertion order and source whitespace, giving a stable
 // envelope hash.
 describe("Property 5: canonicalisation is stable", () => {
@@ -167,7 +167,7 @@ function nestBad(bad: unknown, wrappers: readonly boolean[]): unknown {
   return node;
 }
 
-// Feature: 02-sealed-letters, Property 6: canonicalisation throws on any value
+// Feature: 02-sealed-letters, Property 6: Canonical JSON rejects non-JSON values
 // with no JSON form (NaN, Infinity, undefined, function, symbol, BigInt),
 // inserted at any depth, rather than coercing or dropping it.
 describe("Property 6: canonicalize rejects non-JSON values at any depth", () => {

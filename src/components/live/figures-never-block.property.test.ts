@@ -60,6 +60,7 @@ const questionsArb = fc.array(
   { maxLength: 3 },
 );
 
+// Feature: 11-any-letter, Property 5: Sealing never depends on figures
 describe("Property 5: sealing never depends on figures (X2.1, X2.4, X2.5, X2.6, X2.9)", () => {
   it("the figures request state never changes the write rule; a question alone is enough", () => {
     fc.assert(

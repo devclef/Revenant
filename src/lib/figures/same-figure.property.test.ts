@@ -71,6 +71,7 @@ const figureArb: fc.Arbitrary<FigureV1> = fc
       }) as FigureV1,
   );
 
+// Feature: 12-submission-polish, Property 3: Same_Figure is exact, symmetric and reflexive
 describe("isSameFigure properties", () => {
   it("is reflexive: a figure is the same figure as itself", () => {
     fc.assert(

@@ -33,6 +33,7 @@ const sealed: SealedState = {
 
 type WaitStep = "wait" | "testify" | "receipts";
 
+// Feature: 11-any-letter, Property 19: The Rehearsal_Line appears only on the live demo
 describe("Property 19: the Rehearsal_Line appears only on the live demo", () => {
   it("shows on the Wait step, and only when the rehearsal prop is true", () => {
     fc.assert(

@@ -100,6 +100,7 @@ function realPosition(step: StepperStep): number {
   return (REAL_STEPS as readonly StepperStep[]).indexOf(step);
 }
 
+// Feature: 19-real-sealing-stepper, Property 2: The real stepper stays inside its three steps
 describe("Property 2: the real stepper stays inside its three steps", () => {
   it("keeps the step in the Real_Step_List, sealed only once sealed, and never moving back once sealed", () => {
     fc.assert(
@@ -181,6 +182,7 @@ function modelReal(state: StepperState, action: StepperAction): Expected {
   }
 }
 
+// Feature: 19-real-sealing-stepper, Property 3: The real reducer follows the real action table
 describe("Property 3: the real reducer follows the real action table", () => {
   it("returns what the reference model of the table returns for any next action", () => {
     fc.assert(

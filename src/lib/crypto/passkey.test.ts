@@ -391,7 +391,7 @@ describe("assertPasskey", () => {
     expect(fake.calls.length).toBe(callsBefore);
   });
 
-  // Feature: 06-lock-and-unlock, Property 10: a page hostname other than the
+  // Feature: 06-lock-and-unlock, Property 10: A letter for another domain never reaches the authenticator
   // rpId returns wrong_domain and never reaches get (fast-check numRuns: 100).
   it("Property 10: any other hostname returns wrong_domain with zero get calls", async () => {
     await fc.assert(
@@ -471,6 +471,7 @@ describe("assertPasskey", () => {
   });
 });
 
+// Feature: 06-lock-and-unlock, Property 9: The PRF check maps port behaviour to the specified result
 describe("Property 9: the PRF check maps port behaviour to the result", () => {
   // Every combination of create PRF, get PRF and get failure, with the expected
   // outcome from R7.3 and R7.4. None of them throws.

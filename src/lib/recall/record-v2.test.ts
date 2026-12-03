@@ -7,7 +7,7 @@ import {
 } from "./record-v2";
 import { TEXT_ANSWER_MAX_CODE_POINTS } from "./limits";
 
-// Feature: 10-own-questions, Property 10: The Recall_Record_V2 schema accepts exactly the valid records.
+// Feature: 10-own-questions, Property 10: The Recall_Record_V2 schema accepts exactly the valid records
 //
 // The schema is checked against a plain oracle written from the rules in the
 // spec (C3.1 to C3.5), not from the schema's own code. The oracle reads the
