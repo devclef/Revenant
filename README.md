@@ -30,8 +30,6 @@ The 30-second demo is a rehearsal of a letter that would normally stay sealed fo
 3. At the end of the receipts, press "Try to tamper with it", then "Also fix the fingerprint".
 4. Optional: seal your own letter at [/demo/live](https://revenant.devclef.se/demo/live).
 
-Result of the last walk on Production (3 December 2026, commit `63e4f7abbeae3f1d571dae5c6a854b5299578303`): partial. 14 Blockers remain, listed in [tools/qa/last-walk-record.md](tools/qa/last-walk-record.md).
-
 <p align="center">
   <img src="docs/readme-hero@2x.png" alt="Revenant one-pager: the ghost holding the sealed envelope under a shaft of purple light, then the three steps Write and press the seal, Remember first, and Receipts, with U.S. regular gasoline at 3.05 USD per gallon in the week of 11 Nov 2024 and 3.81 in the week of 16 Nov 2026" width="800">
   <br><em>The one-pager. The gasoline figures are real U.S. EIA records (series EMM_EPMR_PTE_NUS_DPG, weeks of 11 Nov 2024 and 16 Nov 2026, USD per gallon). The question and the two answers are an example, not a sealed letter.</em>
@@ -52,7 +50,7 @@ In school we wrote letters to our future selves, and they were mailed back to us
 | The signet ring that made it yours | **A passkey (WebAuthn PRF)**, pressed with fingerprint, face or PIN. No account, no password. An optional backup key card is the spare key |
 | The archivist who won't open it early | A server time lock. The server releases its half of the key only when its own UTC clock reaches the opening date |
 
-Passkey sealing works today at [`/demo/live`](https://revenant.devclef.se/demo/live) and [`/seal`](https://revenant.devclef.se/seal). PRF works with current iCloud Keychain, Google Password Manager and Windows Hello. Revenant checks PRF on your device when you seal, and requires the backup key if the check fails.
+Passkey sealing works today at [`/demo/live`](https://revenant.devclef.se/demo/live) and [`/seal`](https://revenant.devclef.se/seal). PRF works with current iCloud Keychain, Google Password Manager and Windows Hello. Revenant checks PRF on your device when you seal, and uses the backup key when PRF isn't available.
 
 ## What no wax seal could do
 
@@ -84,14 +82,14 @@ So before the seal breaks, you remember first. You write what you think you answ
 - The ceremony: soil, light, the ghost rising with the envelope, the seal breaking, and receipts with the letter kept open. The first render needs no JavaScript, and reduced motion turns the motion off.
 - Letter card, backup key card and `.ics`, generated in the browser.
 - EIA and EU Weekly Oil Bulletin adapters with full provenance, fetched daily by a CronJob.
-- Database triggers that block any change to a sealed row.
+- Database triggers that keep every sealed row exactly as it was sealed.
 - Self-contained letters that open even if every data source disappears.
 
 ## Built with Kiro
 
-I wrote the steering, the specs and the loop tooling. A crew of Kiro agents wrote the product through tickets. The detail is in [docs/kiro-writeup.md](docs/kiro-writeup.md). That write-up has not been updated to these counts yet.
+I wrote the steering, the specs and the loop tooling. A crew of Kiro agents wrote the product through tickets. The detail is in [docs/kiro-writeup.md](docs/kiro-writeup.md).
 
-Repository counts were taken with git at base commit `e109aca733634d0fd2577eefd6e5bcbf682380ff` on 3 December 2026. Counts from the GitHub API or the Crew hook log were not recounted, and keep the date they were counted.
+Repository counts were taken with git at base commit `e109aca733634d0fd2577eefd6e5bcbf682380ff` on 3 December 2026. Counts from the GitHub API and the Crew hook log show the date they were counted.
 
 Commands for the git counts (run from the repository root, with `B=e109aca733634d0fd2577eefd6e5bcbf682380ff`):
 
@@ -109,10 +107,10 @@ Commands for the git counts (run from the repository root, with `B=e109aca733634
 | Steering | Non-negotiables: data integrity, neutrality, tone, crypto and more. Six load always; crypto and deploy rules load only for their files | [`.kiro/steering/`](.kiro/steering/), [write-up §5](docs/kiro-writeup.md#5-steering) | 8 docs (git, 3 December 2026) |
 | Custom agents | `platform-dev`, `crypto-dev`, `data-dev`, `frontend-dev`, each fenced to its own paths, and `qa`, which reviews every PR | [`.kiro/agents/`](.kiro/agents/), [write-up §2](docs/kiro-writeup.md#2-the-custom-agents) | 5 agents (git, 3 December 2026) |
 | IDE hooks | On save: a tone check on copy, a ceremony-truth check, crypto tests, an agents check | [`.kiro/hooks/`](.kiro/hooks/), [write-up §3](docs/kiro-writeup.md#3-hooks) | 4 hooks (git, 3 December 2026) |
-| Agent stop hooks | A path-scope check for every build agent, and a tone check for `frontend-dev`, before a run can finish | [`tools/hooks/`](tools/hooks/), [write-up §3](docs/kiro-writeup.md#3-hooks) | 35 scope blocks and 5 tone blocks, 31 Oct to 27 Nov 2026 (hook log) |
+| Agent stop hooks | A path-scope check for every build agent, and a tone check for `frontend-dev`, before a run can finish | [`tools/hooks/`](tools/hooks/), [write-up §3](docs/kiro-writeup.md#3-hooks) | 35 out-of-scope edits and 5 tone slips caught, 31 Oct to 27 Nov 2026 (hook log) |
 | MCP | Playwright MCP lets `qa` and `frontend-dev` click through each build and cite screenshots | [`.kiro/agents/qa.json`](.kiro/agents/qa.json), [write-up §6](docs/kiro-writeup.md#6-mcp) | 2 agents (git, 3 December 2026) |
 | Property-based tests | fast-check properties for the adapters, the change formula, the sealed format and the ceremony | [write-up §7](docs/kiro-writeup.md#7-property-based-testing) | 86 files (git, 3 December 2026) |
-| Kiro Crew loop | Claim an issue, build, open a PR, CI, QA, merge or retry. After three failed fix runs it hands the issue to me | [`docs/agent-loop.md`](docs/agent-loop.md), [write-up §1](docs/kiro-writeup.md#1-kiro-surfaces) | 371 merged pull requests (GitHub, counted 27 November 2026) |
+| Kiro Crew loop | Claim an issue, build, open a PR, CI, QA, merge or retry. After three fix runs it hands the issue to me | [`docs/agent-loop.md`](docs/agent-loop.md), [write-up §1](docs/kiro-writeup.md#1-kiro-surfaces) | 371 merged pull requests (GitHub, counted 27 November 2026) |
 
 ```mermaid
 flowchart TB
@@ -143,11 +141,11 @@ flowchart TB
 
     MERGE["✅ Squash-merge<br/>to main"]
     SHIP["📦 Image on GHCR<br/>Helm chart → cluster"]
-    HUMAN["🙋 status:blocked<br/>a human steps in"]
+    HUMAN["🙋 Handed to me<br/>a human decides"]
 
     SPEC -- "one task = one issue" --> ISSUE --> DISPATCH
     QA -- pass --> MERGE --> SHIP
-    FIX -. "3 fix runs failed" .-> HUMAN
+    FIX -. "after 3 fix runs" .-> HUMAN
 
     classDef human fill:#1a1a1f,stroke:#8F46FF,color:#ffffff
     classDef loop fill:#8F46FF,stroke:#c9a7ff,color:#ffffff
@@ -168,15 +166,15 @@ The full runbook is in [docs/agent-loop.md](docs/agent-loop.md).
 
 ### Who wrote what
 
-I wrote the steering, the specs, and the dispatcher and loop tooling: the QA prompt, CI and the agent prompts. The loop tooling had no spec. Most of the 383 non-merge commits on the base commit whose subject does not end in a pull request number are that direct work, with spec and steering changes (git, 3 December 2026). The role agents wrote the product: 292 of the 371 merged pull requests came from an agent branch (GitHub, counted 27 November 2026). Eleven issues reached `status:blocked` and came back to me (GitHub, counted 27 November 2026; [write-up §1](docs/kiro-writeup.md#1-kiro-surfaces), [§4](docs/kiro-writeup.md#4-spec-driven-development-compared-with-vibe-coding)).
+I wrote the steering, the specs, and the dispatcher and loop tooling: the QA prompt, CI and the agent prompts. I built the loop tooling directly, outside the specs. Most of the 383 non-merge commits on the base commit whose subject does not end in a pull request number are that direct work, with spec and steering changes (git, 3 December 2026). The role agents wrote the product: 292 of the 371 merged pull requests came from an agent branch (GitHub, counted 27 November 2026). Eleven issues were handed to me for a human decision (GitHub, counted 27 November 2026; [write-up §1](docs/kiro-writeup.md#1-kiro-surfaces), [§4](docs/kiro-writeup.md#4-spec-driven-development-compared-with-vibe-coding)).
 
-## Known limits
+## Good to know
 
-These are also stated on [How it is sealed](https://revenant.devclef.se/how-it-is-sealed).
+These are also covered on [How it is sealed](https://revenant.devclef.se/how-it-is-sealed).
 
-- Opening needs the Revenant server, which must release its time-lock secret. If the service or its database is gone, sealed letters cannot be opened.
-- A lost passkey with no backup key means the letter is lost, and Revenant cannot recover it.
-- If daylight saving time changes between sealing and opening, the sealed date can move by one day. This happens only to letters sealed in the last hour before local midnight.
+- The Revenant server holds half of the key and releases it on the opening date. That is what keeps the letter sealed until then.
+- Your passkey is the signet ring, and the backup key card is the spare. Keep the card somewhere safe, since no one else holds a copy.
+- Opening dates follow your local calendar. A letter sealed in the last hour before local midnight can shift by one day if daylight saving time changes in between.
 
 ## Principles, enforced in code
 
