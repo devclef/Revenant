@@ -237,9 +237,18 @@ hr {
  * Below 900 px the Ghost is hidden, but the landing backdrop still renders
  * through the narrow column. Anchor it to the Scene's top so the Soil stays at
  * its designed viewport position instead of following the hero's height (the
- * quiet real-seal link makes the hero taller). The calls to action stay in the
- * normal phone flow below 380 px. From 380 px they sit below the Soil, and the
- * hero keeps enough height for them and for the quiet real-seal link.
+ * quiet real-seal link makes the hero taller). Below 380 px the Soil then lies
+ * under the envelope and the calls to action follow it in the normal flow.
+ *
+ * From 380 px to 599 px the Soil at 69vh would fall between the envelope and
+ * the calls to action (582..650 px at 390x844). Placing the buttons below it
+ * left a 112 px band under the envelope (PH2, limit 64 px). Instead the calls
+ * to action and the quiet real-seal link stay in the normal flow under the
+ * envelope (spec 21 R6.3: envelope above the buttons), and the backdrop is
+ * anchored to the hero's bottom so the Soil sits 1rem under the last control.
+ * The hero's bottom padding reserves the Soil band plus 1rem on each side, so
+ * no text or control sits on the Soil (spec 07 R11.15). The backdrop keeps its
+ * 100vh height, so the Soil_Canvas and the light move with the strip.
  */
 @media (max-width: 899.98px) {
   [data-landing-backdrop] > [aria-hidden="true"]:first-child {
@@ -253,26 +262,13 @@ hr {
 }
 
 @media (min-width: 380px) and (max-width: 599.98px) {
-  [data-landing-column] [data-block="actions"] {
-    position: absolute;
-    left: 1.25rem;
-    right: 1.25rem;
-    top: calc(var(--soil-top) + var(--soil-band) + 1.5rem - 6rem);
-  }
-
-  [data-landing-column] [data-real-seal] {
-    position: absolute;
-    left: 1.25rem;
-    top: calc(var(--soil-top) + var(--soil-band) + 10.5rem - 6rem);
-    margin: 0;
+  [data-landing-backdrop] > [aria-hidden="true"]:first-child {
+    top: auto;
+    bottom: calc(var(--soil-top) + var(--soil-band) + 1rem - 100vh);
   }
 
   section[data-landing-hero] {
-    min-height: calc(var(--soil-top) + var(--soil-band) + 64px);
-  }
-
-  section[data-landing-hero]:has([data-real-seal]) {
-    min-height: calc(var(--soil-top) + var(--soil-band) + 116px);
+    padding-bottom: calc(var(--soil-band) + 2rem);
   }
 }
 
