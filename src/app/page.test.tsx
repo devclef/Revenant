@@ -307,12 +307,23 @@ describe("landing A4 integration in globals.css", () => {
     );
   });
 
-  it("anchors the phone backdrop to the Scene and keeps its controls below the Soil", () => {
+  it("anchors the phone backdrop to the Scene and keeps its controls off the Soil", () => {
     expect(css).toMatch(
       /@media \(max-width: 899\.98px\) \{\s*\[data-landing-backdrop\] > \[aria-hidden="true"\]:first-child\s*\{[^}]*top:\s*calc\(-1 \* 6rem\)/,
     );
-    expect(css).toMatch(
-      /@media \(min-width: 380px\) and \(max-width: 599\.98px\) \{\s*\[data-landing-column\] \[data-block="actions"\]\s*\{[^}]*top:\s*calc\(var\(--soil-top\) \+ var\(--soil-band\) \+ 1\.5rem - 6rem\)/,
+    // 380-599 px: the Soil sits under the hero's last control, so the calls to
+    // action stay in the flow under the envelope (PH2, spec 21 R6.3).
+    const phone = css.slice(
+      css.indexOf("@media (min-width: 380px) and (max-width: 599.98px)"),
+    );
+    expect(phone).toMatch(
+      /^@media \(min-width: 380px\) and \(max-width: 599\.98px\) \{\s*\[data-landing-backdrop\] > \[aria-hidden="true"\]:first-child\s*\{[^}]*bottom:\s*calc\(var\(--soil-top\) \+ var\(--soil-band\) \+ 1rem - 100vh\)/,
+    );
+    expect(phone).toMatch(
+      /section\[data-landing-hero\]\s*\{[^}]*padding-bottom:\s*calc\(var\(--soil-band\) \+ 2rem\)/,
+    );
+    expect(css).not.toMatch(
+      /\[data-landing-column\] \[data-block="actions"\]\s*\{[^}]*position:\s*absolute/,
     );
   });
 
