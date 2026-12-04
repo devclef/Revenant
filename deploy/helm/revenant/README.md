@@ -193,8 +193,8 @@ overrides:
 | `resources` | CPU/memory requests and limits per environment. |
 | `existingSecret` | Name of the pre-created Secret holding sensitive values. |
 
-After this change is merged, the owner tags `v0.2.0`. That tag publishes the
-image `ghcr.io/devclef/revenant:0.2.0`, which a GitOps repo then references via
+After this change is merged, the owner tags `v0.2.1`. That tag publishes the
+image `ghcr.io/devclef/revenant:0.2.1`, which a GitOps repo then references via
 `image.tag`.
 
 ## Chart version
